@@ -6,7 +6,7 @@ import { TeamsScreen } from '@/src/screens/teams-screen';
 import { useTeams } from '@/src/hooks/use-teams';
 import { useSponsors } from '@/src/hooks/use-sponsors';
 import { useAuth } from '@/src/context/AuthContext';
-import { canRole } from '@/src/constants/roles';
+import { canRole, getEventRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { UserRole } from '@/src/types/auth';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
@@ -20,9 +20,7 @@ export default function TeamsRoute() {
   const currentTeamId = eventType === 'februtalis'
     ? profile?.eventMemberships?.februtalis?.teamId
     : undefined;
-  const currentRole = eventType === 'februtalis'
-    ? profile?.eventMemberships?.februtalis?.role ?? profile?.role
-    : profile?.role;
+  const currentRole = getEventRole(profile, eventType);
   const canManageTeam = canRole(currentRole, 'inviteMembers');
 
   useEffect(() => {
