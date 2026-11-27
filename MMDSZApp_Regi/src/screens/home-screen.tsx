@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { FebrutalisRegistrationCard } from '@/src/components/februtalis-registration-card';
 import { ImageAspectFrame } from '@/src/components/image-aspect-frame';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
@@ -65,6 +66,8 @@ export function HomeScreen({
             </View>
             {statusLabel ? <Text style={styles.countdownStatus}>{statusLabel}</Text> : null}
           </View>
+
+          {eventType === 'februtalis' && <FebrutalisRegistrationCard />}
 
           {eventType === 'diaknapok' && (
             <View style={[styles.newsGrid, isDesktop && styles.desktopNewsGrid]}>
