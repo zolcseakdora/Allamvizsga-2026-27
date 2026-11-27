@@ -1,5 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import { db } from '@/src/config/firebase';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
@@ -30,6 +31,18 @@ type EventSeasonContextValue = {
 };
 
 const EventSeasonContext = createContext<EventSeasonContextValue | null>(null);
+
+const SELECTED_EVENT_STORAGE_KEY = 'selectedEventType';
+
+function isEventSeason(value: unknown): value is EventSeason {
+  return value === 'diaknapok' || value === 'februtalis';
+}
+
+// Az utoljára választott esemény (bejelentkező oldalon vagy a fejlécben); induláskor ezzel folytatjuk.
+async function loadSavedEventType(): Promise<EventSeason | null> {
+  const saved = await AsyncStorage.getItem(SELECTED_EVENT_STORAGE_KEY);
+  return isEventSeason(saved) ? saved : null;
+}
 
 const DEFAULT_EVENT_THEME: EventTheme = {
   primary: '#EC2127',
@@ -123,6 +136,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const { profile } = useAuth();
   const [now, setNow] = useState(() => new Date());
   const [selectedEventType, setSelectedEventType] = useState<EventSeason>('diaknapok');
+  const hasUserSelectedEventRef = useRef(false);
   const [previewEvent, setPreviewEventState] = useState<EventSeason | null>(null);
   const [editions, setEditions] = useState<EventEdition[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -174,8 +188,28 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
     setPreviewEventState(event);
   }, [profile?.role]);
 
+  useEffect(() => {
+    let isCancelled = false;
+    loadSavedEventType()
+      .then((savedEventType) => {
+        // Ha a felhasználó a betöltés alatt már választott, az ő választása az érvényes.
+        if (isCancelled || hasUserSelectedEventRef.current || !savedEventType) return;
+        setSelectedEventType(savedEventType);
+      })
+      .catch(() => {
+        // Olvashatatlan mentés esetén marad az alapértelmezett esemény.
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
   const setEventType = useCallback((event: EventSeason) => {
+    hasUserSelectedEventRef.current = true;
     setSelectedEventType(event);
+    void AsyncStorage.setItem(SELECTED_EVENT_STORAGE_KEY, event).catch(() => {
+      // A mentés hibája nem akadályozza a váltást, csak a következő indításkor nem emlékszünk rá.
+    });
   }, []);
 
   const actualEventType = getActiveEvent(now);

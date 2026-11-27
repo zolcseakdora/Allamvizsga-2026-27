@@ -24,7 +24,9 @@ export default function AuthRoute() {
   const { showToast } = useToast();
   const router = useRouter();
 
-  const [isFebrutalisRegistrationMode, setIsFebrutalisRegistrationMode] = useState(false);
+  const [isFebrutalisRegistrationToggled, setIsFebrutalisRegistrationToggled] = useState(false);
+  // Ha közben Diáknapokra váltanak, a Februtális-jelentkezés nem maradhat bekapcsolva.
+  const isFebrutalisRegistrationMode = isFebrutalisRegistrationToggled && eventType === 'februtalis';
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +41,7 @@ export default function AuthRoute() {
     setTeamName('');
     setRegistrationCode('');
     setSecurePassword(true);
-    setIsFebrutalisRegistrationMode(false);
+    setIsFebrutalisRegistrationToggled(false);
   };
 
   const handleLogin = async () => {
@@ -109,7 +111,7 @@ export default function AuthRoute() {
       onSubmit={mode === AuthMode.LOGIN ? handleLogin : handleRegister}
       onSetMode={(nextMode) => { setMode(nextMode); resetForm(); }}
       onToggleFebrutalisRegistration={() => {
-        setIsFebrutalisRegistrationMode((current) => !current);
+        setIsFebrutalisRegistrationToggled((current) => !current);
         setTeamName('');
       }}
     />

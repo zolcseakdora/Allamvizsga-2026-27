@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AuthMode } from '../types/auth';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { EventSelector } from '@/src/components/event-selector';
 
 type AuthScreenProps = {
   mode: AuthMode;
@@ -108,6 +109,13 @@ export function AuthScreen({
           <Text style={styles.subtitle}>
             {t('auth.appName')}
           </Text>
+
+          {/* Eseményválasztó: bejelentkezés előtt itt lehet Februtálisra váltani */}
+          {mode === AuthMode.LOGIN && (
+            <View style={styles.eventSelector}>
+              <EventSelector />
+            </View>
+          )}
 
           {/* Regisztrációs mezők */}
           {mode !== AuthMode.LOGIN && (
@@ -314,6 +322,11 @@ const styles = StyleSheet.create({
     color: '#aaa',
     marginBottom: 20,
     textAlign: 'center',
+  },
+
+  eventSelector: {
+    alignSelf: 'center',
+    marginBottom: 20,
   },
 
   hint: {
