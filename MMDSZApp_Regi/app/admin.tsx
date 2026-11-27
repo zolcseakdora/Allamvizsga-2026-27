@@ -66,6 +66,7 @@ export default function AdminRoute() {
   const [adminEventTime, setAdminEventTime] = useState('');
   const [adminEventLocation, setAdminEventLocation] = useState('');
   const [adminEventDescription, setAdminEventDescription] = useState('');
+  const [adminEventIsHeadline, setAdminEventIsHeadline] = useState(false);
   const [adminEventImage, setAdminEventImage] = useState<string>();
   const [adminEventDate, setAdminEventDate] = useState('');
   const [adminDayId, setAdminDayId] = useState<string | null>(null);
@@ -191,7 +192,7 @@ export default function AdminRoute() {
 
     let isActive = true;
     const resolveProgram = async () => {
-      let program: { title?: string; time?: string; helyszín?: string; day?: string; dayId?: string; description?: string; image?: string; thumb?: string; id?: string } | null;
+      let program: { title?: string; time?: string; helyszín?: string; day?: string; dayId?: string; description?: string; image?: string; thumb?: string; id?: string; isHeadline?: boolean } | null;
       if (eventType === 'februtalis' && dayId) {
         program = await getScheduleProgram(programId, dayId);
       } else {
@@ -219,6 +220,7 @@ export default function AdminRoute() {
         setAdminDayId(dayId);
       }
       setAdminEventDescription(program.description ?? '');
+      setAdminEventIsHeadline(program.isHeadline === true);
       setAdminEventImage(program.thumb ?? program.image);
       setEventImagePayload(undefined);
     };
@@ -407,7 +409,7 @@ export default function AdminRoute() {
           description: adminEventDescription,
           type: 'other',
           status: 'scheduled',
-          isHeadline: false,
+          isHeadline: adminEventIsHeadline,
           image: eventImagePayload,
         });
       } else {
@@ -426,6 +428,7 @@ export default function AdminRoute() {
       setAdminEventTime('');
       setAdminEventLocation('');
       setAdminEventDescription('');
+      setAdminEventIsHeadline(false);
       setAdminEventImage(undefined);
       setAdminEventDate('');
       setNewDayDate('');
@@ -528,6 +531,7 @@ export default function AdminRoute() {
       onEventTimeChange={setAdminEventTime}
       onEventLocationChange={setAdminEventLocation}
       adminEventDescription={adminEventDescription}
+      adminEventIsHeadline={adminEventIsHeadline}
       adminEventImage={adminEventImage}
       adminEventDate={adminEventDate}
       eventType={eventType}
@@ -537,6 +541,7 @@ export default function AdminRoute() {
       selectedDayId={adminDayId}
       isEditingEvent={isEditingEvent}
       onEventDescriptionChange={setAdminEventDescription}
+      onEventIsHeadlineChange={setAdminEventIsHeadline}
       onEventDaySelect={(dayId) => {
         setAdminDayId(dayId);
         const selectedDay = eventDays.find((day) => day.id === dayId);

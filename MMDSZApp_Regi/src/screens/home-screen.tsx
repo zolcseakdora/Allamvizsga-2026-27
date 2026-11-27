@@ -2,8 +2,8 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { FeaturedPrograms } from '@/src/components/featured-programs';
 import { FebrutalisRegistrationCard } from '@/src/components/februtalis-registration-card';
-import { ImageAspectFrame } from '@/src/components/image-aspect-frame';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 type HomeScreenProps = {
@@ -46,7 +46,6 @@ export function HomeScreen({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
-  const isWideDesktop = width >= 1200;
   const statusLabel = countdownStatus === 'ongoing' ? t('home.ongoing') : countdownStatus === 'ended' ? t('home.ended') : '';
 
   return (
@@ -69,22 +68,7 @@ export function HomeScreen({
 
           {eventType === 'februtalis' && <FebrutalisRegistrationCard />}
 
-          {eventType === 'diaknapok' && (
-            <View style={[styles.newsGrid, isDesktop && styles.desktopNewsGrid]}>
-              <View style={[styles.newsCard, !isDesktop && styles.mobileNewsCard, isDesktop && styles.desktopNewsCard, isWideDesktop && styles.desktopNewsCardWide]}>
-                <Text style={styles.newsBadge}>🚩 {t('home.paradeTime')}</Text>
-                <Text style={styles.cardTitle}>{t('home.paradeTitle')}</Text>
-                <Text style={styles.cardText}>{t('home.paradeBody')}</Text>
-                <ImageAspectFrame source={require('@/assets/images/felvonulas.png')} style={styles.bandImageFrame} />
-              </View>
-              <View style={[styles.newsCard, !isDesktop && styles.mobileNewsCard, isDesktop && styles.desktopNewsCard, isWideDesktop && styles.desktopNewsCardWide]}>
-                <Text style={[styles.newsBadge, styles.concertBadge]}>🎸 {t('home.concertTime')}</Text>
-                <Text style={styles.cardTitle}>{t('home.concertTitle')}</Text>
-                <Text style={styles.cardText}>{t('home.concertBody')}</Text>
-                <ImageAspectFrame source={require('@/assets/images/dondi.png')} style={styles.bandImageFrame} />
-              </View>
-            </View>
-          )}
+          <FeaturedPrograms />
 
           {!emailVerified && (
             <View style={styles.emailWarningCard}>
@@ -153,17 +137,8 @@ const styles = StyleSheet.create({
   timeBox: { backgroundColor: '#121212', borderRadius: 8, padding: 8, width: '30%', alignItems: 'center', borderWidth: 1, borderColor: '#333' },
   timeValue: { color: '#EC2127', fontSize: 18, fontWeight: 'bold' },
   timeLabel: { color: '#FFF', fontSize: 11 },
-  newsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  desktopNewsGrid: { justifyContent: 'flex-start', alignItems: 'flex-start', gap: 16 },
-  newsCard: { width: '100%', backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginBottom: 15, overflow: 'hidden' },
-  mobileNewsCard: { width: '100%', minWidth: 0, flexBasis: '100%', padding: 16 },
-  desktopNewsCard: { width: '48%', flexBasis: '48%', minWidth: 0, flexGrow: 0, marginBottom: 0 },
-  desktopNewsCardWide: { width: '32%', flexBasis: '32%' },
-  newsBadge: { alignSelf: 'flex-start', backgroundColor: '#EC2127', color: '#FFF', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontSize: 12, fontWeight: 'bold', marginBottom: 8 },
-  concertBadge: { backgroundColor: '#27AE60' },
   cardTitle: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
   cardText: { fontSize: 14, color: '#aaa', lineHeight: 20 },
-  bandImageFrame: { borderRadius: 8, marginTop: 10 },
   studentCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginBottom: 15, alignItems: 'center' },
   verificationStatus: { fontWeight: 'bold', marginTop: 5 },
   eventName: { color: '#aaa', fontSize: 12, marginBottom: 6 },

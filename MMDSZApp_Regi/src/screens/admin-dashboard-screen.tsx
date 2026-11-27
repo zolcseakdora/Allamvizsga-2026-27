@@ -30,6 +30,7 @@ type AdminDashboardScreenProps = {
   adminEventTime: string;
   adminEventLocation: string;
   adminEventDescription: string;
+  adminEventIsHeadline: boolean;
   adminEventImage?: string;
   adminEventDate: string;
   eventType?: 'februtalis' | 'diaknapok';
@@ -60,6 +61,7 @@ type AdminDashboardScreenProps = {
   onEventTimeChange: (value: string) => void;
   onEventLocationChange: (value: string) => void;
   onEventDescriptionChange: (value: string) => void;
+  onEventIsHeadlineChange: (value: boolean) => void;
   onEventDaySelect?: (dayId: string | null) => void;
   onNewDayNameChange?: (value: string) => void;
   onAddDay?: () => void;
@@ -88,6 +90,7 @@ export function AdminDashboardScreen({
   adminEventTime,
   adminEventLocation,
   adminEventDescription,
+  adminEventIsHeadline,
   adminEventImage,
   adminEventDate,
   eventType,
@@ -118,6 +121,7 @@ export function AdminDashboardScreen({
   onEventTimeChange,
   onEventLocationChange,
   onEventDescriptionChange,
+  onEventIsHeadlineChange,
   onEventDaySelect,
   onNewDayNameChange,
   onAddDay,
@@ -307,6 +311,14 @@ export function AdminDashboardScreen({
               value={adminEventDescription}
               onChangeText={onEventDescriptionChange}
             />
+            <View style={styles.dayList}>
+              <FilterChip
+                label={`⭐ ${t('admin.featuredProgram')}`}
+                selected={adminEventIsHeadline}
+                onPress={() => onEventIsHeadlineChange(!adminEventIsHeadline)}
+                style={styles.dayChip}
+              />
+            </View>
             <TouchableOpacity style={styles.outlineButton} onPress={onPickEventImage} disabled={isUploading}>
               <Text style={styles.outlineButtonText}>{t('admin.chooseProgramImage')}</Text>
             </TouchableOpacity>
