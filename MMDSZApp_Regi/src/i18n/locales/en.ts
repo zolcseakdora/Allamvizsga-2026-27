@@ -396,7 +396,6 @@ const en: TranslationShape<typeof hu> = {
     updateProgram: 'Save event changes',
     uploading: 'Uploading...',
     sendNotification: 'Publish notification',
-    notificationEvent: 'Which event?',
     notificationAudience: 'Who is it for?',
     notificationSummary: 'Publish to {{event}} · Audience: {{audience}}',
     notificationTitlePlaceholder: 'Notification title',

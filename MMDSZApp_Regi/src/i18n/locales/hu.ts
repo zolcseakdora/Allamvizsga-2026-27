@@ -387,7 +387,6 @@ const hu = {
     updateProgram: 'Esemény mentése',
     uploading: 'Feltöltés folyamatban...',
     sendNotification: 'Értesítés közzététele',
-    notificationEvent: 'Melyik eseményre?',
     notificationAudience: 'Kinek szól?',
     notificationSummary: 'Közzététel: {{event}} · Célcsoport: {{audience}}',
     notificationTitlePlaceholder: 'Értesítés címe',

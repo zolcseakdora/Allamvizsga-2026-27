@@ -41,9 +41,7 @@ type AdminDashboardScreenProps = {
   isUploading: boolean;
   notifTitle: string;
   notifBody: string;
-  notificationEventType: EventSeason;
   notificationAudience: NotificationAudience;
-  verificationEventType: EventSeason;
   isConfirmingNotification: boolean;
   showPending: boolean;
   pendingUsers: PendingUser[];
@@ -70,9 +68,7 @@ type AdminDashboardScreenProps = {
   onAddEvent: () => void;
   onNotifTitleChange: (value: string) => void;
   onNotifBodyChange: (value: string) => void;
-  onNotificationEventTypeChange: (eventType: EventSeason) => void;
   onNotificationAudienceChange: (audience: NotificationAudience) => void;
-  onVerificationEventTypeChange: (eventType: EventSeason) => void;
   onSendNotification: () => void;
   onConfirmNotification: () => void;
   onCancelNotification: () => void;
@@ -103,9 +99,7 @@ export function AdminDashboardScreen({
   isUploading,
   notifTitle,
   notifBody,
-  notificationEventType,
   notificationAudience,
-  verificationEventType,
   isConfirmingNotification,
   showPending,
   pendingUsers,
@@ -132,9 +126,7 @@ export function AdminDashboardScreen({
   onAddEvent,
   onNotifTitleChange,
   onNotifBodyChange,
-  onNotificationEventTypeChange,
   onNotificationAudienceChange,
-  onVerificationEventTypeChange,
   onSendNotification,
   onConfirmNotification,
   onCancelNotification,
@@ -327,18 +319,6 @@ export function AdminDashboardScreen({
           {!isFebrutalisOrganizer && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>📯 {t('admin.sendNotification')}</Text>
-              <Text style={styles.profileLabel}>{t('admin.notificationEvent')}</Text>
-              <View style={styles.dayList}>
-                {(['diaknapok', 'februtalis'] as const).map((eventOption) => (
-                  <FilterChip
-                    key={eventOption}
-                    label={t(`eventNames.${eventOption}`)}
-                    selected={notificationEventType === eventOption}
-                    onPress={() => onNotificationEventTypeChange(eventOption)}
-                    style={styles.dayChip}
-                  />
-                ))}
-              </View>
               <Text style={styles.profileLabel}>{t('admin.notificationAudience')}</Text>
               <View style={styles.dayList}>
                 {(['everyone', 'captains', 'organizers'] as const).map((audience) => (
@@ -357,7 +337,7 @@ export function AdminDashboardScreen({
                 <>
                   <Text style={styles.emptyState}>
                     {t('admin.notificationSummary', {
-                      event: t(`eventNames.${notificationEventType}`),
+                      event: t(`eventNames.${eventType}`),
                       audience: t(`notificationAudiences.${notificationAudience}`),
                     })}
                   </Text>
@@ -380,17 +360,6 @@ export function AdminDashboardScreen({
 
           {!isFebrutalisOrganizer && <View style={styles.card}>
             <Text style={styles.cardTitle}>🎓 {t('admin.verifyIds')}</Text>
-            <View style={styles.dayList}>
-              {(['diaknapok', 'februtalis'] as const).map((verificationEvent) => (
-                <FilterChip
-                  key={verificationEvent}
-                  label={t(`eventNames.${verificationEvent}`)}
-                  selected={verificationEventType === verificationEvent}
-                  onPress={() => onVerificationEventTypeChange(verificationEvent)}
-                  style={styles.dayChip}
-                />
-              ))}
-            </View>
             <TouchableOpacity style={styles.outlineButton} onPress={onFetchPendingUsers}>
               <Text style={styles.outlineButtonText}>🔄 {t('admin.listIds')}</Text>
             </TouchableOpacity>

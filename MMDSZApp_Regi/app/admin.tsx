@@ -75,15 +75,12 @@ export default function AdminRoute() {
   const [isEditingEvent, setIsEditingEvent] = useState(false);
   const [notifTitle, setNotifTitle] = useState('');
   const [notifBody, setNotifBody] = useState('');
-  const [notificationEventSelection, setNotificationEventSelection] = useState({
-    eventType,
-    selectedEventType: eventType,
-  });
-  const [verificationEventType, setVerificationEventType] = useState<EventSeason>(eventType);
   const [notificationAudience, setNotificationAudience] = useState<NotificationAudience>('everyone');
   const [isConfirmingNotification, setIsConfirmingNotification] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [showPending, setShowPending] = useState(false);
+  // A lista ahhoz az eseményhez tartozik, amelyikre lekértük; fejlécváltáskor elrejtjük.
+  const [pendingShownFor, setPendingShownFor] = useState<EventSeason | null>(null);
+  const showPending = pendingShownFor === eventType;
   const [captainCode, setCaptainCode] = useState('');
   const [captainCodeActive, setCaptainCodeActive] = useState(false);
   const [captainCodeExpiresAt, setCaptainCodeExpiresAt] = useState<string | null>(null);
@@ -165,11 +162,6 @@ export default function AdminRoute() {
       showToast('A kód másolása sikertelen. Jelöld ki és másold ki kézzel.', 'error');
     }
   };
-
-  if (notificationEventSelection.eventType !== eventType) {
-    setNotificationEventSelection({ eventType, selectedEventType: eventType });
-  }
-  const notificationEventType = notificationEventSelection.selectedEventType;
 
   useEffect(() => {
     if (!isLoading && (!profile || !canManageAdmin)) router.replace('/');
@@ -458,7 +450,7 @@ export default function AdminRoute() {
 
   const handleConfirmNotification = async () => {
     try {
-      await sendNotification(notifTitle, notifBody, notificationEventType, notificationAudience);
+      await sendNotification(notifTitle, notifBody, eventType, notificationAudience);
       setNotifTitle('');
       setNotifBody('');
       setIsConfirmingNotification(false);
@@ -470,20 +462,20 @@ export default function AdminRoute() {
   };
 
   const handleFetchPending = useCallback(async () => {
-    await refreshPendingUsers(verificationEventType);
-    setShowPending(true);
-  }, [refreshPendingUsers, verificationEventType]);
+    await refreshPendingUsers(eventType);
+    setPendingShownFor(eventType);
+  }, [eventType, refreshPendingUsers]);
 
   useEffect(() => {
     if (!isLoading && canManageAdmin && isHeadOrganizer && (section === 'verifications' || section === 'verification')) {
-      void refreshPendingUsers(verificationEventType)
-        .then(() => setShowPending(true))
+      void refreshPendingUsers(eventType)
+        .then(() => setPendingShownFor(eventType))
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
           Alert.alert(t('alerts.generic', { message }));
         });
     }
-  }, [canManageAdmin, isHeadOrganizer, isLoading, refreshPendingUsers, section, t, verificationEventType]);
+  }, [canManageAdmin, eventType, isHeadOrganizer, isLoading, refreshPendingUsers, section, t]);
 
   const handleApprove = async (userId: string, selectedEventType: EventSeason, isLegacy: boolean) => {
     if (!isHeadOrganizer) return;
@@ -507,9 +499,7 @@ export default function AdminRoute() {
       isUploading={isUploading}
       notifTitle={notifTitle}
       notifBody={notifBody}
-      notificationEventType={notificationEventType}
       notificationAudience={notificationAudience}
-      verificationEventType={verificationEventType}
       isConfirmingNotification={isConfirmingNotification}
       showPending={showPending}
       pendingUsers={pendingUsers}
@@ -571,11 +561,7 @@ export default function AdminRoute() {
       onAddEvent={handleAddEvent}
       onNotifTitleChange={setNotifTitle}
       onNotifBodyChange={setNotifBody}
-      onNotificationEventTypeChange={(selectedEventType) => (
-        setNotificationEventSelection({ eventType, selectedEventType })
-      )}
       onNotificationAudienceChange={setNotificationAudience}
-      onVerificationEventTypeChange={setVerificationEventType}
       onSendNotification={handleSendNotification}
       onConfirmNotification={() => void handleConfirmNotification()}
       onCancelNotification={() => setIsConfirmingNotification(false)}
