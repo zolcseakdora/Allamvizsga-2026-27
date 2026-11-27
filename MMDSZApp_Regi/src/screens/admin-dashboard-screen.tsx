@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import {
-  EVENT_DAY_LABEL_KEYS,
   WEEKDAYS,
   WEEKDAY_LABEL_KEYS,
 } from '@/src/constants/event-days';
@@ -251,7 +250,7 @@ export function AdminDashboardScreen({
                 <View style={styles.dayList}>
                   {eventDays.map(day => (
                     <View key={day.id} style={styles.dynamicDayRow}>
-                      <FilterChip label={t(EVENT_DAY_LABEL_KEYS[day.weekday as keyof typeof EVENT_DAY_LABEL_KEYS] ?? day.weekday)} selected={selectedDayId === day.id} onPress={() => onEventDaySelect?.(day.id)} style={styles.dayChip} />
+                      <FilterChip label={t(WEEKDAY_LABEL_KEYS[day.weekday as keyof typeof WEEKDAY_LABEL_KEYS] ?? day.weekday)} selected={selectedDayId === day.id} onPress={() => onEventDaySelect?.(day.id)} style={styles.dayChip} />
                       {canDeleteEvent && (
                         <TouchableOpacity style={styles.deleteDayButton} onPress={() => onDeleteDay?.(day.id)}>
                           <Text style={styles.deleteDayText}>{t('admin.deleteDay')}</Text>

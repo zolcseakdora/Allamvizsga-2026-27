@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { ImageAspectFrame } from '@/src/components/image-aspect-frame';
-import { EVENT_DAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
 
 type ProgramDetails = {
   id?: string; // Hozzáadtuk az ID-t a törléshez
@@ -38,8 +38,8 @@ export function ProgramDetailsScreen({
   const { t } = useTranslation();
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
-  const dayLabel = program.day && program.day in EVENT_DAY_LABEL_KEYS
-    ? t(EVENT_DAY_LABEL_KEYS[program.day as keyof typeof EVENT_DAY_LABEL_KEYS])
+  const dayLabel = program.day && program.day in WEEKDAY_LABEL_KEYS
+    ? t(WEEKDAY_LABEL_KEYS[program.day as keyof typeof WEEKDAY_LABEL_KEYS])
     : program.day;
 
   const handleDeleteConfirm = () => {
