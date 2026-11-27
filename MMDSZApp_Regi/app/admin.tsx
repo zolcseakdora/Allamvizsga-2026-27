@@ -1,14 +1,12 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, Share } from 'react-native';
-import { httpsCallable } from 'firebase/functions';
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AdminDashboardScreen } from '@/src/screens/admin-dashboard-screen';
 import { useAdmin } from '@/src/hooks/use-admin';
 import { useAuth } from '@/src/context/AuthContext';
-import { functions } from '@/src/config/firebase';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { canRole } from '@/src/constants/roles';
@@ -17,11 +15,8 @@ import { WEEKDAYS } from '@/src/constants/event-days';
 import { useEventPrograms } from '@/src/hooks/use-event-programs';
 import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
-import type { Team } from '@/src/types/team';
 import { UserRole } from '@/src/types/auth';
 import { goBackOrHome } from '@/src/utils/navigation';
-import type { EventSeason } from '@/src/constants/event-schedule';
-import type { NotificationAudience } from '@/src/services/notifications';
 
 function getWeekdayFromDate(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -49,17 +44,7 @@ export default function AdminRoute() {
     && profile.role !== UserRole.FOSZERVEZO;
   const canManageAdmin = canRole(profile?.role, 'manageAdmin') || isFebrutalisOrganizer;
   const isHeadOrganizer = profile?.role === UserRole.FOSZERVEZO;
-  const {
-    pendingUsers,
-    refreshPendingUsers,
-    approveUser,
-    addEvent,
-    sendNotification,
-    teams,
-    refreshTeams,
-    deleteTeam,
-    normalizeUserTeamNames,
-  } = useAdmin();
+  const { addEvent } = useAdmin();
 
   const [adminEventDay, setAdminEventDay] = useState('Szerda');
   const [adminEventTitle, setAdminEventTitle] = useState('');
@@ -74,108 +59,11 @@ export default function AdminRoute() {
   const [newDayDate, setNewDayDate] = useState('');
   const [eventImagePayload, setEventImagePayload] = useState<{ image: string; thumb: string }>();
   const [isEditingEvent, setIsEditingEvent] = useState(false);
-  const [notifTitle, setNotifTitle] = useState('');
-  const [notifBody, setNotifBody] = useState('');
-  const [notificationAudience, setNotificationAudience] = useState<NotificationAudience>('everyone');
-  const [isConfirmingNotification, setIsConfirmingNotification] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  // A lista ahhoz az eseményhez tartozik, amelyikre lekértük; fejlécváltáskor elrejtjük.
-  const [pendingShownFor, setPendingShownFor] = useState<EventSeason | null>(null);
-  const showPending = pendingShownFor === eventType;
-  const [captainCode, setCaptainCode] = useState('');
-  const [captainCodeActive, setCaptainCodeActive] = useState(false);
-  const [captainCodeExpiresAt, setCaptainCodeExpiresAt] = useState<string | null>(null);
-  const [captainCodeLoading, setCaptainCodeLoading] = useState(false);
-
-  const refreshCaptainCodeStatus = useCallback(async () => {
-    const getStatus = httpsCallable<void, { active: boolean; expiresAt: string | null }>(
-      functions, 'getCaptainRegistrationCodeStatus',
-    );
-    const result = await getStatus();
-    setCaptainCodeActive(result.data.active);
-    setCaptainCodeExpiresAt(result.data.expiresAt);
-    if (!result.data.active) setCaptainCode('');
-  }, []);
-
-  useEffect(() => {
-    if (isLoading || !isHeadOrganizer) return;
-    void refreshCaptainCodeStatus().catch((error: unknown) => {
-      console.error('Kapitányi kód állapotának lekérése sikertelen', error);
-    });
-  }, [isHeadOrganizer, isLoading, refreshCaptainCodeStatus]);
-
-  const handleGenerateCaptainCode = async () => {
-    if (!isHeadOrganizer || captainCodeLoading || captainCodeActive) return;
-    setCaptainCodeLoading(true);
-    try {
-      const createCode = httpsCallable<void, { code: string; expiresAt: string }>(
-        functions, 'createCaptainRegistrationCode',
-      );
-      const response = await createCode();
-      setCaptainCode(response.data.code);
-      setCaptainCodeExpiresAt(response.data.expiresAt);
-      setCaptainCodeActive(true);
-      showToast('A közös kapitányi kód létrejött. Másold ki most: később már nem jeleníthető meg.');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(`Nem sikerült létrehozni a kódot: ${message}`, 'error');
-      await refreshCaptainCodeStatus().catch(() => {});
-    } finally {
-      setCaptainCodeLoading(false);
-    }
-  };
-
-  const handleRevokeCaptainCode = async () => {
-    if (!isHeadOrganizer || captainCodeLoading || !captainCodeActive) return;
-    if (Platform.OS === 'web' && !window.confirm('Biztosan visszavonod a közös kapitányi kódot?')) return;
-    setCaptainCodeLoading(true);
-    try {
-      const revoke = httpsCallable<void, { status: 'revoked' }>(
-        functions, 'revokeCaptainRegistrationCode',
-      );
-      await revoke();
-      setCaptainCode('');
-      setCaptainCodeActive(false);
-      setCaptainCodeExpiresAt(null);
-      showToast('A közös kapitányi kód visszavonva.');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(`Nem sikerült visszavonni a kódot: ${message}`, 'error');
-    } finally {
-      setCaptainCodeLoading(false);
-    }
-  };
-
-  const handleCopyCaptainCode = async () => {
-    if (!captainCode) return;
-    try {
-      if (Platform.OS === 'web') {
-        if (!navigator.clipboard) {
-          showToast('A kódot jelöld ki és másold ki kézzel.', 'error');
-          return;
-        }
-        await navigator.clipboard.writeText(captainCode);
-        showToast('A közös kapitányi kód a vágólapra került.');
-      } else {
-        await Share.share({ message: captainCode });
-      }
-    } catch (error) {
-      showToast('A kód másolása sikertelen. Jelöld ki és másold ki kézzel.', 'error');
-    }
-  };
 
   useEffect(() => {
     if (!isLoading && (!profile || !canManageAdmin)) router.replace('/');
   }, [canManageAdmin, isLoading, profile, router]);
-
-  useEffect(() => {
-    if (!isLoading && canManageAdmin) {
-      void refreshTeams(eventType).catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        showToast(t('alerts.generic', { message }), 'error');
-      });
-    }
-  }, [canManageAdmin, eventType, isLoading, refreshTeams, showToast, t]);
 
   useEffect(() => {
     if (eventType !== 'februtalis' || !eventDays.length) {
@@ -292,38 +180,6 @@ export default function AdminRoute() {
       const message = error instanceof Error ? error.message : String(error);
       showToast(t('alerts.generic', { message }), 'error');
     }
-  };
-
-  const handleNormalizeUserTeamNames = async () => {
-    try {
-      const count = await normalizeUserTeamNames();
-      showToast(t('admin.userTeamNamesNormalized', { count }));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
-    }
-  };
-
-  const handleDeleteTeam = (team: Team) => {
-    const confirm = () => {
-      void deleteTeam(team.id, eventType)
-        .then(() => showToast(t('admin.teamDeleted', { team: team.name || team.id })))
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error);
-          showToast(t('alerts.generic', { message }), 'error');
-        });
-    };
-
-    const title = t('admin.deleteTeam');
-    const message = t('admin.confirmDeleteTeam', { team: team.name || team.id });
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${message}`)) confirm();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('admin.deleteTeam'), style: 'destructive', onPress: confirm },
-    ]);
   };
 
   const handlePickEventImage = async () => {
@@ -443,54 +299,6 @@ export default function AdminRoute() {
     }
   };
 
-  const handleSendNotification = async () => {
-    if (!notifTitle || !notifBody) {
-      Alert.alert(t('alerts.notificationRequired'));
-      return;
-    }
-    setIsConfirmingNotification(true);
-  };
-
-  const handleConfirmNotification = async () => {
-    try {
-      await sendNotification(notifTitle, notifBody, eventType, notificationAudience);
-      setNotifTitle('');
-      setNotifBody('');
-      setIsConfirmingNotification(false);
-      Alert.alert(t('alerts.notificationSent'));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert(t('alerts.generic', { message }));
-    }
-  };
-
-  const handleFetchPending = useCallback(async () => {
-    await refreshPendingUsers(eventType);
-    setPendingShownFor(eventType);
-  }, [eventType, refreshPendingUsers]);
-
-  useEffect(() => {
-    if (!isLoading && canManageAdmin && isHeadOrganizer && (section === 'verifications' || section === 'verification')) {
-      void refreshPendingUsers(eventType)
-        .then(() => setPendingShownFor(eventType))
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error);
-          Alert.alert(t('alerts.generic', { message }));
-        });
-    }
-  }, [canManageAdmin, eventType, isHeadOrganizer, isLoading, refreshPendingUsers, section, t]);
-
-  const handleApprove = async (userId: string, selectedEventType: EventSeason, isLegacy: boolean) => {
-    if (!isHeadOrganizer) return;
-    try {
-      await approveUser(userId, selectedEventType, isLegacy);
-      Alert.alert(t('alerts.idApproved'));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert(t('alerts.generic', { message }));
-    }
-  };
-
   if (isLoading || !canManageAdmin) return null;
 
   return (
@@ -500,20 +308,6 @@ export default function AdminRoute() {
       adminEventTime={adminEventTime}
       adminEventLocation={adminEventLocation}
       isUploading={isUploading}
-      notifTitle={notifTitle}
-      notifBody={notifBody}
-      notificationAudience={notificationAudience}
-      isConfirmingNotification={isConfirmingNotification}
-      showPending={showPending}
-      pendingUsers={pendingUsers}
-      teams={teams}
-      captainCode={captainCode}
-      captainCodeActive={captainCodeActive}
-      captainCodeExpiresAt={captainCodeExpiresAt}
-      captainCodeLoading={captainCodeLoading}
-      onGenerateCaptainCode={() => void handleGenerateCaptainCode()}
-      onRevokeCaptainCode={() => void handleRevokeCaptainCode()}
-      onCopyCaptainCode={() => void handleCopyCaptainCode()}
       onBack={() => goBackOrHome(router)}
       onEventDayChange={(weekday) => {
         setAdminEventDay(weekday);
@@ -536,6 +330,8 @@ export default function AdminRoute() {
       adminEventDate={adminEventDate}
       eventType={eventType}
       isFebrutalisOrganizer={isFebrutalisOrganizer}
+      isHeadOrganizer={isHeadOrganizer}
+      autoLoadVerifications={isHeadOrganizer && (section === 'verifications' || section === 'verification')}
       canDeleteEvent={isHeadOrganizer}
       eventDays={eventDays}
       selectedDayId={adminDayId}
@@ -564,20 +360,6 @@ export default function AdminRoute() {
       onDeleteDay={(dayId) => void handleDeleteDay(dayId)}
       onPickEventImage={() => void handlePickEventImage()}
       onAddEvent={handleAddEvent}
-      onNotifTitleChange={setNotifTitle}
-      onNotifBodyChange={setNotifBody}
-      onNotificationAudienceChange={setNotificationAudience}
-      onSendNotification={handleSendNotification}
-      onConfirmNotification={() => void handleConfirmNotification()}
-      onCancelNotification={() => setIsConfirmingNotification(false)}
-      onFetchPendingUsers={() => void handleFetchPending()}
-      onApproveUser={(user) => void handleApprove(user.id, user.eventType, user.isLegacy)}
-      onOpenVerifications={() => router.replace({ pathname: '/admin', params: { section: 'verifications' } })}
-      onOpenPrograms={() => router.push('/schedule')}
-      onOpenUsers={() => router.push('/users')}
-      onOpenInvites={() => router.push('/invites')}
-      onNormalizeUserTeamNames={() => void handleNormalizeUserTeamNames()}
-      onDeleteTeam={handleDeleteTeam}
     />
   );
 }
