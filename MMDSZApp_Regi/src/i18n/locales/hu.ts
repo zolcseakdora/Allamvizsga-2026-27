@@ -116,6 +116,8 @@ const hu = {
     name: 'Név',
     noName: 'Nincs megadva',
     individualTeam: 'Egyéni',
+    noFebrutalisTeam: 'Még nincs csapatba sorolva',
+    unknownTeam: 'Ismeretlen csapat',
     studentId: 'Diákigazolvány',
   },
   more: {

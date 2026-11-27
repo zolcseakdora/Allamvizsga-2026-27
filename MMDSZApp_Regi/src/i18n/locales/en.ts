@@ -125,6 +125,8 @@ const en: TranslationShape<typeof hu> = {
     name: 'Name',
     noName: 'Not provided',
     individualTeam: 'Individual',
+    noFebrutalisTeam: 'Not assigned to a team yet',
+    unknownTeam: 'Unknown team',
     studentId: 'Student ID',
   },
   more: {

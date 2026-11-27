@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { doc, updateDoc } from 'firebase/firestore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 
@@ -10,6 +10,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { useEventRole } from '@/src/hooks/use-event-role';
+import { useTeams } from '@/src/hooks/use-teams';
 import { UserRole } from '@/src/types/auth';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
@@ -23,7 +24,33 @@ export default function ProfileRoute() {
   const { eventType } = useEventSeason();
   const eventRole = useEventRole();
   const { showToast } = useToast();
+  const { getTeam } = useTeams();
   const [isUploading, setIsUploading] = useState(false);
+  
+  const februtalisTeamId = profile?.eventMemberships?.februtalis?.teamId;
+  const [loadedFebrutalisTeam, setLoadedFebrutalisTeam] = useState<{ id: string; name: string } | null>(null);
+
+  useEffect(() => {
+    if (eventType !== 'februtalis' || !februtalisTeamId) return undefined;
+    let isCancelled = false;
+    getTeam(februtalisTeamId, 'februtalis')
+      .then((team) => {
+        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: team?.name ?? '' });
+      })
+      .catch(() => {
+        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: '' });
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [eventType, februtalisTeamId, getTeam]);
+
+  const februtalisTeamName = loadedFebrutalisTeam?.id === februtalisTeamId
+    ? loadedFebrutalisTeam?.name || t('profile.unknownTeam')
+    : '…';
+  const teamLabel = eventType === 'februtalis'
+    ? februtalisTeamId ? februtalisTeamName : t('profile.noFebrutalisTeam')
+    : profile?.team ?? '';
   const eventVerification = profile?.eventVerifications?.[eventType];
   const hasIgazolas = Boolean(eventVerification?.imageUrl
     || (eventType === 'diaknapok' && !eventVerification && profile?.igazolas));
@@ -92,7 +119,7 @@ export default function ProfileRoute() {
     <ProfileScreen
       name={profile?.name ?? ''}
       email={user?.email}
-      team={profile?.team ?? ''}
+      team={teamLabel}
       role={eventRole ?? UserRole.CSAPATTAG}
       profileImage={profile?.profileImage ?? null}
       hasIgazolas={hasIgazolas}
