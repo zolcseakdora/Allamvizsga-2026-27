@@ -48,10 +48,7 @@ export function AuthScreen({
   onSubmit,
   onSetMode,
 }: AuthScreenProps) {
-  const { t, i18n } = useTranslation();
-
-  // Az aktuálisan kiválasztott nyelv ellenőrzése
-  const isHungarian = i18n.language.startsWith('hu');
+  const { t } = useTranslation();
 
   // A regisztrációs szerepkör neve
   const getRole = () => {
@@ -203,9 +200,7 @@ export function AuthScreen({
                 onPress={() => onSetMode(AuthMode.LOGIN)}
               >
                 <Text style={styles.toggleModeText}>
-                  {isHungarian
-                    ? 'Vissza a bejelentkezéshez'
-                    : 'Back to Login'}
+                  {t('auth.backToLogin')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -218,9 +213,7 @@ export function AuthScreen({
                 }
               >
                 <Text style={styles.toggleModeText}>
-                  {isHungarian
-                    ? 'Regisztráció csapatkapitányként'
-                    : 'Register as Team Captain'}
+                  {t('auth.registerAsCaptain')}
                 </Text>
               </TouchableOpacity>
             )}

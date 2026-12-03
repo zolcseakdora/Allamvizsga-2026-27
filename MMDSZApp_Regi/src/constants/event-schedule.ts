@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+
 export type EventSeason = 'februtalis' | 'diaknapok';
 
 export const EVENT_TIME_ZONE = 'Europe/Bucharest';
@@ -50,7 +52,7 @@ export const getEventSeason = getActiveEvent;
 export function getRomanianMidnight(date: string): Date {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) {
-    throw new Error(`Invalid event date "${date}". Use YYYY-MM-DD.`);
+    throw new Error(i18n.t('errors.invalidEventDate', { date }));
   }
 
   const [, yearText, monthText, dayText] = match;
@@ -65,7 +67,7 @@ export function getRomanianMidnight(date: string): Date {
     || validated.getUTCMonth() !== month - 1
     || validated.getUTCDate() !== day
   ) {
-    throw new Error(`Invalid event date "${date}". Use a valid YYYY-MM-DD.`);
+    throw new Error(i18n.t('errors.invalidEventDate', { date }));
   }
 
   let timestamp = targetUtc;

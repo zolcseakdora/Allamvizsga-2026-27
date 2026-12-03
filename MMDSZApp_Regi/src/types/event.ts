@@ -15,7 +15,7 @@ export type EventEdition = {
   title: string;
   titleEn?: string;
   displayTitle?: string;
-  dateLabel?: string;
+  displayTitleEn?: string;
   startDate: string;
   endDate: string;
   startsAt?: Date;

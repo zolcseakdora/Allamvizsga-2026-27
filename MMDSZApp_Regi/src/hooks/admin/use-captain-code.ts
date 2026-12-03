@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Share } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { httpsCallable } from 'firebase/functions';
 
 import { functions } from '@/src/config/firebase';
@@ -14,6 +15,7 @@ async function fetchCaptainCodeStatus() {
 }
 
 export function useCaptainCode(isHeadOrganizer: boolean) {
+  const { t } = useTranslation();
   const { showToast } = useToast();
   const [code, setCode] = useState('');
   const [isActive, setIsActive] = useState(false);
@@ -46,10 +48,10 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
       setCode(response.data.code);
       setExpiresAt(response.data.expiresAt);
       setIsActive(true);
-      showToast('A közös kapitányi kód létrejött. Másold ki most: később már nem jeleníthető meg.');
+      showToast(t('captainCode.created'));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      showToast(`Nem sikerült létrehozni a kódot: ${message}`, 'error');
+      showToast(t('captainCode.createFailed', { message }), 'error');
       await fetchCaptainCodeStatus().then(applyStatus).catch(() => undefined);
     } finally {
       setIsLoading(false);
@@ -58,7 +60,7 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
 
   const revoke = async () => {
     if (!isHeadOrganizer || isLoading || !isActive) return;
-    if (Platform.OS === 'web' && !window.confirm('Biztosan visszavonod a közös kapitányi kódot?')) return;
+    if (Platform.OS === 'web' && !window.confirm(t('captainCode.confirmRevoke'))) return;
     setIsLoading(true);
     try {
       const revokeCode = httpsCallable<void, { status: 'revoked' }>(
@@ -68,10 +70,10 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
       setCode('');
       setIsActive(false);
       setExpiresAt(null);
-      showToast('A közös kapitányi kód visszavonva.');
+      showToast(t('captainCode.revoked'));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      showToast(`Nem sikerült visszavonni a kódot: ${message}`, 'error');
+      showToast(t('captainCode.revokeFailed', { message }), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -82,16 +84,16 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
     try {
       if (Platform.OS === 'web') {
         if (!navigator.clipboard) {
-          showToast('A kódot jelöld ki és másold ki kézzel.', 'error');
+          showToast(t('captainCode.copyManually'), 'error');
           return;
         }
         await navigator.clipboard.writeText(code);
-        showToast('A közös kapitányi kód a vágólapra került.');
+        showToast(t('captainCode.copied'));
       } else {
         await Share.share({ message: code });
       }
     } catch {
-      showToast('A kód másolása sikertelen. Jelöld ki és másold ki kézzel.', 'error');
+      showToast(t('captainCode.copyFailed'), 'error');
     }
   };
 

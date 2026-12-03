@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(__dirname, '../src/utils/registration-r
 const transpiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const moduleShim = { exports: {} };
 new Function('module', 'exports', transpiled)(moduleShim, moduleShim.exports);
-const { isRegistrationReviewPending, requestedRegistrationRole, registrationStatusLabel } = moduleShim.exports;
+const { isRegistrationReviewPending, requestedRegistrationRole, registrationStatusKey } = moduleShim.exports;
 
 test('A szervezo aktiv szerepkore nem valtozik automatikusan', () => {
   const pending = { role: 'Csapattag', pendingRole: 'Szervező', accountStatus: 'pending_admin_activation' };
@@ -31,6 +31,6 @@ test('Csapattag es alkapitany pending statuszt fel lehet ismerni', () => {
   assert.equal(isRegistrationReviewPending({ membershipStatus: 'pending_verification' }), true);
   assert.equal(isRegistrationReviewPending({ membershipStatus: 'pending_admin_approval' }), true);
 });
-test('Regisztracio allapotának magyar cimkeje', () => {
-  assert.equal(registrationStatusLabel({ accountStatus: 'pending_admin_activation' }), 'Főszervezői jóváhagyásra vár');
+test('Regisztracio allapotanak forditasi kulcsa', () => {
+  assert.equal(registrationStatusKey({ accountStatus: 'pending_admin_activation' }), 'users.status.pendingApproval');
 });

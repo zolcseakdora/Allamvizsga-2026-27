@@ -37,11 +37,9 @@ export function VerificationCard({ autoLoad, canApprove }: { autoLoad: boolean; 
                 ) : null}
                 {user.accountStatus ? (
                   <>
-                    <Text style={adminCardStyles.cardText}>
-                      Az igazolás itt megtekinthető. A regisztráció jóváhagyása vagy elutasítása a Regisztráltak oldalon történik.
-                    </Text>
+                    <Text style={adminCardStyles.cardText}>{t('admin.verificationOnUsersPage')}</Text>
                     <TouchableOpacity style={adminCardStyles.outlineButton} onPress={() => router.push('/users')}>
-                      <Text style={adminCardStyles.outlineButtonText}>👥 Regisztráltak megnyitása</Text>
+                      <Text style={adminCardStyles.outlineButtonText}>👥 {t('admin.openRegisteredUsers')}</Text>
                     </TouchableOpacity>
                   </>
                 ) : !user.isVerified ? (
