@@ -3,7 +3,6 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, useRouter }
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import i18n from '@/src/i18n';
-import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -19,7 +18,6 @@ import { AppNavigation, AppNavigationHeader } from '@/src/components/app-navigat
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
-  const { t } = useTranslation();
   const { isLoggedIn, profile, isLoading } = useAuth(); 
   const { eventType } = useEventSeason();
   const segments = useSegments();

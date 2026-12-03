@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Image } from 'react-native';
 
@@ -46,7 +46,7 @@ export async function processImage(
         compress: compression,
         base64: true,
       });
-      if (!result.base64) throw new Error(i18n.t('errors.imageProcessingFailed'));
+      if (!result.base64) throw new Error(t('errors.imageProcessingFailed'));
 
       const dataUrl = `data:image/jpeg;base64,${result.base64}`;
       if (dataUrl.length <= maxBytes) return { dataUrl, uri: result.uri };

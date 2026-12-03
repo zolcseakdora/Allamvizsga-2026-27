@@ -1,4 +1,3 @@
-import i18n from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -58,7 +57,7 @@ export default function GalleryImageRoute() {
     let didTimeout = false;
     const timeout = setTimeout(() => {
       didTimeout = true;
-      const timeoutError = new Error(i18n.t('errors.galleryImageTimeout'));
+      const timeoutError = new Error(t('errors.galleryImageTimeout'));
       console.error('Failed to load gallery image', timeoutError);
       setLoadResult({
         imageId,

@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, updateDoc, writeBatch } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { useCallback, useState } from 'react';
@@ -73,7 +73,7 @@ export function useAdmin() {
 
   const requireHeadOrganizer = useCallback(() => {
     if (profile?.role !== UserRole.FOSZERVEZO) {
-      throw new Error(i18n.t('errors.headOrganizerOnlyTeams'));
+      throw new Error(t('errors.headOrganizerOnlyTeams'));
     }
   }, [profile?.role]);
 
@@ -121,7 +121,7 @@ export function useAdmin() {
         registrations = await listFebrutalisRegistrations();
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        throw new Error(i18n.t('errors.februtalisRegistrationsFailed', { message }));
+        throw new Error(t('errors.februtalisRegistrationsFailed', { message }));
       }
       const users = await Promise.all(registrations.map(async (registration): Promise<RegisteredUser | null> => {
         const registrationData = registration;
@@ -132,7 +132,7 @@ export function useAdmin() {
           userSnapshot = await getDoc(doc(db, 'users', uid));
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          throw new Error(i18n.t('errors.usersProfileLookupFailed', { message }));
+          throw new Error(t('errors.usersProfileLookupFailed', { message }));
         }
         if (!userSnapshot.exists()) return null;
         const data = userSnapshot.data();
@@ -198,7 +198,7 @@ export function useAdmin() {
       snapshot = await getDocs(query(collection(db, 'users'), orderBy('createdAt', 'desc')));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(i18n.t('errors.usersQueryFailed', { message }));
+      throw new Error(t('errors.usersQueryFailed', { message }));
     }
     setRegisteredUsers(snapshot.docs.map((item) => {
       const data = item.data();
@@ -307,7 +307,7 @@ export function useAdmin() {
     requireHeadOrganizer();
     const userRef = doc(db, 'users', userId);
     const userSnapshot = await getDoc(userRef);
-    if (!userSnapshot.exists()) throw new Error(i18n.t('errors.userProfileGone'));
+    if (!userSnapshot.exists()) throw new Error(t('errors.userProfileGone'));
     const data = userSnapshot.data();
     const accountStatus: unknown = data.accountStatus;
     const membershipStatus: unknown = data.membershipStatus;
@@ -340,9 +340,9 @@ export function useAdmin() {
     requireHeadOrganizer();
     const userRef = doc(db, 'users', userId);
     const userSnapshot = await getDoc(userRef);
-    if (!userSnapshot.exists()) throw new Error(i18n.t('errors.profileNotFound'));
+    if (!userSnapshot.exists()) throw new Error(t('errors.profileNotFound'));
     const data = userSnapshot.data();
-    if (!isRegistrationReviewPending(data)) throw new Error(i18n.t('errors.notPendingReview'));
+    if (!isRegistrationReviewPending(data)) throw new Error(t('errors.notPendingReview'));
     const status = data.accountStatus === 'pending_captain_approval'
       || data.membershipStatus === 'pending_captain_approval'
       ? 'pending_captain_approval'
@@ -354,7 +354,7 @@ export function useAdmin() {
       const reviewPendingMembership = httpsCallable<{ uid: string; approved: boolean }, { status: string }>(functions, 'reviewPendingMembership');
       await reviewPendingMembership({ uid: userId, approved });
     } else {
-      throw new Error(i18n.t('errors.notReviewable'));
+      throw new Error(t('errors.notReviewable'));
     }
     await Promise.all([refreshRegisteredUsers(), refreshPendingUsers()]);
   }, [requireHeadOrganizer, refreshRegisteredUsers, refreshPendingUsers]);
@@ -400,7 +400,7 @@ export function useAdmin() {
     eventType: EventSeason,
     audience: NotificationAudience,
   ) => {
-    if (!user) throw new Error(i18n.t('errors.signInFirst'));
+    if (!user) throw new Error(t('errors.signInFirst'));
     await createNotification(title, body, eventType, audience);
   }, [user]);
 

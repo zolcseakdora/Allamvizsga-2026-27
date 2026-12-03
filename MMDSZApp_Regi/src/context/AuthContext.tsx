@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import {
   createContext,
   useContext,
@@ -102,7 +102,7 @@ async function redeemPendingInvite(
     };
   }
 
-  throw new Error(i18n.t('errors.invalidInviteResponse'));
+  throw new Error(t('errors.invalidInviteResponse'));
 }
 
 // Felhasználói fiók állapotának ellenőrzése
@@ -305,20 +305,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // 1. Kötelező adatok ellenőrzése
       if (!normalizedName || !normalizedEmail || !password) {
         throw new Error(
-          i18n.t('errors.requiredFields')
+          t('errors.requiredFields')
         );
       }
 
       // Csak kapitányi kóddal vagy meghívóval lehet regisztrálni
       if (!code && !invited) {
         throw new Error(
-          i18n.t('errors.codeOrInviteRequired')
+          t('errors.codeOrInviteRequired')
         );
       }
 
       if (code && !teamName) {
         throw new Error(
-          i18n.t('errors.teamNameRequired')
+          t('errors.teamNameRequired')
         );
       }
 
@@ -390,7 +390,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
             );
 
             throw new Error(
-              i18n.t('errors.registrationCleanupFailed')
+              t('errors.registrationCleanupFailed')
             );
           }
 
@@ -406,7 +406,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         );
 
         throw new Error(
-          i18n.t('errors.registrationUncertain')
+          t('errors.registrationUncertain')
         );
       }
 
@@ -433,7 +433,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         );
 
         throw new Error(
-          i18n.t('errors.verificationEmailFailed')
+          t('errors.verificationEmailFailed')
         );
       }
     },
@@ -443,29 +443,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     // event_registrations/{uid}_februtalis dokumentumot engedik.
     registerForEvent: async (eventType, teamName) => {
       if (eventType !== 'februtalis') {
-        throw new Error(i18n.t('errors.unsupportedEventType'));
+        throw new Error(t('errors.unsupportedEventType'));
       }
 
       const user = auth.currentUser;
       if (!user) {
-        throw new Error(i18n.t('errors.signInFirst'));
+        throw new Error(t('errors.signInFirst'));
       }
 
       const normalizedTeam = normalizeTeamName(teamName);
       if (normalizedTeam.length < 2 || normalizedTeam.length > 60) {
-        throw new Error(i18n.t('errors.teamNameLength'));
+        throw new Error(t('errors.teamNameLength'));
       }
 
       // A jelenlegi felhasználó már rendelkezzen szerver által létrehozott profillal.
       const userProfile = await getDoc(doc(db, 'users', user.uid));
       if (!userProfile.exists()) {
-        throw new Error(i18n.t('errors.profileNotFound'));
+        throw new Error(t('errors.profileNotFound'));
       }
 
       const role = userProfile.data().role;
       if (![UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY,
         UserRole.ALCSAPATKAPITANY].includes(role as UserRole)) {
-        throw new Error(i18n.t('errors.roleCannotRegisterTeam'));
+        throw new Error(t('errors.roleCannotRegisterTeam'));
       }
 
       // Nem végzünk előzetes getDoc-ot ezen a dokumentumon:
@@ -492,7 +492,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       if (!user?.email) {
         throw new Error(
-          i18n.t('errors.noEmailAddress')
+          t('errors.noEmailAddress')
         );
       }
 

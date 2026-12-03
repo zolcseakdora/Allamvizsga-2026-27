@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import {
   collection,
   doc,
@@ -21,7 +21,7 @@ function toEventDay(id: string, data: Record<string, unknown>): EventDay {
     || typeof data.weekday !== 'string'
     || typeof data.order !== 'number'
   ) {
-    throw new Error(i18n.t('errors.invalidEventDay', { id }));
+    throw new Error(t('errors.invalidEventDay', { id }));
   }
 
   return { id, date: data.date, weekday: data.weekday, order: data.order };
@@ -29,7 +29,7 @@ function toEventDay(id: string, data: Record<string, unknown>): EventDay {
 
 function toProgramItem(id: string, dayId: string, data: Record<string, unknown>): EventProgramItem {
   if (typeof data.title !== 'string' || typeof data.startsAt !== 'string') {
-    throw new Error(i18n.t('errors.invalidProgramItem', { id }));
+    throw new Error(t('errors.invalidProgramItem', { id }));
   }
 
   const validTypes: EventProgramType[] = [
@@ -46,10 +46,10 @@ function toProgramItem(id: string, dayId: string, data: Record<string, unknown>)
   const type = validTypes.find((candidate) => candidate === data.type);
   const status = validStatuses.find((candidate) => candidate === data.status);
   if (data.type !== undefined && !type) {
-    throw new Error(i18n.t('errors.unsupportedProgramType', { id }));
+    throw new Error(t('errors.unsupportedProgramType', { id }));
   }
   if (data.status !== undefined && !status) {
-    throw new Error(i18n.t('errors.unsupportedProgramStatus', { id }));
+    throw new Error(t('errors.unsupportedProgramStatus', { id }));
   }
 
   return {
@@ -127,7 +127,7 @@ export function useEventPrograms(edition: EventEdition | null) {
     isProgramDayOnly?: boolean;
   }) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error(i18n.t('errors.noEditionForDays'));
+      throw new Error(t('errors.noEditionForDays'));
     }
     const editionRef = doc(db, 'events', edition.id);
     // A nap azonosítója a dátum (ahogy az import-event-edition szkript is írja),
@@ -136,7 +136,7 @@ export function useEventPrograms(edition: EventEdition | null) {
     await runTransaction(db, async (transaction) => {
       const currentEdition = await transaction.get(editionRef);
       if (!currentEdition.exists()) {
-        throw new Error(i18n.t('errors.editionGone'));
+        throw new Error(t('errors.editionGone'));
       }
 
       const currentData = currentEdition.data();
@@ -162,7 +162,7 @@ export function useEventPrograms(edition: EventEdition | null) {
 
   const deleteDay = useCallback(async (dayId: string) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error(i18n.t('errors.noEditionForDays'));
+      throw new Error(t('errors.noEditionForDays'));
     }
     await deleteEventDayCallable(edition.id, dayId);
     await refresh();
@@ -188,7 +188,7 @@ export function useEventPrograms(edition: EventEdition | null) {
     image?: { image: string; thumb: string };
   }) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error(i18n.t('errors.noEditionForPrograms'));
+      throw new Error(t('errors.noEditionForPrograms'));
     }
     const programCollection = collection(
       db,
@@ -241,9 +241,9 @@ export function useEventPrograms(edition: EventEdition | null) {
   }, [edition]);
 
   const deleteProgram = useCallback(async (dayId: string, programId: string) => {
-    if (!edition) throw new Error(i18n.t('errors.noEditionSelected'));
+    if (!edition) throw new Error(t('errors.noEditionSelected'));
     if (edition.id.startsWith('preview-')) {
-      throw new Error(i18n.t('errors.previewReadOnly'));
+      throw new Error(t('errors.previewReadOnly'));
     }
     const batch = writeBatch(db);
     batch.delete(doc(db, 'events', edition.id, 'days', dayId, 'programItems', programId));

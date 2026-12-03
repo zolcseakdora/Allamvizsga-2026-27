@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import { useCallback, useMemo } from 'react';
 
 import { EVENT_DAYS, FEBRUTALIS_PREVIEW_DAYS } from '@/src/constants/event-days';
@@ -182,7 +182,7 @@ export function useSchedulePrograms() {
   const deleteProgram = useCallback(async (programId: string, dayId?: string) => {
     if (edition && !isPreview && dayId) return deleteEditionProgram(dayId, programId);
     if (useLegacy) return deleteLegacyProgram(programId);
-    throw new Error(i18n.t('errors.noEditableProgram'));
+    throw new Error(t('errors.noEditableProgram'));
   }, [deleteEditionProgram, deleteLegacyProgram, edition, isPreview, useLegacy]);
 
   return {

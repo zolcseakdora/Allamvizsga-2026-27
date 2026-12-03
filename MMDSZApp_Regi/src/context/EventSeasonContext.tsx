@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
@@ -64,11 +64,11 @@ function toEventEdition(id: string, value: Record<string, unknown>): EventEditio
     || typeof startDate !== 'string'
     || typeof endDate !== 'string'
   ) {
-    throw new Error(i18n.t('errors.invalidEventEdition', { id }));
+    throw new Error(t('errors.invalidEventEdition', { id }));
   }
 
   if (getRomanianMidnight(endDate) < getRomanianMidnight(startDate)) {
-    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
+    throw new Error(t('errors.eventEndsBeforeStart', { id }));
   }
 
   const eventTheme: Record<string, unknown> = typeof theme === 'object' && theme !== null
@@ -77,7 +77,7 @@ function toEventEdition(id: string, value: Record<string, unknown>): EventEditio
   const startsAt = value.startsAt instanceof Timestamp ? value.startsAt.toDate() : undefined;
   const endsAt = value.endsAt instanceof Timestamp ? value.endsAt.toDate() : undefined;
   if (startsAt && endsAt && endsAt <= startsAt) {
-    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
+    throw new Error(t('errors.eventEndsBeforeStart', { id }));
   }
 
   return {
@@ -184,7 +184,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
 
   const setPreviewEvent = useCallback((event: EventSeason | null) => {
     if (profile?.role !== UserRole.FOSZERVEZO) {
-      throw new Error(i18n.t('errors.headOrganizerOnlyPreview'));
+      throw new Error(t('errors.headOrganizerOnlyPreview'));
     }
     setPreviewEventState(event);
   }, [profile?.role]);

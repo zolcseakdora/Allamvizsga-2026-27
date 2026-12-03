@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import * as ImagePicker from 'expo-image-picker';
 import {
   collection,
@@ -71,7 +71,7 @@ function folderQueryConstraints(folder: string, eventType: EventSeason): QueryCo
 
 async function imageBlob(uri: string) {
   const response = await fetch(uri);
-  if (!response.ok) throw new Error(i18n.t('errors.galleryImageReadFailed'));
+  if (!response.ok) throw new Error(t('errors.galleryImageReadFailed'));
   return response.blob();
 }
 
@@ -212,7 +212,7 @@ export function useGallery(eventType: EventSeason = 'diaknapok') {
     const storedEventType = imageSnapshot.data().eventType === 'februtalis'
       ? 'februtalis'
       : 'diaknapok';
-    if (storedEventType !== eventType) throw new Error(i18n.t('errors.galleryEventMismatch'));
+    if (storedEventType !== eventType) throw new Error(t('errors.galleryEventMismatch'));
     const fullImageSnapshot = await getDoc(doc(db, 'gallery_images', imageId));
     const imageUrl = fullImageSnapshot.data()?.image;
     const thumbUrl = imageSnapshot.data()?.thumb;
