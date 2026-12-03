@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { VerificationPendingScreen } from '@/src/screens/verification-pending-screen';
-import { auth } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -44,7 +43,7 @@ export default function VerificationRoute() {
       });
 
       const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      const uid = auth.currentUser?.uid;
+      const uid = user?.uid;
       if (!uri || !uid) return;
 
       setIsUploadingIgazolas(true);

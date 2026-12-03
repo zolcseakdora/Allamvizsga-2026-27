@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { httpsCallable } from 'firebase/functions';
 import { useTranslation } from 'react-i18next';
 
-import { functions } from '@/src/config/firebase';
+import { createInvite } from '@/src/services/invites';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -39,11 +38,7 @@ export default function AdminInvitesRoute() {
     }
     setIsSending(true);
     try {
-      const createInvite = httpsCallable<
-        { email: string; role: OrganizerInviteRole; eventType: typeof eventType },
-        { status: string }
-      >(functions, 'createInvite');
-      await createInvite({ email: email.trim().toLowerCase(), role, eventType });
+      await createInvite({ email, role, eventType });
       showToast(t('inviteManagement.queued'), 'success');
       setEmail('');
     } catch (error: unknown) {

@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { collection, onSnapshot } from 'firebase/firestore';
 import { useFocusEffect, usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { db } from '@/src/config/firebase';
+import { subscribeToPendingVerificationCount } from '@/src/services/student-verification';
 import { useToast } from '@/src/context/ToastContext';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
@@ -220,20 +219,9 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   useEffect(() => {
     if (!showsPendingApprovals) return undefined;
 
-    return onSnapshot(
-      collection(db, 'users'),
-      (snapshot) => {
-        const count = snapshot.docs.filter((user) => {
-          const data = user.data();
-          const verification = data.eventVerifications?.[eventType];
-          return verification
-            ? verification.status !== 'approved'
-            : eventType === 'diaknapok'
-              && typeof data.igazolas === 'string'
-              && data.isVerified !== true;
-        }).length;
-        setPendingApprovals({ eventType, count });
-      },
+    return subscribeToPendingVerificationCount(
+      eventType,
+      (count) => setPendingApprovals({ eventType, count }),
       (error) => {
         showToast(t('alerts.generic', { message: error.message }), 'error');
       },

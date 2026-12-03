@@ -19,13 +19,14 @@ import {
   type User,
 } from 'firebase/auth';
 
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { auth, db, functions } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
-import { normalizeTeamName, teamNameKey } from '@/src/utils/team-name';
+import { normalizeTeamName } from '@/src/utils/team-name';
+import { createFebrutalisRegistration } from '@/src/services/event-registrations';
 
 import {
   type AccountStatus,
@@ -468,22 +469,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         throw new Error(t('errors.roleCannotRegisterTeam'));
       }
 
-      // Nem végzünk előzetes getDoc-ot ezen a dokumentumon:
-      // a nem létező dokumentum olvasását a jelenlegi szabályok megtagadhatják.
-      // Ismételt jelentkezéskor a szerveroldali create-only szabály elutasítja az írást.
-      const registrationRef = doc(
-        db,
-        'event_registrations',
-        `${user.uid}_februtalis`
-      );
-
-      await setDoc(registrationRef, {
-        uid: user.uid,
-        eventType,
-        teamName: normalizedTeam,
-        teamKey: teamNameKey(normalizedTeam),
-        createdAt: serverTimestamp(),
-      });
+      await createFebrutalisRegistration(user.uid, normalizedTeam);
     },
 
     // MEGERŐSÍTŐ E-MAIL ÚJRAKÜLDÉSE

@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { HomeScreen } from '@/src/screens/home-screen';
-import { auth } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -96,7 +95,7 @@ export default function App() {
         base64: false,
       });
       const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      const uid = auth.currentUser?.uid;
+      const uid = user?.uid;
       if (uri && uid) {
         setIsUploadingIgazolas(true);
         const { uri: processedUri } = await processImage(uri, { maxSide: 1600, quality: 0.7, maxBytes: 700000 });

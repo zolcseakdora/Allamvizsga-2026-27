@@ -1,5 +1,4 @@
 import * as ImagePicker from 'expo-image-picker';
-import { httpsCallable } from 'firebase/functions';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,7 +8,7 @@ import { useToast } from '@/src/context/ToastContext';
 import { TeamManagementScreen } from '@/src/screens/team-management-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
-import { functions } from '@/src/config/firebase';
+import { createInvite } from '@/src/services/invites';
 import { useTeams } from '@/src/hooks/use-teams';
 import { canRole, getEventRole } from '@/src/constants/roles';
 
@@ -246,15 +245,8 @@ export default function TeamManagementRoute() {
     }
 
     try {
-      const normalizedEmail = inviteEmail.trim().toLowerCase();
-      // Meghívót kizárólag a szerver hozhat létre. A szerver ellenőrzi,
-      // hogy a meghívó a kapitány/alkapitány SAJÁT csapatába szól-e.
-      const createInvite = httpsCallable<
-        { email: string; role: InviteRole; team: string },
-        { status: string }
-      >(functions, 'createInvite');
       await createInvite({
-        email: normalizedEmail,
+        email: inviteEmail,
         role: inviteRole,
         team: normalizeTeamName(teamName),
       });

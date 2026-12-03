@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { doc, getDoc, FirestoreError } from 'firebase/firestore';
-
-import { db } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
+import { EventRegistrationExistsError, getFebrutalisRegistration } from '@/src/services/event-registrations';
 
 // Csak csapatszerepkörrel lehet csapatként jelentkezni (a Firestore-szabály is ezt írja elő).
 const TEAM_ROLES: UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
@@ -16,10 +14,6 @@ type RegistrationStatus =
   | { kind: 'loading' }
   | { kind: 'not-registered' }
   | { kind: 'registered'; teamName: string };
-
-function isPermissionDenied(error: unknown) {
-  return error instanceof FirestoreError && error.code === 'permission-denied';
-}
 
 /**
  * Februtális-jelentkezés a már bejelentkezett felhasználónak, a Februtális nézetben.
@@ -41,21 +35,16 @@ export function FebrutalisRegistrationCard() {
   useEffect(() => {
     if (!uid || !isVisible) return undefined;
     let isCancelled = false;
-    getDoc(doc(db, 'event_registrations', `${uid}_februtalis`))
-      .then((snapshot) => {
+    getFebrutalisRegistration(uid)
+      .then((registration) => {
         if (isCancelled) return;
-        const savedTeamName = snapshot.get('teamName');
-        setStatus(snapshot.exists() && typeof savedTeamName === 'string'
-          ? { kind: 'registered', teamName: savedTeamName }
+        setStatus(registration
+          ? { kind: 'registered', teamName: registration.teamName }
           : { kind: 'not-registered' });
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
-        // A szabály a saját jelentkezés olvasását csak létező dokumentumra engedi,
-        // ezért a nem létező jelentkezés olvasása permission-denied hibát ad: ez "még nem jelentkezett".
-        if (!isPermissionDenied(error)) {
-          console.warn('A Februtális-jelentkezés állapota nem olvasható:', error);
-        }
+        console.warn('A Februtális-jelentkezés állapota nem olvasható:', error);
         setStatus({ kind: 'not-registered' });
       });
     return () => {
@@ -77,8 +66,7 @@ export function FebrutalisRegistrationCard() {
       setStatus({ kind: 'registered', teamName: normalizedTeamName });
       showToast(t('februtalisRegistration.success'), 'success');
     } catch (error) {
-      if (isPermissionDenied(error)) {
-        // A jelentkezés csak egyszer hozható létre; az ismételt írást a szabály elutasítja.
+      if (error instanceof EventRegistrationExistsError) {
         showToast(t('februtalisRegistration.alreadyRegistered'), 'error');
       } else {
         const message = error instanceof Error ? error.message : String(error);
