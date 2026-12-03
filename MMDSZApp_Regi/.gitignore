@@ -31,7 +31,8 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
+.env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -47,3 +48,8 @@ app-example
 /test-results/
 
 /firestore-debug.log
+
+.vscode/
+.idea/
+.claude/
+Thumbs.db
