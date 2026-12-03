@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, Animated } from 'react-native';
 
 type ToastProps = {
@@ -9,7 +9,7 @@ type ToastProps = {
 };
 
 export function Toast({ message, type = 'success', visible, onHide }: ToastProps) {
-  const translateY = useRef(new Animated.Value(-100)).current;
+  const [translateY] = useState(() => new Animated.Value(-100));
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -27,9 +27,9 @@ export function Toast({ message, type = 'success', visible, onHide }: ToastProps
           duration: 300,
           useNativeDriver: true,
         }).start(() => {
-          onHide(); 
+          onHide();
         });
-      }, 3500); 
+      }, 3500);
     }
 
     return () => {

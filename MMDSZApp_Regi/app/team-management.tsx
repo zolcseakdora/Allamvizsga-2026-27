@@ -78,7 +78,7 @@ export default function TeamManagementRoute() {
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [canManageTeam, refresh, t]);
+  }, [canManageTeam, refresh, showToast, t]);
 
   const handleRefresh = () => {
     void refresh().catch((error: unknown) => {

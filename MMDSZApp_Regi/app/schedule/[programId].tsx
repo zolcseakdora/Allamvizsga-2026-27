@@ -1,6 +1,5 @@
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -10,63 +9,65 @@ import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 
+type ProgramDetails = Awaited<ReturnType<ReturnType<typeof useSchedulePrograms>['getProgram']>>;
+
+type ProgramLoadState = {
+  key: string;
+  program: ProgramDetails;
+  image?: string;
+  isImageLoading: boolean;
+};
+
 export default function ProgramDetailsRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const { programId, dayId } = useLocalSearchParams<{ programId: string; dayId?: string }>();
   const { profile } = useAuth();
   const { getProgram, getProgramImage, deleteProgram } = useSchedulePrograms();
-  const [program, setProgram] = useState<{ id?: string; title?: string; time?: string; helyszín?: string; day?: string; image?: string; description?: string } | null>(null);
-  const [programImage, setProgramImage] = useState<string>();
-  const [isImageLoading, setIsImageLoading] = useState(false);
-  const [isLoadingProgram, setIsLoadingProgram] = useState(true);
+  const requestKey = `${programId ?? ''}/${dayId ?? ''}`;
+  const [loadState, setLoadState] = useState<ProgramLoadState | null>(null);
+  const currentLoad = loadState?.key === requestKey ? loadState : null;
+  const program = currentLoad?.program ?? null;
+  const programImage = currentLoad?.image;
+  const isImageLoading = currentLoad?.isImageLoading ?? false;
+  const isLoadingProgram = Boolean(programId) && !currentLoad;
 
   useEffect(() => {
-    if (!programId) {
-      setIsLoadingProgram(false);
-      return;
-    }
+    if (!programId) return undefined;
 
     let isActive = true;
-    setIsLoadingProgram(true);
-    setProgram(null);
-    setProgramImage(undefined);
-    setIsImageLoading(false);
     void getProgram(programId, dayId || undefined)
       .then(async (nextProgram) => {
         if (!isActive) return;
-        setProgram(nextProgram);
-        if (!nextProgram || (!nextProgram.image && !nextProgram.thumb)) {
-          setProgramImage(nextProgram?.image);
-          setIsImageLoading(false);
+        const fallbackImage = nextProgram?.image ?? nextProgram?.thumb;
+        if (!nextProgram || !fallbackImage) {
+          setLoadState({ key: requestKey, program: nextProgram, image: nextProgram?.image, isImageLoading: false });
           return;
         }
-        setIsImageLoading(true);
-        setProgramImage(nextProgram.image ?? nextProgram.thumb);
+        setLoadState({ key: requestKey, program: nextProgram, image: fallbackImage, isImageLoading: true });
         try {
           const image = await getProgramImage(programId, dayId || undefined);
-          if (isActive) setProgramImage(image ?? nextProgram.image ?? nextProgram.thumb);
+          if (isActive) {
+            setLoadState({ key: requestKey, program: nextProgram, image: image ?? fallbackImage, isImageLoading: false });
+          }
         } catch (error) {
           if (!isActive) return;
+          setLoadState({ key: requestKey, program: nextProgram, image: fallbackImage, isImageLoading: false });
           const message = error instanceof Error ? error.message : String(error);
           Alert.alert(t('alerts.generic', { message }));
-        } finally {
-          if (isActive) setIsImageLoading(false);
         }
       })
       .catch((error: unknown) => {
         if (!isActive) return;
+        setLoadState({ key: requestKey, program: null, isImageLoading: false });
         const message = error instanceof Error ? error.message : String(error);
         Alert.alert(t('alerts.generic', { message }));
-      })
-      .finally(() => {
-        if (isActive) setIsLoadingProgram(false);
       });
 
     return () => {
       isActive = false;
     };
-  }, [dayId, getProgram, getProgramImage, programId, t]);
+  }, [dayId, getProgram, getProgramImage, programId, requestKey, t]);
 
   const isAdmin = canRole(profile?.role, 'manageAdmin');
 

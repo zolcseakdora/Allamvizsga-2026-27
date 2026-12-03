@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -13,9 +13,11 @@ export default function AuthRoute() {
   const [mode, setMode] = useState<AuthMode>(
     invite === '1' ? AuthMode.REGISTER_INVITED : AuthMode.LOGIN
   );
-  useEffect(() => {
+  const [previousInvite, setPreviousInvite] = useState(invite);
+  if (invite !== previousInvite) {
+    setPreviousInvite(invite);
     if (invite === '1') setMode(AuthMode.REGISTER_INVITED);
-  }, [invite]);
+  }
   const { t } = useTranslation();
   const { login, register } = useAuth();
   const { showToast } = useToast();

@@ -197,7 +197,11 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   const { eventType } = useEventSeason();
   const { showToast } = useToast();
   const { unreadCount } = useNotifications();
-  const [pendingApprovalsCount, setPendingApprovalsCount] = useState(0);
+  const [pendingApprovals, setPendingApprovals] = useState<{ eventType: string; count: number } | null>(null);
+  const showsPendingApprovals = role === UserRole.FOSZERVEZO && sidebar;
+  const pendingApprovalsCount = showsPendingApprovals && pendingApprovals?.eventType === eventType
+    ? pendingApprovals.count
+    : 0;
   const isFebrutalisOrganizer = eventType === 'februtalis'
     && profile?.eventMemberships?.februtalis?.role === UserRole.SZERVEZO
     && profile.role !== UserRole.FOSZERVEZO;
@@ -214,10 +218,7 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   );
 
   useEffect(() => {
-    if (role !== UserRole.FOSZERVEZO || !sidebar) {
-      setPendingApprovalsCount(0);
-      return;
-    }
+    if (!showsPendingApprovals) return undefined;
 
     return onSnapshot(
       collection(db, 'users'),
@@ -231,13 +232,13 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
               && typeof data.igazolas === 'string'
               && data.isVerified !== true;
         }).length;
-        setPendingApprovalsCount(count);
+        setPendingApprovals({ eventType, count });
       },
       (error) => {
         showToast(t('alerts.generic', { message: error.message }), 'error');
       },
     );
-  }, [eventType, role, showToast, sidebar, t]);
+  }, [eventType, showToast, showsPendingApprovals, t]);
 
   const isActive = (item: NavigationItem) => Boolean(
     item.route && (
