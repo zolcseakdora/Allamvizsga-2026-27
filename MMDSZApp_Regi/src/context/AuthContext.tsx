@@ -288,7 +288,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       );
     },
 
-    // REGISZTRÁCIÓ - JAVÍTOTT VÁLTOZAT
+    // REGISZTRÁCIÓ
     register: async ({
       name,
       email,

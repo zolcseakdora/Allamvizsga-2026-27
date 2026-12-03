@@ -102,7 +102,6 @@ function RootLayoutNav() {
                 name="admin"
                 options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
               />
-              <Stack.Screen name="modal" options={{ presentation: 'modal', title: t('modal.title'), headerShown: true }} />
             </Stack>
           </View>
         </View>

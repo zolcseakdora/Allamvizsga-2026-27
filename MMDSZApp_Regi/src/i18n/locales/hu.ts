@@ -19,11 +19,6 @@ const hu = {
     map: 'Térkép',
     notifications: 'Értesítések',
   },
-  modal: {
-    title: 'Modális ablak',
-    body: 'Ez egy modális ablak.',
-    goHome: 'Vissza a főoldalra',
-  },
   common: {
     back: 'Vissza',
     cancel: 'Mégse',

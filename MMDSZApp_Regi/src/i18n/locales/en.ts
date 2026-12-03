@@ -29,11 +29,6 @@ const en: TranslationShape<typeof hu> = {
     map: 'Map',
     notifications: 'Notifications',
   },
-  modal: {
-    title: 'Modal',
-    body: 'This is a modal.',
-    goHome: 'Go to home screen',
-  },
   common: {
     back: 'Back',
     cancel: 'Cancel',
