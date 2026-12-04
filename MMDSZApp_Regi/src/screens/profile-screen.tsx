@@ -15,7 +15,7 @@ type ProfileScreenProps = {
   isUploading: boolean;
   onBack: () => void;
   onUploadProfileImage: () => void;
-  onSaveName: (name: string) => void;
+  onSaveName: (name: string) => Promise<boolean>;
 };
 
 export function ProfileScreen({
@@ -33,7 +33,20 @@ export function ProfileScreen({
 }: ProfileScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const [editedName, setEditedName] = useState(name);
+  const [draftName, setDraftName] = useState<string | null>(null);
+  const [isSavingName, setIsSavingName] = useState(false);
+  const editedName = draftName ?? name;
+  const trimmedName = editedName.trim();
+  const canSaveName = !isSavingName && trimmedName.length > 0 && trimmedName !== name.trim();
+
+  const handleSaveName = async () => {
+    setIsSavingName(true);
+    try {
+      if (await onSaveName(editedName)) setDraftName(null);
+    } finally {
+      setIsSavingName(false);
+    }
+  };
 
   const translatedRole = role === 'Főszervező'
     ? t('roles.headOrganizer')
@@ -66,12 +79,17 @@ export function ProfileScreen({
             <TextInput
               style={styles.nameInput}
               value={editedName}
-              onChangeText={setEditedName}
+              onChangeText={setDraftName}
+              maxLength={120}
               placeholder={t('profile.noName')}
               placeholderTextColor="#888"
               accessibilityLabel={t('profile.name')}
             />
-            <TouchableOpacity style={styles.saveNameButton} onPress={() => onSaveName(editedName)}>
+            <TouchableOpacity
+              style={[styles.saveNameButton, !canSaveName && styles.saveNameButtonDisabled]}
+              onPress={() => void handleSaveName()}
+              disabled={!canSaveName}
+            >
               <Text style={styles.saveNameText}>{t('profile.saveName')}</Text>
             </TouchableOpacity>
             <Text style={styles.profileLabel}>{t('common.email')}:</Text>
@@ -108,6 +126,7 @@ const styles = StyleSheet.create({
   profileValue: { fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' },
   nameInput: { borderWidth: 1, borderColor: '#444', borderRadius: 8, padding: 10, color: '#FFF', marginTop: 4 },
   saveNameButton: { alignSelf: 'flex-start', backgroundColor: '#EC2127', borderRadius: 7, paddingHorizontal: 14, paddingVertical: 9, marginTop: 8 },
+  saveNameButtonDisabled: { opacity: 0.5 },
   saveNameText: { color: '#FFF', fontWeight: 'bold' },
   roleValue: { color: '#EC2127' },
   verificationStatus: { fontWeight: 'bold' },

@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { doc, collection } from 'firebase/firestore';
 import { ref, uploadBytes } from 'firebase/storage';
 import { httpsCallable } from 'firebase/functions';
@@ -13,7 +14,7 @@ export async function uploadStudentVerification(
 ) {
   const response = await fetch(uri);
   if (!response.ok) {
-    throw new Error('The processed verification image could not be read.');
+    throw new Error(i18n.t('errors.verificationImageUnreadable'));
   }
   const imageBlob = await response.blob();
   const fileId = doc(collection(db, 'student-verifications')).id;

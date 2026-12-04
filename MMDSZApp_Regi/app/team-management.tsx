@@ -11,7 +11,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { functions } from '@/src/config/firebase';
 import { useTeams } from '@/src/hooks/use-teams';
-import { canRole } from '@/src/constants/roles';
+import { canRole, getEventRole } from '@/src/constants/roles';
 
 import { UserRole } from '@/src/types/auth';
 import { goBackOrHome } from '@/src/utils/navigation';
@@ -33,7 +33,7 @@ export default function TeamManagementRoute() {
   const membership = eventType === 'februtalis'
     ? profile?.eventMemberships?.februtalis
     : undefined;
-  const activeRole = eventType === 'februtalis' ? membership?.role : profile?.role;
+  const activeRole = getEventRole(profile, eventType);
   const teamId = membership?.teamId;
   const teamName = eventType === 'februtalis'
     ? teamId ?? ''

@@ -12,10 +12,11 @@ import { canRole } from '@/src/constants/roles';
 import { useCountdown } from '@/src/hooks/use-countdown';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
+import { eventDisplayTitle, formatEventDateRange } from '@/src/utils/event-labels';
 
 export default function App() {
   const { showToast } = useToast();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     profile,
     user,
@@ -44,8 +45,10 @@ export default function App() {
     hours: countdown.hours,
     minutes: countdown.minutes,
   };
-  const eventTitle = edition?.displayTitle ?? t('home.title');
-  const eventDateLabel = edition?.dateLabel ?? t('home.date');
+  const eventTitle = edition ? eventDisplayTitle(edition, i18n.language) : t('home.title');
+  const eventDateLabel = edition
+    ? formatEventDateRange(edition.startDate, edition.endDate, i18n.language, t)
+    : '';
   const countdownStatus = countdown.status;
 
   const handleResendVerificationEmail = async () => {

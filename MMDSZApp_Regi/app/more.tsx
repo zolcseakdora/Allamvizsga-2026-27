@@ -1,8 +1,8 @@
 import { MoreMenuScreen } from '@/src/components/app-navigation';
-import { useAuth } from '@/src/context/AuthContext';
+import { useEventRole } from '@/src/hooks/use-event-role';
 
 export default function MoreRoute() {
-  const { profile } = useAuth();
-  if (!profile) return null;
-  return <MoreMenuScreen role={profile.role} />;
+  const role = useEventRole();
+  if (!role) return null;
+  return <MoreMenuScreen role={role} />;
 }

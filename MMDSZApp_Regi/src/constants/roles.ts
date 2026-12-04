@@ -1,4 +1,5 @@
-import { UserRole } from '@/src/types/auth';
+import type { EventSeason } from '@/src/constants/event-schedule';
+import { UserRole, type UserProfile } from '@/src/types/auth';
 
 export type Permission =
   | 'inviteOrganizers'
@@ -62,6 +63,21 @@ export const can: Record<Permission, readonly UserRole[]> = {
 };
 
 export const judgeRoles = [...juries] as const;
+
+const teamRoles: readonly UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
+
+
+export function getEventRole(
+  profile: Pick<UserProfile, 'role' | 'eventMemberships'> | null | undefined,
+  eventType: EventSeason,
+): UserRole | undefined {
+  if (!profile) return undefined;
+  if (profile.role === UserRole.FOSZERVEZO || eventType === 'diaknapok') return profile.role;
+
+  const februtalisRole = profile.eventMemberships?.februtalis?.role;
+  if (februtalisRole) return februtalisRole;
+  return teamRoles.includes(profile.role) ? UserRole.CSAPATTAG : profile.role;
+}
 
 export function canRole(role: UserRole | undefined, permission: Permission) {
   return role !== undefined && can[permission].includes(role);

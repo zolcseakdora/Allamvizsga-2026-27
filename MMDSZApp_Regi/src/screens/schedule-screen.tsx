@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { FilterChip } from '@/src/components/controls/filter-chip';
-import { EVENT_DAYS, EVENT_DAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { EVENT_DAYS, WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
 
 type ScheduleProgram = {
   id: string;
@@ -76,7 +76,7 @@ export function ScheduleScreen({
             {visibleDays.map((day) => (
               <FilterChip
                 key={day.id}
-                label={t(EVENT_DAY_LABEL_KEYS[day.weekday as keyof typeof EVENT_DAY_LABEL_KEYS] ?? day.weekday)}
+                label={t(WEEKDAY_LABEL_KEYS[day.weekday as keyof typeof WEEKDAY_LABEL_KEYS] ?? day.weekday)}
                 selected={selectedCategory === day.id}
                 onPress={() => onSelectCategory(day.id)}
               />

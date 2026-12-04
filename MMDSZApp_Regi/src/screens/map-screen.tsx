@@ -1,13 +1,10 @@
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type MapPoint = {
-  lat: number;
-  lng: number;
-  title?: string;
-  description?: string;
-};
+import type { MapPoint } from '@/src/hooks/use-map-points';
+import { buildMapHtml } from '@/src/utils/map-html';
 
 type MapScreenProps = {
   points: MapPoint[];
@@ -18,7 +15,7 @@ type MapScreenProps = {
 export function MapScreen({ points, onBack, onRefresh }: MapScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const mapHtml = `<!DOCTYPE html><html><head><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>body { margin: 0; padding: 0; background: #121212; }</style></head><body><div id="map" style="width: 100vw; height: 100vh;"></div><script>var map = L.map('map').setView([46.5435, 24.5772], 15);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);var points = ${JSON.stringify(points)};points.forEach(function(p) { L.marker([p.lat, p.lng]).addTo(map).bindPopup('<b>' + p.title + '</b><br>' + p.description); });</script></body></html>`;
+  const mapHtml = useMemo(() => buildMapHtml(points), [points]);
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
@@ -33,8 +30,8 @@ export function MapScreen({ points, onBack, onRefresh }: MapScreenProps) {
             <iframe width="100%" height="380" style={styles.mapFrame} srcDoc={mapHtml} />
           ) : (
             <ScrollView style={styles.pointList}>
-              {points.map((point, index) => (
-                <View key={index} style={styles.pointCard}>
+              {points.map((point) => (
+                <View key={point.id} style={styles.pointCard}>
                   <Text style={styles.pointTitle}>📍 {point.title}</Text>
                   <Text style={styles.pointDescription}>{point.description}</Text>
                 </View>
