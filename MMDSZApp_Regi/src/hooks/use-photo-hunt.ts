@@ -1,30 +1,28 @@
 import * as ImagePicker from 'expo-image-picker';
-import { collection, doc, getDocs, query, setDoc } from 'firebase/firestore';
 import { useCallback, useState } from 'react';
 
-import { auth, db } from '@/src/config/firebase';
+import { useAuth } from '@/src/context/AuthContext';
 import { processImage } from '@/src/services/images';
+import { getCompletedPhotoHuntTaskIds, savePhotoHuntUpload } from '@/src/services/photo-hunt';
 
 export function usePhotoHunt() {
+  const { user } = useAuth();
+  const uid = user?.uid;
   const [progress, setProgress] = useState<Record<number, boolean>>({});
   const [uploadingTaskId, setUploadingTaskId] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!auth.currentUser) return;
+    if (!uid) return;
 
-    const snapshot = await getDocs(query(collection(db, 'photohunt_uploads')));
+    const taskIds = await getCompletedPhotoHuntTaskIds(uid);
     const nextProgress: Record<number, boolean> = {};
-    snapshot.docs.forEach((item) => {
-      const data = item.data();
-      if (data.userId === auth.currentUser?.uid && typeof data.taskId === 'number') {
-        nextProgress[data.taskId] = true;
-      }
+    taskIds.forEach((taskId) => {
+      nextProgress[taskId] = true;
     });
     setProgress(nextProgress);
-  }, []);
+  }, [uid]);
 
   const upload = useCallback(async (taskId: number) => {
-    const uid = auth.currentUser?.uid;
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) throw new Error('permission-required');
 
@@ -39,19 +37,13 @@ export function usePhotoHunt() {
 
     setUploadingTaskId(taskId);
     try {
-      const { dataUrl: file } = await processImage(uri, { maxSide: 1600, quality: 0.7, maxBytes: 700000 });
-
-      await setDoc(doc(db, 'photohunt_uploads', `${uid}_${taskId}`), {
-        taskId,
-        userId: uid,
-        file,
-        uploadedAt: new Date(),
-      });
+      const { dataUrl } = await processImage(uri, { maxSide: 1600, quality: 0.7, maxBytes: 700000 });
+      await savePhotoHuntUpload(uid, taskId, dataUrl);
       setProgress((currentProgress) => ({ ...currentProgress, [taskId]: true }));
     } finally {
       setUploadingTaskId(null);
     }
-  }, []);
+  }, [uid]);
 
   return { progress, uploadingTaskId, refresh, upload };
 }
