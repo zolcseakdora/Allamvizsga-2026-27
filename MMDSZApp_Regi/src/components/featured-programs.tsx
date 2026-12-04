@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
 import { useSchedulePrograms, type ScheduleProgram } from '@/src/hooks/use-schedule-programs';
+import { colors } from '@/src/theme/colors';
 
 const MAX_FEATURED_PROGRAMS = 3;
 
@@ -73,14 +74,14 @@ export function FeaturedPrograms() {
 
 const styles = StyleSheet.create({
   section: { marginBottom: 15 },
-  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 10 },
+  sectionTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 10 },
   grid: { flexDirection: 'column', gap: 12 },
   desktopGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, overflow: 'hidden' },
   desktopCard: { width: '32%', minWidth: 260 },
-  badge: { alignSelf: 'flex-start', backgroundColor: '#EC2127', color: '#FFF', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontSize: 12, fontWeight: 'bold', marginBottom: 8 },
-  title: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
-  text: { fontSize: 14, color: '#aaa', lineHeight: 20 },
-  postponed: { fontSize: 13, color: '#F39C12', fontWeight: 'bold', marginTop: 6 },
+  badge: { alignSelf: 'flex-start', backgroundColor: colors.primary, color: colors.text, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontSize: 12, fontWeight: 'bold', marginBottom: 8 },
+  title: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
+  text: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+  postponed: { fontSize: 13, color: colors.warning, fontWeight: 'bold', marginTop: 6 },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: 8, marginTop: 10 },
 });

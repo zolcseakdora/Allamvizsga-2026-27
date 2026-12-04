@@ -29,11 +29,6 @@ const en: TranslationShape<typeof hu> = {
     map: 'Map',
     notifications: 'Notifications',
   },
-  modal: {
-    title: 'Modal',
-    body: 'This is a modal.',
-    goHome: 'Go to home screen',
-  },
   common: {
     back: 'Back',
     cancel: 'Cancel',
@@ -422,6 +417,16 @@ const en: TranslationShape<typeof hu> = {
     copyFailed: 'Copying the code failed. Select it and copy it manually.',
   },
   errors: {
+    emailInUse: 'An account with this email address already exists.',
+    invalidEmail: 'Invalid email address.',
+    weakPassword: 'The password is too weak: use at least 6 characters.',
+    wrongCredentials: 'Incorrect email or password.',
+    tooManyRequests: 'Too many attempts. Wait a little and try again.',
+    network: 'Cannot reach the server. Check your internet connection and try again.',
+    permissionDenied: 'You do not have permission for this action.',
+    notFound: 'The requested data was not found.',
+    serverError: 'A server error occurred. Please try again later.',
+    unknown: 'An unexpected error occurred. Please try again.',
     requiredFields: 'All required fields must be filled in.',
     codeOrInviteRequired: 'A registration code or an invitation is required.',
     teamNameRequired: 'The team name is required.',
@@ -468,7 +473,6 @@ const en: TranslationShape<typeof hu> = {
   alerts: {
     requiredFields: 'All fields are required!',
     emailPasswordRequired: 'Email and password are required!',
-    wrongCredentials: 'Incorrect email or password!',
     permissionRequired: 'Permission required!',
     imageTooLarge: 'The image is too large. Please choose a smaller one.',
     idUploaded: 'Upload successful! Waiting for approval.',

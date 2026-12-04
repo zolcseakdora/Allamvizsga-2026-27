@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { adminCardStyles as styles } from '@/src/components/admin/admin-card-styles';
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import { useNotificationComposer } from '@/src/hooks/admin/use-notification-composer';
+import { colors } from '@/src/theme/colors';
 
 const AUDIENCES = ['everyone', 'captains', 'organizers'] as const;
 
@@ -38,8 +39,8 @@ export function NotificationCard() {
           />
         ))}
       </View>
-      <TextInput style={styles.input} placeholder={t('admin.notificationTitlePlaceholder')} placeholderTextColor="#888" value={title} onChangeText={setTitle} />
-      <TextInput style={styles.notificationBody} placeholder={t('admin.notificationBodyPlaceholder')} placeholderTextColor="#888" multiline value={body} onChangeText={setBody} />
+      <TextInput style={styles.input} placeholder={t('admin.notificationTitlePlaceholder')} placeholderTextColor={colors.textSubtle} value={title} onChangeText={setTitle} />
+      <TextInput style={styles.notificationBody} placeholder={t('admin.notificationBodyPlaceholder')} placeholderTextColor={colors.textSubtle} multiline value={body} onChangeText={setBody} />
       {isConfirming ? (
         <>
           <Text style={styles.emptyState}>

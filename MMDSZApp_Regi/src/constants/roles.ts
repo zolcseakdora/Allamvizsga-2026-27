@@ -10,6 +10,10 @@ export type Permission =
   | 'manageGallery'
   | 'managePrograms'
   | 'manageUsers'
+  | 'manageSponsors'
+  | 'previewEvents'
+  | 'reviewRegistrations'
+  | 'scoreGames'
   | 'uploadIgazolas';
 
 export type NavigationItem = {
@@ -59,6 +63,10 @@ export const can: Record<Permission, readonly UserRole[]> = {
   manageGallery: [UserRole.FOSZERVEZO],
   managePrograms: [...organizers],
   manageUsers: [...organizers],
+  manageSponsors: [...captains],
+  previewEvents: [UserRole.FOSZERVEZO],
+  reviewRegistrations: [UserRole.FOSZERVEZO],
+  scoreGames: [...organizers],
   uploadIgazolas: [...captains, UserRole.CSAPATTAG],
 };
 
@@ -83,14 +91,24 @@ export function canRole(role: UserRole | undefined, permission: Permission) {
   return role !== undefined && can[permission].includes(role);
 }
 
+/** Az esemény tartalmához a jóváhagyott fiókok és a főszervező férnek hozzá. */
+export function canAccessEventContent(
+  profile: Pick<UserProfile, 'role' | 'isVerified'> | null | undefined,
+) {
+  return Boolean(profile?.isVerified || canRole(profile?.role, 'previewEvents'));
+}
+
+const HIDDEN_FOR_EVENT_ONLY_ORGANIZER = ['users', 'invites'];
+
 export function navigationItemsForRole(
   role: UserRole | undefined,
   group: NavigationItem['mobile'] | NavigationItem['desktop'],
-  options: { februtalisOrganizer?: boolean } = {},
+  options: { eventOnlyOrganizer?: boolean } = {},
 ) {
   return navigationItems.filter((item) => (
     item[group === 'tab' || group === 'more' ? 'mobile' : 'desktop'] === group
     && role !== undefined
-    && (item.roles.includes(role) || (item.key === 'admin' && options.februtalisOrganizer === true))
+    && (item.roles.includes(role) || (item.key === 'admin' && options.eventOnlyOrganizer === true))
+    && !(options.eventOnlyOrganizer && HIDDEN_FOR_EVENT_ONLY_ORGANIZER.includes(item.key))
   ));
 }

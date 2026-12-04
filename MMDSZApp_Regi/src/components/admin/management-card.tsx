@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { adminCardStyles } from '@/src/components/admin/admin-card-styles';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useTeamManagement } from '@/src/hooks/admin/use-team-management';
+import { colors } from '@/src/theme/colors';
 
 export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganizer: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { eventType } = useEventSeason();
-  const isFebrutalis = eventType === 'februtalis';
+  const { eventType, eventConfig } = useEventSeason();
+  const canEditTeams = !eventConfig.features.organizerAssignsTeams;
   const { teams, normalizeTeamNames, confirmDeleteTeam } = useTeamManagement(eventType);
 
   return (
@@ -32,7 +33,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           </TouchableOpacity>
         </>
       )}
-      {!isFebrutalis && (
+      {canEditTeams && (
         <TouchableOpacity style={adminCardStyles.outlineButton} onPress={() => void normalizeTeamNames()}>
           <Text style={adminCardStyles.outlineButtonText}>🧹 {t('admin.normalizeUserTeamNames')}</Text>
         </TouchableOpacity>
@@ -40,14 +41,14 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
       <Text style={adminCardStyles.sectionSubtitle}>{t('admin.manageTeams')}</Text>
       {teams.length === 0 ? (
         <Text style={adminCardStyles.emptyState}>
-          {t(isFebrutalis ? 'admin.noRegisteredFebrutalisTeams' : 'admin.noTeams')}
+          {t(eventConfig.labels.adminTeamsEmpty)}
         </Text>
       ) : (
         <View style={styles.teamList}>
           {teams.map((team) => (
             <View key={team.id} style={styles.teamRow}>
               <Text style={styles.teamName}>{team.name || team.id}</Text>
-              {!isFebrutalis && (
+              {canEditTeams && (
                 <TouchableOpacity style={styles.deleteButton} onPress={() => confirmDeleteTeam(team)}>
                   <Text style={styles.deleteButtonText}>{t('admin.deleteTeam')}</Text>
                 </TouchableOpacity>
@@ -62,7 +63,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           onPress={() => router.push('/invites')}
         >
           <Text style={adminCardStyles.outlineButtonText}>
-            ✉️ {t(isFebrutalis ? 'inviteManagement.februtalisTitle' : 'admin.invites')}
+            ✉️ {t(eventConfig.labels.adminInvitesButton)}
           </Text>
         </TouchableOpacity>
       )}
@@ -72,8 +73,8 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
 
 const styles = StyleSheet.create({
   teamList: { marginBottom: 12 },
-  teamRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#333', paddingVertical: 6 },
-  teamName: { color: '#aaa', fontSize: 12, marginBottom: 5 },
+  teamRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 },
+  teamName: { color: colors.textMuted, fontSize: 12, marginBottom: 5 },
   deleteButton: { paddingVertical: 8, paddingHorizontal: 10 },
-  deleteButtonText: { color: '#EC2127', fontWeight: 'bold' },
+  deleteButtonText: { color: colors.primary, fontWeight: 'bold' },
 });

@@ -3,6 +3,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import type { Notification } from '@/src/hooks/use-notifications';
+import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type NotificationsScreenProps = {
   notifications: Notification[];
@@ -15,7 +17,7 @@ type NotificationsScreenProps = {
 
 function formatTime(notification: Notification, locale: string, pendingLabel: string) {
   if (!notification.createdAt) return pendingLabel;
-  return notification.createdAt.toDate().toLocaleString(locale, {
+  return notification.createdAt.toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
@@ -37,7 +39,7 @@ export function NotificationsScreen({
       <View style={styles.webWrapper}>
         <View style={styles.headerRow}>
           {width < 900 && <TouchableOpacity onPress={onBack}>
-            <Text style={styles.backText}>← {t('common.back')}</Text>
+            <Text style={screenStyles.backText}>← {t('common.back')}</Text>
           </TouchableOpacity>}
         </View>
         <Text style={styles.title}>🔔 {t('notifications.title')}</Text>
@@ -83,19 +85,18 @@ export function NotificationsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 600, flex: 1, padding: 20 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 21, fontWeight: 'bold', color: '#EC2127', marginVertical: 15, textAlign: 'center' },
+  title: { fontSize: 21, fontWeight: 'bold', color: colors.primary, marginVertical: 15, textAlign: 'center' },
   scroll: { width: '100%' },
-  notificationCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 15, marginBottom: 12 },
-  unreadCard: { borderColor: '#EC2127', borderLeftWidth: 5 },
+  notificationCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 15, marginBottom: 12 },
+  unreadCard: { borderColor: colors.primary, borderLeftWidth: 5 },
   notificationHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
-  notificationTitle: { flex: 1, color: '#FFF', fontSize: 17, fontWeight: 'bold', marginBottom: 8 },
-  unreadBadge: { color: '#FFF', backgroundColor: '#EC2127', overflow: 'hidden', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, fontSize: 11, fontWeight: 'bold' },
-  notificationBody: { color: '#DDD', fontSize: 14, lineHeight: 21, marginBottom: 12 },
-  meta: { color: '#999', fontSize: 12, marginTop: 3 },
-  message: { color: '#AAA', textAlign: 'center', marginVertical: 25 },
-  error: { color: '#EC2127', textAlign: 'center', marginVertical: 25 },
+  notificationTitle: { flex: 1, color: colors.text, fontSize: 17, fontWeight: 'bold', marginBottom: 8 },
+  unreadBadge: { color: colors.text, backgroundColor: colors.primary, overflow: 'hidden', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, fontSize: 11, fontWeight: 'bold' },
+  notificationBody: { color: colors.textSecondary, fontSize: 14, lineHeight: 21, marginBottom: 12 },
+  meta: { color: colors.textFaint, fontSize: 12, marginTop: 3 },
+  message: { color: colors.textMuted, textAlign: 'center', marginVertical: 25 },
+  error: { color: colors.primary, textAlign: 'center', marginVertical: 25 },
 });

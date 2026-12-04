@@ -1,4 +1,5 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   useContext,
@@ -7,43 +8,22 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import {
-  createUserWithEmailAndPassword,
-  deleteUser,
-  onAuthStateChanged,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-  updateProfile,
-  type User,
-} from 'firebase/auth';
-
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { auth, db, functions } from '@/src/config/firebase';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
-import { normalizeTeamName, teamNameKey } from '@/src/utils/team-name';
-
+import * as authService from '@/src/services/auth';
+import { createFebrutalisRegistration } from '@/src/services/event-registrations';
+import { redeemPendingInvite } from '@/src/services/invites';
+import { getUserRole, subscribeToUserProfile } from '@/src/services/user-profile';
 import {
-  type AccountStatus,
   type AuthState,
-  type MembershipStatus,
+  type InviteRedemptionResult,
   type RegistrationInput,
-  type UserProfile,
   UserRole,
 } from '@/src/types/auth';
+import { normalizeTeamName } from '@/src/utils/team-name';
 
-// Kezdeti bejelentkezési állapot
-const initialAuthState: AuthState = {
-  user: null,
-  profile: null,
-  status: 'loading',
-};
+export type { InviteRedemptionResult };
 
-// Az AuthContext által biztosított funkciók
 type AuthContextValue = AuthState & {
   isLoggedIn: boolean;
   isLoading: boolean;
@@ -56,215 +36,44 @@ type AuthContextValue = AuthState & {
   logout: () => Promise<void>;
 };
 
-export type InviteRedemptionResult = 'none' | 'unverified' | {
-  status: 'accepted';
-  team?: string;
-  eventType?: 'februtalis';
+const TEAM_ROLES = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
+
+const initialAuthState: AuthState = {
+  user: null,
+  profile: null,
+  status: 'loading',
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-// Ellenőrizzük, hogy érvényes szerepkört kaptunk-e
-function isUserRole(value: unknown): value is UserRole {
-  return Object.values(UserRole).some((role) => role === value);
-}
-
-// Meghívó beváltása e-mail-megerősítés után
-async function redeemPendingInvite(
-  user: User
-): Promise<InviteRedemptionResult> {
-  if (!user.emailVerified || !user.email) {
-    return 'unverified';
-  }
-
-  const redeemInvite = httpsCallable<
-    { name?: string },
-    { status: 'none' } | { status: 'accepted'; team: string; eventType?: 'februtalis' }
-  >(functions, 'redeemInvite');
-
-  // A szerver az üres nevet elutasítja ("Érvénytelen név"), a hiányzót viszont
-  // elfogadja, ezért nevet csak akkor küldünk, ha a fióknak van megjelenített neve.
-  const displayName = user.displayName?.trim();
-  const result = await redeemInvite(displayName ? { name: displayName } : {});
-
-  if (result.data.status === 'none') {
-    return 'none';
-  }
-
-  if (
-    result.data.status === 'accepted' &&
-    typeof result.data.team === 'string'
-  ) {
-    return {
-      status: 'accepted',
-      team: result.data.team,
-      ...(result.data.eventType === 'februtalis' ? { eventType: 'februtalis' as const } : {}),
-    };
-  }
-
-  throw new Error(i18n.t('errors.invalidInviteResponse'));
-}
-
-// Felhasználói fiók állapotának ellenőrzése
-function isAccountStatus(value: unknown): value is AccountStatus {
-  return [
-    'pending_captain_approval',
-    'pending_email_verification',
-    'pending_verification',
-    'pending_admin_approval',
-    'pending_admin_activation',
-    'active',
-    'rejected',
-    'disabled',
-  ].includes(value as string);
-}
-
-// Csapattagsági állapot ellenőrzése
-function isMembershipStatus(value: unknown): value is MembershipStatus {
-  return [
-    'pending_captain_approval',
-    'pending_email_verification',
-    'pending_verification',
-    'pending_admin_approval',
-    'pending_admin_activation',
-    'active',
-    'rejected',
-  ].includes(value as string);
-}
-
-// Firestore-adatok átalakítása felhasználói profillá
-function toUserProfile(
-  user: User,
-  data: Record<string, unknown>
-): UserProfile {
-  const rawRole = data.role as string;
-
-  const resolvedRole: UserRole =
-    Object.values(UserRole).includes(rawRole as UserRole)
-      ? (rawRole as UserRole)
-      : UserRole.CSAPATTAG;
-
-  const rawMemberships = data.eventMemberships;
-  const eventMemberships: UserProfile['eventMemberships'] = {};
-  if (rawMemberships && typeof rawMemberships === 'object') {
-    for (const eventType of ['februtalis', 'diaknapok'] as const) {
-      const membership = (rawMemberships as Record<string, unknown>)[eventType];
-      if (!membership || typeof membership !== 'object') continue;
-      const value = membership as Record<string, unknown>;
-      if (Object.values(UserRole).some((role) => role === value.role)
-        && (value.teamId === undefined || typeof value.teamId === 'string')) {
-        eventMemberships[eventType] = {
-          ...(typeof value.teamId === 'string' ? { teamId: value.teamId } : {}),
-          role: value.role as UserRole,
-        };
-      }
-    }
-  }
-
-  const rawVerifications = data.eventVerifications;
-  const eventVerifications: UserProfile['eventVerifications'] = {};
-  if (rawVerifications && typeof rawVerifications === 'object') {
-    for (const eventType of ['februtalis', 'diaknapok'] as const) {
-      const verification = (rawVerifications as Record<string, unknown>)[eventType];
-      if (!verification || typeof verification !== 'object') continue;
-      const value = verification as Record<string, unknown>;
-      if (
-        typeof value.imageUrl === 'string'
-        && (value.status === 'pending' || value.status === 'approved')
-      ) {
-        eventVerifications[eventType] = {
-          imageUrl: value.imageUrl,
-          status: value.status,
-          ...(value.uploadedAt ? { uploadedAt: value.uploadedAt } : {}),
-        };
-      }
-    }
-  }
-
-  return {
-    name: typeof data.name === 'string' ? data.name : '',
-    email:
-      typeof data.email === 'string'
-        ? data.email
-        : user.email ?? '',
-    team: typeof data.team === 'string' ? data.team : '',
-    role: resolvedRole,
-    igazolas:
-      typeof data.igazolas === 'string'
-        ? data.igazolas
-        : undefined,
-    isVerified: data.isVerified === true,
-    profileImage:
-      typeof data.profileImage === 'string'
-        ? data.profileImage
-        : null,
-    accountStatus: isAccountStatus(data.accountStatus)
-      ? data.accountStatus
-      : undefined,
-    membershipStatus: isMembershipStatus(data.membershipStatus)
-      ? data.membershipStatus
-      : undefined,
-    pendingRole: isUserRole(data.pendingRole)
-      ? data.pendingRole
-      : undefined,
-    requestedTeamName:
-      typeof data.requestedTeamName === 'string'
-        ? data.requestedTeamName
-        : undefined,
-    eventMemberships,
-    eventVerifications,
-  };
-}
-
-// AuthProvider: a teljes alkalmazás bejelentkezési állapotát kezeli
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [authState, setAuthState] = useState<AuthState>(
-    initialAuthState
-  );
+  const [authState, setAuthState] = useState<AuthState>(initialAuthState);
 
-  // Firebase Authentication állapotának figyelése
   useEffect(() => {
     let unsubscribeProfile: (() => void) | undefined;
 
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+    const unsubscribeAuth = authService.subscribeToAuthUser((user) => {
       unsubscribeProfile?.();
       unsubscribeProfile = undefined;
 
-      // Nincs bejelentkezett felhasználó
       if (!user) {
-        setAuthState({
-          user: null,
-          profile: null,
-          status: 'unauthenticated',
-        });
+        setAuthState({ user: null, profile: null, status: 'unauthenticated' });
         return;
       }
 
-      // Megerősített e-mail esetén meghívó beváltása
       if (user.emailVerified) {
         void redeemPendingInvite(user).catch((error: unknown) => {
-          console.error(
-            'Failed to redeem pending invitation on sign-in',
-            error
-          );
+          console.error('Failed to redeem pending invitation on sign-in', error);
         });
       }
 
-      // Felhasználói profil figyelése
-      unsubscribeProfile = onSnapshot(
-        doc(db, 'users', user.uid),
-        (snapshot) => {
-          const profile = snapshot.exists()
-            ? toUserProfile(user, snapshot.data())
-            : null;
-
-          setAuthState({
-            user,
-            profile,
-            status: 'authenticated',
-          });
-        }
-      );
+      unsubscribeProfile = subscribeToUserProfile(user.uid, user.email, (profile) => {
+        setAuthState((current) => ({
+          user: current.user?.uid === user.uid ? current.user : user,
+          profile,
+          status: 'authenticated',
+        }));
+      });
     });
 
     return () => {
@@ -273,284 +82,100 @@ export function AuthProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const value: AuthContextValue = {
-    ...authState,
-
-    isLoggedIn: authState.status === 'authenticated',
-    isLoading: authState.status === 'loading',
-
-    // BEJELENTKEZÉS
-    login: async (email, password) => {
-      await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
-      );
-    },
-
-    // REGISZTRÁCIÓ - JAVÍTOTT VÁLTOZAT
-    register: async ({
-      name,
-      email,
-      password,
-      team,
-      registrationCode,
-      invited,
-    }) => {
-      const normalizedName = name.trim();
-      const normalizedEmail = email.trim().toLowerCase();
-      const code = registrationCode?.trim() ?? '';
-      const teamName = team?.trim() ?? '';
-
-      // 1. Kötelező adatok ellenőrzése
-      if (!normalizedName || !normalizedEmail || !password) {
-        throw new Error(
-          i18n.t('errors.requiredFields')
-        );
-      }
-
-      // Csak kapitányi kóddal vagy meghívóval lehet regisztrálni
-      if (!code && !invited) {
-        throw new Error(
-          i18n.t('errors.codeOrInviteRequired')
-        );
-      }
-
-      if (code && !teamName) {
-        throw new Error(
-          i18n.t('errors.teamNameRequired')
-        );
-      }
-
-      // 2. Firebase Authentication-fiók létrehozása
-      const userCredential =
-        await createUserWithEmailAndPassword(
-          auth,
-          normalizedEmail,
-          password
-        );
-
-      const createdUser = userCredential.user;
-
-      // 3. Szerveroldali regisztrációs ellenőrzés
-      try {
-        if (code) {
-          // Kapitányi jelentkezés
-          const requestCaptainRegistration = httpsCallable<
-            {
-              code: string;
-              name: string;
-              teamName: string;
-            },
-            { status: string }
-          >(functions, 'requestCaptainRegistration');
-
-          await requestCaptainRegistration({
-            code,
-            name: normalizedName,
-            teamName,
-          });
-        } else if (invited) {
-          // Meghívóval történő regisztráció
-          const prepareInvitedRegistration = httpsCallable<
-            { name: string },
-            { status: string }
-          >(functions, 'prepareInvitedRegistration');
-
-          await prepareInvitedRegistration({
-            name: normalizedName,
-          });
-        }
-      } catch (error: unknown) {
-        // 4. Sikertelen regisztráció kezelése
-        const errorCode =
-          (error as { code?: string } | null)?.code;
-
-        // Csak egyértelmű szerveroldali elutasítások
-        const rejectedCodes = [
-          'functions/invalid-argument',
-          'functions/not-found',
-          'functions/failed-precondition',
-          'functions/permission-denied',
-          'functions/already-exists',
-        ];
-
-        if (
-          errorCode &&
-          rejectedCodes.includes(errorCode)
-        ) {
-          // Az új fiók törlése, ha a szerver elutasította
-          // a regisztrációs kérelmet
-          try {
-            await deleteUser(createdUser);
-          } catch (cleanupError) {
-            console.error(
-              'A regisztrációs fiók törlése sikertelen:',
-              cleanupError
-            );
-
-            throw new Error(
-              i18n.t('errors.registrationCleanupFailed')
-            );
-          }
-
-          throw error;
-        }
-
-        // Hálózati vagy ismeretlen hibánál a szerver
-        // esetleg már feldolgozta a regisztrációt.
-        // Ilyenkor nem törlünk automatikusan.
-        console.error(
-          'A regisztráció állapota bizonytalan:',
-          error
-        );
-
-        throw new Error(
-          i18n.t('errors.registrationUncertain')
-        );
-      }
-
-      // 5. Megjelenített név beállítása
-      // Itt a szerver már elfogadta a regisztrációs kérelmet.
-      try {
-        await updateProfile(createdUser, {
-          displayName: normalizedName,
-        });
-      } catch (profileError) {
-        console.warn(
-          'A megjelenített név frissítése sikertelen:',
-          profileError
-        );
-      }
-
-      // 6. E-mail-megerősítés küldése
-      try {
-        await sendEmailVerification(createdUser);
-      } catch (verificationError) {
-        console.error(
-          'E-mail-megerősítés küldési hiba:',
-          verificationError
-        );
-
-        throw new Error(
-          i18n.t('errors.verificationEmailFailed')
-        );
-      }
-    },
-
-    // MÁR BEJELENTKEZETT FELHASZNÁLÓ FEBRUTÁLIS-JELENTKEZÉSE
-    // A Firestore-szabályok csak a saját, egyszer létrehozható
-    // event_registrations/{uid}_februtalis dokumentumot engedik.
-    registerForEvent: async (eventType, teamName) => {
-      if (eventType !== 'februtalis') {
-        throw new Error(i18n.t('errors.unsupportedEventType'));
-      }
-
-      const user = auth.currentUser;
-      if (!user) {
-        throw new Error(i18n.t('errors.signInFirst'));
-      }
-
-      const normalizedTeam = normalizeTeamName(teamName);
-      if (normalizedTeam.length < 2 || normalizedTeam.length > 60) {
-        throw new Error(i18n.t('errors.teamNameLength'));
-      }
-
-      // A jelenlegi felhasználó már rendelkezzen szerver által létrehozott profillal.
-      const userProfile = await getDoc(doc(db, 'users', user.uid));
-      if (!userProfile.exists()) {
-        throw new Error(i18n.t('errors.profileNotFound'));
-      }
-
-      const role = userProfile.data().role;
-      if (![UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY,
-        UserRole.ALCSAPATKAPITANY].includes(role as UserRole)) {
-        throw new Error(i18n.t('errors.roleCannotRegisterTeam'));
-      }
-
-      // Nem végzünk előzetes getDoc-ot ezen a dokumentumon:
-      // a nem létező dokumentum olvasását a jelenlegi szabályok megtagadhatják.
-      // Ismételt jelentkezéskor a szerveroldali create-only szabály elutasítja az írást.
-      const registrationRef = doc(
-        db,
-        'event_registrations',
-        `${user.uid}_februtalis`
-      );
-
-      await setDoc(registrationRef, {
-        uid: user.uid,
-        eventType,
-        teamName: normalizedTeam,
-        teamKey: teamNameKey(normalizedTeam),
-        createdAt: serverTimestamp(),
-      });
-    },
-
-    // MEGERŐSÍTŐ E-MAIL ÚJRAKÜLDÉSE
-    resendVerificationEmail: async () => {
-      const user = auth.currentUser;
-
-      if (!user?.email) {
-        throw new Error(
-          i18n.t('errors.noEmailAddress')
-        );
-      }
-
-      await sendEmailVerification(user);
-    },
-
-    // E-MAIL MEGERŐSÍTÉSE ÉS MEGHÍVÓ BEVÁLTÁSA
-    confirmEmailAndRedeem: async () => {
-      const user = auth.currentUser;
-
-      if (!user?.email) {
-        return 'unverified';
-      }
-
-      await user.reload();
-      await user.getIdToken(true);
-
-      setAuthState((current) =>
-        current.user?.uid === user.uid
-          ? { ...current, user }
-          : current
-      );
-
-      if (!user.emailVerified) {
-        return 'unverified';
-      }
-
-      return redeemPendingInvite(user);
-    },
-
-    // ELFELEJTETT JELSZÓ
-    resetPassword: async (email) => {
-      await sendPasswordResetEmail(auth, email);
-    },
-
-    // KIJELENTKEZÉS
-    logout: async () => {
-      await AsyncStorage.clear();
-      await signOut(auth);
-    },
+  const login = async (email: string, password: string) => {
+    await authService.signIn(email.trim(), password);
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const register = async ({ name, email, password, team, registrationCode, invited }: RegistrationInput) => {
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    const code = registrationCode?.trim() ?? '';
+    const teamName = team?.trim() ?? '';
+
+    if (!normalizedName || !normalizedEmail || !password) {
+      throw new Error(t('errors.requiredFields'));
+    }
+    if (!code && !invited) {
+      throw new Error(t('errors.codeOrInviteRequired'));
+    }
+    if (code && !teamName) {
+      throw new Error(t('errors.teamNameRequired'));
+    }
+
+    await authService.registerAccount({
+      name: normalizedName,
+      email: normalizedEmail,
+      password,
+      teamName,
+      registrationCode: code,
+      invited: invited === true,
+    });
+  };
+
+  const registerForEvent = async (eventType: EventSeason, teamName: string) => {
+    if (!EVENT_CONFIG[eventType].features.inAppRegistration) {
+      throw new Error(t('errors.unsupportedEventType'));
+    }
+
+    const user = authState.user;
+    if (!user) {
+      throw new Error(t('errors.signInFirst'));
+    }
+
+    const normalizedTeam = normalizeTeamName(teamName);
+    if (normalizedTeam.length < 2 || normalizedTeam.length > 60) {
+      throw new Error(t('errors.teamNameLength'));
+    }
+
+    const role = await getUserRole(user.uid);
+    if (role === null) {
+      throw new Error(t('errors.profileNotFound'));
+    }
+    if (!role || !TEAM_ROLES.includes(role)) {
+      throw new Error(t('errors.roleCannotRegisterTeam'));
+    }
+
+    await createFebrutalisRegistration(user.uid, normalizedTeam);
+  };
+
+  const confirmEmailAndRedeem = async (): Promise<InviteRedemptionResult> => {
+    const user = await authService.reloadCurrentUser();
+    if (!user?.email) {
+      return 'unverified';
+    }
+
+    setAuthState((current) => (
+      current.user?.uid === user.uid ? { ...current, user } : current
+    ));
+
+    return redeemPendingInvite(user);
+  };
+
+  const logout = async () => {
+    await AsyncStorage.clear();
+    await authService.signOutUser();
+  };
+
+  const value: AuthContextValue = {
+    ...authState,
+    isLoggedIn: authState.status === 'authenticated',
+    isLoading: authState.status === 'loading',
+    login,
+    register,
+    registerForEvent,
+    resendVerificationEmail: authService.resendVerificationEmail,
+    confirmEmailAndRedeem,
+    resetPassword: authService.sendPasswordReset,
+    logout,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// AuthContext használata az alkalmazás többi részében
 export function useAuth() {
   const context = useContext(AuthContext);
-
   if (!context) {
-    throw new Error(
-      'useAuth must be used within an AuthProvider'
-    );
+    throw new Error('useAuth must be used within an AuthProvider');
   }
-
   return context;
 }

@@ -2,9 +2,13 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/src/types/auth';
-import type { RegisteredUser } from '@/src/hooks/use-admin';
+import type { RegisteredUser } from '@/src/types/admin-user';
+import { roleLabel } from '@/src/utils/role-label';
 import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type RegisteredUsersScreenProps = {
   users: RegisteredUser[];
@@ -33,40 +37,45 @@ export function RegisteredUsersScreen({
 }: RegisteredUsersScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
+  const { features, labels } = EVENT_CONFIG[eventType];
+
+  const renderStatusMessage = () => {
+    if (error) return <Text style={styles.error}>{t('users.loadError', { message: error })}</Text>;
+    if (isLoading) return <Text style={styles.emptyState}>{t('common.loading')}</Text>;
+    if (labels.usersEmpty && users.length === 0) {
+      return <Text style={styles.emptyState}>{t(labels.usersEmpty)}</Text>;
+    }
+    return null;
+  };
+  const statusMessage = renderStatusMessage();
+
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <View style={styles.wrapper}>
         <View style={styles.header}>
-          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={styles.back}>← {t('common.back')}</Text></TouchableOpacity>}
-          <TouchableOpacity onPress={onRefresh}><Text style={styles.refresh}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
+          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={screenStyles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
+          <TouchableOpacity onPress={onRefresh}><Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
         </View>
         <Text style={styles.title}>👥 {t('users.title')}</Text>
         <ScrollView style={styles.list}>
-          {error
-            ? <Text style={styles.error}>{t('users.loadError', { message: error })}</Text>
-            : isLoading
-              ? <Text style={styles.emptyState}>{t('common.loading')}</Text>
-              : eventType === 'februtalis' && users.length === 0
-                ? <Text style={styles.emptyState}>{t('users.emptyFebrutalis')}</Text>
-                : users.map((user) => {
-                  // A regisztrációs jóváhagyás csak a Diáknapokra vonatkozik.
-                  const pending = eventType === 'diaknapok' && isRegistrationReviewPending(user);
+          {statusMessage ?? users.map((user) => {
+                  const pending = features.registrationReview && isRegistrationReviewPending(user);
                   const requestedRole = requestedRegistrationRole(user) as UserRole | undefined;
                   const isBusy = reviewingUserId === user.id;
                   return (
                     <View key={user.id} style={styles.card}>
                       <Text style={styles.name}>👤 {user.name || t('users.unnamed')}</Text>
                       {user.email ? <Text style={styles.detail}>{user.email}</Text> : null}
-                      <Text style={styles.detail}>{t('users.currentRole', { role: translateRole(user.role, t) })}</Text>
-                      {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: translateRole(requestedRole, t) })}</Text>}
-                      {eventType === 'diaknapok' && (
+                      <Text style={styles.detail}>{t('users.currentRole', { role: roleLabel(user.role, t) })}</Text>
+                      {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: roleLabel(requestedRole, t) })}</Text>}
+                      {features.registrationReview && (
                         <Text style={styles.detail}>{t('users.registrationStatus', { status: t(registrationStatusKey(user)) })}</Text>
                       )}
                       {user.requestedTeamName ? <Text style={styles.detail}>{t('users.requestedTeam', { team: user.requestedTeamName })}</Text> : null}
-                      {eventType === 'februtalis' && user.teamName ? (
+                      {features.organizerAssignsTeams && user.teamName ? (
                         <Text style={styles.detail}>{t('users.eventTeam', { team: user.teamName })}</Text>
                       ) : null}
-                      <Text style={[styles.document, { color: user.igazolas ? '#27AE60' : '#EC2127' }]}>
+                      <Text style={[styles.document, { color: user.igazolas ? colors.success : colors.primary }]}>
                         {user.igazolas ? `✅ ${t('users.idUploaded')}` : `❌ ${t('users.noId')}`}
                       </Text>
                       {pending && canReviewRegistrations && (
@@ -79,7 +88,7 @@ export function RegisteredUsersScreen({
                           </TouchableOpacity>
                         </View>
                       )}
-                      {eventType === 'februtalis' && user.teamKey ? (
+                      {features.organizerAssignsTeams && user.teamKey ? (
                         user.isVerified
                           ? (
                             <TouchableOpacity
@@ -106,38 +115,25 @@ export function RegisteredUsersScreen({
   );
 }
 
-function translateRole(role: UserRole | undefined, t: (key: string) => string): string {
-  switch (role) {
-    case UserRole.FOSZERVEZO: return t('roles.headOrganizer');
-    case UserRole.SZERVEZO: return t('roles.organizer');
-    case UserRole.ZSURI: return t('roles.jury');
-    case UserRole.CSAPATKAPITANY: return t('roles.captain');
-    case UserRole.ALCSAPATKAPITANY: return t('roles.deputy');
-    case UserRole.CSAPATTAG: return t('roles.member');
-    default: return role ?? '—';
-  }
-}
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212' },
+  container: { flex: 1, backgroundColor: colors.background },
   wrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  back: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refresh: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginTop: 15 },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginTop: 15 },
   list: { width: '100%', marginTop: 10 },
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 8, padding: 14, marginBottom: 10 },
-  name: { fontSize: 16, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
-  detail: { color: '#BBB', marginTop: 4 },
-  requested: { color: '#F39C12', marginTop: 6, fontWeight: 'bold' },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 14, marginBottom: 10 },
+  name: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 4 },
+  detail: { color: colors.textDetail, marginTop: 4 },
+  requested: { color: colors.warning, marginTop: 6, fontWeight: 'bold' },
   document: { marginTop: 6, fontWeight: 'bold' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  approve: { backgroundColor: '#238C55', paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
-  reject: { backgroundColor: '#AE252B', paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
-  actionText: { color: '#FFF', fontWeight: 'bold' },
+  approve: { backgroundColor: colors.successStrong, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
+  reject: { backgroundColor: colors.danger, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
+  actionText: { color: colors.text, fontWeight: 'bold' },
   disabled: { opacity: 0.5 },
-  emptyState: { color: '#aaa', fontSize: 15, textAlign: 'center', marginTop: 24 },
-  error: { color: '#EC2127', fontSize: 14, textAlign: 'center', marginTop: 24 },
-  assignCaptainButton: { backgroundColor: '#27AE60', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10, alignSelf: 'flex-start' },
-  assignCaptainText: { color: '#FFFFFF', fontWeight: 'bold' },
-  pendingApproval: { color: '#aaa', fontSize: 12, marginTop: 8 },
+  emptyState: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 24 },
+  error: { color: colors.primary, fontSize: 14, textAlign: 'center', marginTop: 24 },
+  assignCaptainButton: { backgroundColor: colors.success, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10, alignSelf: 'flex-start' },
+  assignCaptainText: { color: colors.text, fontWeight: 'bold' },
+  pendingApproval: { color: colors.textMuted, fontSize: 12, marginTop: 8 },
 });

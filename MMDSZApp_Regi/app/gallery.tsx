@@ -1,28 +1,25 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
 import { GalleryScreen } from '@/src/screens/gallery-screen';
 import { useGallery } from '@/src/hooks/use-gallery';
-import { FEBRUTALIS_GALLERY_FOLDERS, GALLERY_FOLDERS } from '@/src/constants/gallery';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { useToast } from '@/src/context/ToastContext';
 
 export default function GalleryRoute() {
   const router = useRouter();
-  const { t } = useTranslation();
-  const { eventType } = useEventSeason();
+  const { showError } = useToast();
+  const { eventType, eventConfig } = useEventSeason();
   const { getFolderCounts } = useGallery(eventType);
   const [folderCounts, setFolderCounts] = useState<Record<string, number>>({});
-  const folders = eventType === 'februtalis' ? FEBRUTALIS_GALLERY_FOLDERS : GALLERY_FOLDERS;
+  const folders = eventConfig.galleryFolders;
 
   useEffect(() => {
     void getFolderCounts().then(setFolderCounts).catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert(t('alerts.generic', { message }));
+      showError(error);
     });
-  }, [getFolderCounts, t]);
+  }, [getFolderCounts, showError]);
 
   return (
     <GalleryScreen

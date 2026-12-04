@@ -1,6 +1,5 @@
-import i18n from 'i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -12,10 +11,14 @@ import { useGallery } from '@/src/hooks/use-gallery';
 import { canRole } from '@/src/constants/roles';
 import type { GalleryImage } from '@/src/types/gallery';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
+import { confirmAction } from '@/src/utils/confirm';
+import { useToast } from '@/src/context/ToastContext';
 
 export default function GalleryImageRoute() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const { folder, imageId } = useLocalSearchParams<{
     folder: string;
     imageId: string;
@@ -47,7 +50,8 @@ export default function GalleryImageRoute() {
       && galleryNavigation.eventType === eventType
       ? galleryNavigation.imageIds
       : [];
-    return folderImageIds.length > 0 ? folderImageIds : imageId ? [imageId] : [];
+    if (folderImageIds.length > 0) return folderImageIds;
+    return imageId ? [imageId] : [];
   }, [eventType, folder, galleryNavigation.eventType, galleryNavigation.folder, galleryNavigation.imageIds, imageId]);
   const currentIndex = imageIdList.indexOf(imageId);
 
@@ -58,7 +62,7 @@ export default function GalleryImageRoute() {
     let didTimeout = false;
     const timeout = setTimeout(() => {
       didTimeout = true;
-      const timeoutError = new Error(i18n.t('errors.galleryImageTimeout'));
+      const timeoutError = new Error(t('errors.galleryImageTimeout'));
       console.error('Failed to load gallery image', timeoutError);
       setLoadResult({
         imageId,
@@ -75,7 +79,7 @@ export default function GalleryImageRoute() {
         setLoadResult({
           imageId,
           image: null,
-          error: error instanceof Error ? error.message : String(error),
+          error: errorMessage(error),
         });
       }
     }).finally(() => {
@@ -111,21 +115,19 @@ export default function GalleryImageRoute() {
       setLoadResult({
         imageId,
         image,
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage(error),
       });
     }
   }, [canManageGallery, deleteImage, folder, image, imageId, router]);
 
   const confirmDelete = () => {
-    if (Platform.OS === 'web') {
-      if (window.confirm(t('galleryImage.confirmDelete'))) void handleDelete();
-      return;
-    }
-
-    Alert.alert(t('galleryImage.delete'), t('galleryImage.confirmDelete'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('galleryImage.delete'), style: 'destructive', onPress: () => { void handleDelete(); } },
-    ]);
+    confirmAction({
+      title: t('galleryImage.delete'),
+      message: t('galleryImage.confirmDelete'),
+      confirmLabel: t('galleryImage.delete'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void handleDelete(),
+    });
   };
 
   const handleDownload = (imageBase64: string) => {
@@ -139,7 +141,7 @@ export default function GalleryImageRoute() {
       return;
     }
 
-    Linking.openURL(imageBase64).catch(() => Alert.alert(t('alerts.downloadFailed')));
+    Linking.openURL(imageBase64).catch(() => showToast(t('alerts.downloadFailed'), 'error'));
   };
 
   return (

@@ -19,11 +19,6 @@ const hu = {
     map: 'Térkép',
     notifications: 'Értesítések',
   },
-  modal: {
-    title: 'Modális ablak',
-    body: 'Ez egy modális ablak.',
-    goHome: 'Vissza a főoldalra',
-  },
   common: {
     back: 'Vissza',
     cancel: 'Mégse',
@@ -413,6 +408,16 @@ const hu = {
     copyFailed: 'A kód másolása sikertelen. Jelöld ki és másold ki kézzel.',
   },
   errors: {
+    emailInUse: 'Ezzel az e-mail-címmel már van fiók.',
+    invalidEmail: 'Érvénytelen e-mail-cím.',
+    weakPassword: 'A jelszó túl gyenge: legalább 6 karakter legyen.',
+    wrongCredentials: 'Hibás e-mail vagy jelszó.',
+    tooManyRequests: 'Túl sok próbálkozás. Várj egy kicsit, és próbáld újra.',
+    network: 'Nincs kapcsolat a szerverrel. Ellenőrizd az internetkapcsolatot, és próbáld újra.',
+    permissionDenied: 'Ehhez a művelethez nincs jogosultságod.',
+    notFound: 'A keresett adat nem található.',
+    serverError: 'Szerverhiba történt. Próbáld újra később.',
+    unknown: 'Váratlan hiba történt. Próbáld újra.',
     requiredFields: 'Minden kötelező mezőt ki kell tölteni.',
     codeOrInviteRequired: 'Regisztrációs kód vagy meghívó szükséges.',
     teamNameRequired: 'A csapat neve kötelező.',
@@ -459,7 +464,6 @@ const hu = {
   alerts: {
     requiredFields: 'Minden mező kötelező!',
     emailPasswordRequired: 'E-mail és jelszó kötelező!',
-    wrongCredentials: 'Hibás e-mail vagy jelszó!',
     permissionRequired: 'Engedély szükséges!',
     imageTooLarge: 'A kép túl nagy, válassz kisebbet.',
     idUploaded: 'Sikeres feltöltés! Várakozás a jóváhagyásra.',

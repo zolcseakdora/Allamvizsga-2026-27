@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { adminCardStyles } from '@/src/components/admin/admin-card-styles';
 import { usePendingVerifications } from '@/src/hooks/admin/use-pending-verifications';
+import { colors } from '@/src/theme/colors';
 
 export function VerificationCard({ autoLoad, canApprove }: { autoLoad: boolean; canApprove: boolean }) {
   const { t } = useTranslation();
@@ -29,7 +30,7 @@ export function VerificationCard({ autoLoad, canApprove }: { autoLoad: boolean; 
                   <Text style={styles.eventTypeChipText}>{t(`eventNames.${user.eventType}`)}</Text>
                 </View>
                 <Text style={styles.teamName}>{t('admin.team', { team: user.team || t('profile.individualTeam') })}</Text>
-                <Text style={[styles.verificationStatus, { color: user.isVerified ? '#27AE60' : '#F39C12' }]}>
+                <Text style={[styles.verificationStatus, { color: user.isVerified ? colors.success : colors.warning }]}>
                   {t('admin.status', { status: user.isVerified ? t('verification.accepted') : t('verification.pending') })}
                 </Text>
                 {user.igazolas ? (
@@ -58,12 +59,12 @@ export function VerificationCard({ autoLoad, canApprove }: { autoLoad: boolean; 
 
 const styles = StyleSheet.create({
   pendingList: { marginTop: 10 },
-  pendingUserCard: { backgroundColor: '#121212', padding: 10, borderRadius: 8, marginTop: 10, borderWidth: 1, borderColor: '#333' },
-  pendingUserName: { color: '#FFF', fontWeight: 'bold' },
-  eventTypeChip: { alignSelf: 'flex-start', borderWidth: 1, borderColor: '#EC2127', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6, marginBottom: 4 },
-  eventTypeChipText: { color: '#FFF', fontSize: 11, fontWeight: 'bold' },
-  teamName: { color: '#aaa', fontSize: 12, marginBottom: 5 },
+  pendingUserCard: { backgroundColor: colors.background, padding: 10, borderRadius: 8, marginTop: 10, borderWidth: 1, borderColor: colors.border },
+  pendingUserName: { color: colors.text, fontWeight: 'bold' },
+  eventTypeChip: { alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.primary, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6, marginBottom: 4 },
+  eventTypeChipText: { color: colors.text, fontSize: 11, fontWeight: 'bold' },
+  teamName: { color: colors.textMuted, fontSize: 12, marginBottom: 5 },
   verificationStatus: { fontSize: 12, fontWeight: 'bold', marginBottom: 10 },
   idImage: { width: '100%', height: 150, borderRadius: 8, marginBottom: 10 },
-  approveButton: { backgroundColor: '#27AE60', borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
+  approveButton: { backgroundColor: colors.success, borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
 });

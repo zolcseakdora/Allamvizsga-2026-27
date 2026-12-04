@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { GameEntry } from '@/src/constants/games';
 import { getGameText } from '@/src/constants/games';
+import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type GameDetailScreenProps = {
   game: GameEntry | undefined;
@@ -16,17 +18,17 @@ export function GameDetailScreen({ game, showScoring, onBack }: GameDetailScreen
   const { width } = useWindowDimensions();
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={[styles.webWrapper, width < 900 && styles.mobileWebWrapper]}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={[screenStyles.webWrapper, width < 900 && screenStyles.mobileWebWrapper]}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={onBack} accessibilityRole="button">
-            <Text style={styles.backButtonText}>← {t('common.back')}</Text>
+            <Text style={screenStyles.backText}>← {t('common.back')}</Text>
           </TouchableOpacity>
         </View>
         {game ? (
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={styles.icon}>{game.icon}</Text>
-            <Text style={[styles.title, width < 900 && styles.mobileTitle]}>
+            <Text style={[styles.title, width < 900 && screenStyles.mobileTitle]}>
               {game.titleKey ? t(game.titleKey) : getGameText(game.title, i18n.language)}
             </Text>
             <Text style={styles.description}>
@@ -54,18 +56,13 @@ export function GameDetailScreen({ game, showScoring, onBack }: GameDetailScreen
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4, minHeight: 22 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
   content: { alignItems: 'center', paddingBottom: 24 },
   icon: { fontSize: 52, marginTop: 20, marginBottom: 8 },
-  title: { fontSize: 22, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 12, textAlign: 'center', letterSpacing: 1 },
-  mobileTitle: { marginTop: 0 },
-  description: { fontSize: 15, color: '#aaa', lineHeight: 22, textAlign: 'center', marginBottom: 24, maxWidth: 720 },
-  section: { width: '100%', maxWidth: 720, backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12, padding: 18, marginBottom: 14 },
-  sectionTitle: { color: '#FFF', fontSize: 17, fontWeight: 'bold', marginBottom: 8 },
-  sectionText: { color: '#aaa', fontSize: 14, lineHeight: 21 },
+  title: { fontSize: 22, fontWeight: 'bold', color: colors.text, marginBottom: 12, textAlign: 'center', letterSpacing: 1 },
+  description: { fontSize: 15, color: colors.textMuted, lineHeight: 22, textAlign: 'center', marginBottom: 24, maxWidth: 720 },
+  section: { width: '100%', maxWidth: 720, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 18, marginBottom: 14 },
+  sectionTitle: { color: colors.text, fontSize: 17, fontWeight: 'bold', marginBottom: 8 },
+  sectionText: { color: colors.textMuted, fontSize: 14, lineHeight: 21 },
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

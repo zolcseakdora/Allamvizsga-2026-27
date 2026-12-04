@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,18 +7,21 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 
 import { AuthMode } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function AuthRoute() {
   const { invite } = useLocalSearchParams<{ invite?: string }>();
   const [mode, setMode] = useState<AuthMode>(
     invite === '1' ? AuthMode.REGISTER_INVITED : AuthMode.LOGIN
   );
-  useEffect(() => {
+  const [previousInvite, setPreviousInvite] = useState(invite);
+  if (invite !== previousInvite) {
+    setPreviousInvite(invite);
     if (invite === '1') setMode(AuthMode.REGISTER_INVITED);
-  }, [invite]);
+  }
   const { t } = useTranslation();
   const { login, register } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const router = useRouter();
 
   const [fullName, setFullName] = useState('');
@@ -42,8 +45,8 @@ export default function AuthRoute() {
     try {
       await login(email, password);
       router.replace('/');
-    } catch {
-      showToast(t('alerts.wrongCredentials'), 'error');
+    } catch (error) {
+      showToast(errorMessage(error), 'error');
     }
   };
 
@@ -67,7 +70,7 @@ export default function AuthRoute() {
       });
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: error.message }), 'error');
+      showError(error);
     }
   };
 

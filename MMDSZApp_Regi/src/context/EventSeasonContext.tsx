@@ -1,25 +1,26 @@
-import i18n from 'i18next';
+import { t } from 'i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
-import { db } from '@/src/config/firebase';
+import { EVENT_CONFIG, type EventConfig } from '@/src/constants/event-config';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
 import februtalis2027 from '@/data/events/februtalis-2027.json';
 import {
   getActiveEvent,
   getNextRomanianMidnight,
   getRomanianDateKey,
-  getRomanianMidnight,
   type EventSeason,
 } from '@/src/constants/event-schedule';
 import { useAuth } from '@/src/context/AuthContext';
-import { UserRole } from '@/src/types/auth';
+import { canAccessEventContent, canRole } from '@/src/constants/roles';
+import { subscribeToEventEditions, toEventEdition } from '@/src/services/event-editions';
 import type { EventEdition, EventTheme } from '@/src/types/event';
+import { DEFAULT_EVENT_THEME } from '@/src/theme/colors';
 
 type EventSeasonContextValue = {
   season: EventSeason;
   eventType: EventSeason;
+  eventConfig: EventConfig;
   setEventType: (event: EventSeason) => void;
   actualEventType: EventSeason;
   edition: EventEdition | null;
@@ -43,67 +44,6 @@ function isEventSeason(value: unknown): value is EventSeason {
 async function loadSavedEventType(): Promise<EventSeason | null> {
   const saved = await AsyncStorage.getItem(SELECTED_EVENT_STORAGE_KEY);
   return isEventSeason(saved) ? saved : null;
-}
-
-const DEFAULT_EVENT_THEME: EventTheme = {
-  primary: '#EC2127',
-  background: '#121212',
-  surface: '#1E1E1E',
-  border: '#333333',
-  activeSurface: '#321719',
-};
-
-function toEventEdition(id: string, value: Record<string, unknown>): EventEdition | null {
-  if (value.published !== true) return null;
-  const { type, editionYear, title, titleEn, startDate, endDate, theme, logoUrl } = value;
-  if (
-    (type !== 'februtalis' && type !== 'diaknapok')
-    || typeof editionYear !== 'number'
-    || !Number.isInteger(editionYear)
-    || typeof title !== 'string'
-    || typeof startDate !== 'string'
-    || typeof endDate !== 'string'
-  ) {
-    throw new Error(i18n.t('errors.invalidEventEdition', { id }));
-  }
-
-  if (getRomanianMidnight(endDate) < getRomanianMidnight(startDate)) {
-    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
-  }
-
-  const eventTheme: Record<string, unknown> = typeof theme === 'object' && theme !== null
-    ? theme as Record<string, unknown>
-    : {};
-  const startsAt = value.startsAt instanceof Timestamp ? value.startsAt.toDate() : undefined;
-  const endsAt = value.endsAt instanceof Timestamp ? value.endsAt.toDate() : undefined;
-  if (startsAt && endsAt && endsAt <= startsAt) {
-    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
-  }
-
-  return {
-    id,
-    type,
-    editionYear,
-    title,
-    startDate,
-    endDate,
-    ...(startsAt ? { startsAt } : {}),
-    ...(endsAt ? { endsAt } : {}),
-    published: true,
-    theme: {
-      primary: typeof eventTheme.primary === 'string' ? eventTheme.primary : DEFAULT_EVENT_THEME.primary,
-      background: typeof eventTheme.background === 'string' ? eventTheme.background : DEFAULT_EVENT_THEME.background,
-      surface: typeof eventTheme.surface === 'string' ? eventTheme.surface : DEFAULT_EVENT_THEME.surface,
-      border: typeof eventTheme.border === 'string' ? eventTheme.border : DEFAULT_EVENT_THEME.border,
-      activeSurface: typeof eventTheme.activeSurface === 'string'
-        ? eventTheme.activeSurface
-        : DEFAULT_EVENT_THEME.activeSurface,
-    },
-    ...(typeof titleEn === 'string' ? { titleEn } : {}),
-    ...(typeof value.displayTitle === 'string' ? { displayTitle: value.displayTitle } : {}),
-    ...(typeof value.displayTitleEn === 'string' ? { displayTitleEn: value.displayTitleEn } : {}),
-    ...(typeof logoUrl === 'string' ? { logoUrl } : {}),
-  };
 }
 
 const BUNDLED_EDITIONS = [
@@ -133,6 +73,26 @@ function selectEdition(editions: EventEdition[], eventType: EventSeason, now: Da
     ?? null;
 }
 
+function createPreviewEdition(eventType: EventSeason, todayKey: string): EventEdition {
+  const { preview } = EVENT_CONFIG[eventType];
+  const isDecember = todayKey.slice(5, 7) === '12';
+  const year = Number(todayKey.slice(0, 4)) + (preview.nextEditionFromDecember && isDecember ? 1 : 0);
+  return {
+    id: `preview-${eventType}-${year}`,
+    type: eventType,
+    editionYear: year,
+    title: preview.title,
+    titleEn: preview.titleEn,
+    displayTitle: preview.displayTitle,
+    startDate: '',
+    endDate: '',
+    startsAt: undefined,
+    endsAt: undefined,
+    published: false,
+    theme: DEFAULT_EVENT_THEME,
+  };
+}
+
 export function EventSeasonProvider({ children }: PropsWithChildren) {
   const { profile } = useAuth();
   const [now, setNow] = useState(() => new Date());
@@ -142,7 +102,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const [editions, setEditions] = useState<EventEdition[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const canReadEventData = Boolean(profile?.isVerified || profile?.role === UserRole.FOSZERVEZO);
+  const canReadEventData = canAccessEventContent(profile);
 
   useEffect(() => {
     let updateTimer: ReturnType<typeof setTimeout>;
@@ -160,20 +120,11 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!canReadEventData) return undefined;
-    return onSnapshot(
-      collection(db, 'events'),
-      (snapshot) => {
-        try {
-          const nextEditions = snapshot.docs
-            .map((item) => toEventEdition(item.id, item.data()))
-            .filter((edition): edition is EventEdition => edition !== null);
-          setEditions(nextEditions);
-          setError(null);
-        } catch (cause) {
-          setError(cause instanceof Error ? cause : new Error(String(cause)));
-        } finally {
-          setHasLoaded(true);
-        }
+    return subscribeToEventEditions(
+      (nextEditions) => {
+        setEditions(nextEditions);
+        setError(null);
+        setHasLoaded(true);
       },
       (cause) => {
         setError(cause);
@@ -183,8 +134,8 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   }, [canReadEventData]);
 
   const setPreviewEvent = useCallback((event: EventSeason | null) => {
-    if (profile?.role !== UserRole.FOSZERVEZO) {
-      throw new Error(i18n.t('errors.headOrganizerOnlyPreview'));
+    if (!canRole(profile?.role, 'previewEvents')) {
+      throw new Error(t('errors.headOrganizerOnlyPreview'));
     }
     setPreviewEventState(event);
   }, [profile?.role]);
@@ -214,38 +165,21 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   }, []);
 
   const actualEventType = getActiveEvent(now);
-  const authorizedPreview = profile?.role === UserRole.FOSZERVEZO ? previewEvent : null;
+  const authorizedPreview = canRole(profile?.role, 'previewEvents') ? previewEvent : null;
   const eventType = authorizedPreview ?? selectedEventType;
   const selectedEdition = selectEdition(editions, eventType, now);
-  const previewYear = Number(getRomanianDateKey(now).slice(0, 4))
-    + (authorizedPreview === 'februtalis' && getRomanianDateKey(now).slice(5, 7) === '12' ? 1 : 0);
-  const previewEdition: EventEdition | null = useMemo(
-    () => authorizedPreview
-      ? {
-        id: `preview-${authorizedPreview}-${previewYear}`,
-        type: authorizedPreview,
-        editionYear: previewYear,
-        title: authorizedPreview === 'februtalis' ? 'Februtális' : 'Diáknapok',
-        titleEn: authorizedPreview === 'februtalis' ? 'Februtális' : 'Student Days',
-        displayTitle: authorizedPreview === 'februtalis' ? 'FEBRUTÁLIS' : '28. MAROSVÁSÁRHELYI DIÁKNAPOK',
-        startDate: '',
-        endDate: '',
-        startsAt: undefined,
-        endsAt: undefined,
-        published: false,
-        theme: DEFAULT_EVENT_THEME,
-      }
-      : null,
-    [authorizedPreview, previewYear],
+  const todayKey = getRomanianDateKey(now);
+  const previewEdition = useMemo(
+    () => (authorizedPreview ? createPreviewEdition(authorizedPreview, todayKey) : null),
+    [authorizedPreview, todayKey],
   );
-  const edition = canReadEventData
-    ? authorizedPreview ? previewEdition : selectedEdition
-    : null;
+  const edition = canReadEventData ? previewEdition ?? selectedEdition : null;
   const theme = edition?.theme ?? DEFAULT_EVENT_THEME;
 
   const value = useMemo(() => ({
     season: eventType,
     eventType,
+    eventConfig: EVENT_CONFIG[eventType],
     setEventType,
     actualEventType,
     edition,

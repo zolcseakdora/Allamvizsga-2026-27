@@ -1,4 +1,4 @@
-import { MoreMenuScreen } from '@/src/components/app-navigation';
+import { MoreMenuScreen } from '@/src/screens/more-menu-screen';
 import { useEventRole } from '@/src/hooks/use-event-role';
 
 export default function MoreRoute() {

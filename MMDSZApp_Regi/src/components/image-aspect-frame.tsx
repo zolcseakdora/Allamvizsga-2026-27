@@ -1,6 +1,7 @@
 import { Image as ReactNativeImage, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { optionalNumber } from '@/src/utils/optional-value';
 
 type ImageSource = number | { uri: string };
 
@@ -23,39 +24,35 @@ function clampAspectRatio(width: number, height: number) {
 
 export function ImageAspectFrame({ source, style }: ImageAspectFrameProps) {
   const { width: windowWidth } = useWindowDimensions();
-  const [aspectRatio, setAspectRatio] = useState(DEFAULT_ASPECT_RATIO);
-  const assetId = typeof source === 'number' ? source : null;
+  const [remoteSize, setRemoteSize] = useState<{ uri: string; aspectRatio: number } | null>(null);
+  const assetId = optionalNumber(source) ?? null;
   const uri = typeof source === 'number' ? null : source.uri;
 
+  const assetAspectRatio = useMemo(() => {
+    if (assetId === null) return null;
+    const asset = ReactNativeImage.resolveAssetSource(assetId);
+    return asset?.width && asset.height ? clampAspectRatio(asset.width, asset.height) : DEFAULT_ASPECT_RATIO;
+  }, [assetId]);
+
   useEffect(() => {
+    if (!uri) return undefined;
     let isActive = true;
-    setAspectRatio(DEFAULT_ASPECT_RATIO);
-
-    if (assetId !== null) {
-      const asset = ReactNativeImage.resolveAssetSource(assetId);
-      if (asset?.width && asset.height && isActive) {
-        setAspectRatio(clampAspectRatio(asset.width, asset.height));
-      }
-    } else if (uri) {
-      ReactNativeImage.getSize(
-        uri,
-        (imageWidth, imageHeight) => {
-          if (isActive) {
-            setAspectRatio(clampAspectRatio(imageWidth, imageHeight));
-          }
-        },
-        () => {
-          if (isActive) {
-            setAspectRatio(DEFAULT_ASPECT_RATIO);
-          }
-        },
-      );
-    }
-
+    ReactNativeImage.getSize(
+      uri,
+      (imageWidth, imageHeight) => {
+        if (isActive) setRemoteSize({ uri, aspectRatio: clampAspectRatio(imageWidth, imageHeight) });
+      },
+      () => {
+        if (isActive) setRemoteSize({ uri, aspectRatio: DEFAULT_ASPECT_RATIO });
+      },
+    );
     return () => {
       isActive = false;
     };
-  }, [assetId, uri]);
+  }, [uri]);
+
+  const aspectRatio = assetAspectRatio
+    ?? (remoteSize && remoteSize.uri === uri ? remoteSize.aspectRatio : DEFAULT_ASPECT_RATIO);
 
   return (
     <View

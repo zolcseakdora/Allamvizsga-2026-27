@@ -1,30 +1,11 @@
-import i18n from 'i18next';
-import { addDoc, collection, deleteDoc, doc, getDocs, updateDoc } from 'firebase/firestore';
+import { t } from 'i18next';
 import { useCallback, useState } from 'react';
 
-import { db } from '@/src/config/firebase';
+import { canRole } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
+import * as sponsorsService from '@/src/services/sponsors';
 import type { Sponsor } from '@/src/types/sponsor';
-import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
-
-function toSponsor(id: string, data: Record<string, unknown>): Sponsor | null {
-  if (
-    typeof data.name !== 'string'
-    || !data.name.trim()
-    || typeof data.logo !== 'string'
-    || !data.logo
-    || typeof data.team !== 'string'
-    || !data.team.trim()
-  ) return null;
-
-  return {
-    id,
-    name: data.name,
-    logo: data.logo,
-    team: data.team,
-  };
-}
 
 export function useSponsors() {
   const { profile } = useAuth();
@@ -32,31 +13,29 @@ export function useSponsors() {
 
   const requireTeamManager = useCallback(() => {
     const team = normalizeTeamName(profile?.team ?? '');
-    const isCaptain = profile?.role === UserRole.CSAPATKAPITANY
-      || profile?.role === UserRole.ALCSAPATKAPITANY;
+    const isCaptain = canRole(profile?.role, 'manageSponsors');
     if (!profile?.isVerified || !isCaptain || !team) {
-      throw new Error(i18n.t('errors.sponsorsCaptainOnly'));
+      throw new Error(t('errors.sponsorsCaptainOnly'));
     }
     return team;
   }, [profile]);
 
+  const requireOwnSponsor = useCallback((sponsorId: string, team: string) => {
+    const existing = sponsors.find((item) => item.id === sponsorId);
+    if (!existing || existing.team !== team) {
+      throw new Error("Sponsor does not belong to the signed-in user's team");
+    }
+  }, [sponsors]);
+
   const refreshSponsors = useCallback(async () => {
-    const snapshot = await getDocs(collection(db, 'sponsors'));
-    setSponsors(snapshot.docs.flatMap((item) => {
-      const sponsor = toSponsor(item.id, item.data());
-      return sponsor ? [sponsor] : [];
-    }));
+    setSponsors(await sponsorsService.getSponsors());
   }, []);
 
   const addSponsor = useCallback(async (sponsor: { name: string; logo: string }) => {
     const team = requireTeamManager();
     const name = sponsor.name.trim();
-    if (!name || !sponsor.logo) throw new Error(i18n.t('errors.sponsorFieldsRequired'));
-    await addDoc(collection(db, 'sponsors'), {
-      name,
-      logo: sponsor.logo,
-      team,
-    });
+    if (!name || !sponsor.logo) throw new Error(t('errors.sponsorFieldsRequired'));
+    await sponsorsService.createSponsor(team, { name, logo: sponsor.logo });
     await refreshSponsors();
   }, [refreshSponsors, requireTeamManager]);
 
@@ -65,25 +44,19 @@ export function useSponsors() {
     sponsor: { name: string; logo: string },
   ) => {
     const team = requireTeamManager();
-    const existing = sponsors.find((item) => item.id === sponsorId);
-    if (!existing || existing.team !== team) {
-      throw new Error("Sponsor does not belong to the signed-in user's team");
-    }
+    requireOwnSponsor(sponsorId, team);
     const name = sponsor.name.trim();
-    if (!name || !sponsor.logo) throw new Error(i18n.t('errors.sponsorFieldsRequired'));
-    await updateDoc(doc(db, 'sponsors', sponsorId), { name, logo: sponsor.logo });
+    if (!name || !sponsor.logo) throw new Error(t('errors.sponsorFieldsRequired'));
+    await sponsorsService.updateSponsor(sponsorId, { name, logo: sponsor.logo });
     await refreshSponsors();
-  }, [refreshSponsors, requireTeamManager, sponsors]);
+  }, [refreshSponsors, requireOwnSponsor, requireTeamManager]);
 
   const deleteSponsor = useCallback(async (sponsorId: string) => {
     const team = requireTeamManager();
-    const existing = sponsors.find((item) => item.id === sponsorId);
-    if (!existing || existing.team !== team) {
-      throw new Error("Sponsor does not belong to the signed-in user's team");
-    }
-    await deleteDoc(doc(db, 'sponsors', sponsorId));
+    requireOwnSponsor(sponsorId, team);
+    await sponsorsService.deleteSponsor(sponsorId);
     await refreshSponsors();
-  }, [refreshSponsors, requireTeamManager, sponsors]);
+  }, [refreshSponsors, requireOwnSponsor, requireTeamManager]);
 
   return { sponsors, refreshSponsors, addSponsor, updateSponsor, deleteSponsor };
 }

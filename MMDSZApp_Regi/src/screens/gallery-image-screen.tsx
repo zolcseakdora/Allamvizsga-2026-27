@@ -4,8 +4,9 @@ import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, TouchableOpa
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { Colors } from '@/src/constants/theme';
 import type { GalleryImage } from '@/src/types/gallery';
+import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type GalleryImageScreenProps = {
   image: GalleryImage | null;
@@ -39,7 +40,7 @@ export function GalleryImageScreen({
   const { t, i18n } = useTranslation();
   const { height } = useWindowDimensions();
   const touchStartX = useRef<number | null>(null);
-  const backgroundColor = Colors.dark.background;
+  const backgroundColor = colors.backgroundAlt;
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -59,7 +60,7 @@ export function GalleryImageScreen({
         <View style={styles.statusContent}>
           {isLoading ? (
             <>
-              <ActivityIndicator size="large" color="#EC2127" />
+              <ActivityIndicator size="large" color={colors.primary} />
               <Text style={styles.statusText}>{t('common.loading')}</Text>
             </>
           ) : error ? (
@@ -91,7 +92,7 @@ export function GalleryImageScreen({
         <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailContent} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <TouchableOpacity onPress={onBack} accessibilityRole="button">
-              <Text style={styles.backButtonText}>← {t('galleryImage.back')}</Text>
+              <Text style={screenStyles.backText}>← {t('galleryImage.back')}</Text>
             </TouchableOpacity>
             {canManageGallery && (
               <TouchableOpacity onPress={onDeleteImage} accessibilityRole="button">
@@ -148,26 +149,25 @@ export function GalleryImageScreen({
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
   statusContent: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
-  statusText: { color: '#ddd', fontSize: 15 },
-  statusTitle: { color: '#FFF', fontSize: 18, fontWeight: 'bold', textAlign: 'center' },
-  errorText: { color: '#ffb4b4', fontSize: 14, textAlign: 'center' },
-  backStatusButton: { marginTop: 8, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 8, backgroundColor: '#292929' },
-  backStatusButtonText: { color: '#FFF', fontWeight: 'bold' },
+  statusText: { color: colors.textSecondary, fontSize: 15 },
+  statusTitle: { color: colors.text, fontSize: 18, fontWeight: 'bold', textAlign: 'center' },
+  errorText: { color: colors.errorText, fontSize: 14, textAlign: 'center' },
+  backStatusButton: { marginTop: 8, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 8, backgroundColor: colors.surfaceHover },
+  backStatusButtonText: { color: colors.text, fontWeight: 'bold' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start', alignItems: 'center' },
   mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 8 },
   detailScroll: { width: '100%' },
   detailContent: { alignItems: 'center', paddingBottom: 12 },
   header: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  deleteButtonText: { color: '#ff7777', fontSize: 15, fontWeight: 'bold' },
-  imageFrame: { width: '100%', maxHeight: '80%', alignItems: 'center', justifyContent: 'center', backgroundColor: '#080808' },
+  deleteButtonText: { color: colors.dangerText, fontSize: 15, fontWeight: 'bold' },
+  imageFrame: { width: '100%', maxHeight: '80%', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.backgroundDeep },
   fullScreenImage: { width: '100%', height: '100%' },
   navigationRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  navigationButton: { backgroundColor: '#242424', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  navigationButton: { backgroundColor: colors.surfaceRaised, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   disabledButton: { opacity: 0.4 },
-  navigationButtonText: { color: '#FFF', fontWeight: 'bold' },
-  author: { color: '#ddd', marginTop: 12, fontSize: 14 },
-  date: { color: '#999', marginTop: 4, fontSize: 12 },
-  downloadButton: { minWidth: 180, marginTop: 14, backgroundColor: '#EC2127', borderRadius: 8, paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' },
-  downloadButtonText: { color: '#FFFFFF', fontWeight: 'bold', letterSpacing: 1, textAlign: 'center' },
+  navigationButtonText: { color: colors.text, fontWeight: 'bold' },
+  author: { color: colors.textSecondary, marginTop: 12, fontSize: 14 },
+  date: { color: colors.textFaint, marginTop: 4, fontSize: 12 },
+  downloadButton: { minWidth: 180, marginTop: 14, backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' },
+  downloadButtonText: { color: colors.text, fontWeight: 'bold', letterSpacing: 1, textAlign: 'center' },
 });

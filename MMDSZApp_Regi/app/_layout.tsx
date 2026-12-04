@@ -3,7 +3,6 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, useRouter }
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import i18n from '@/src/i18n';
-import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,13 +12,13 @@ import { EventSeasonProvider, useEventSeason } from '@/src/context/EventSeasonCo
 import { GalleryNavigationProvider } from '@/src/context/GalleryNavigationContext';
 import { ToastProvider } from '@/src/context/ToastContext';
 import { NotificationsProvider } from '@/src/hooks/use-notifications';
-import { UserRole } from '@/src/types/auth';
-import { getEventRole } from '@/src/constants/roles';
-import { AppNavigation, AppNavigationHeader } from '@/src/components/app-navigation';
+import { canAccessEventContent, getEventRole } from '@/src/constants/roles';
+import { AppNavigationHeader } from '@/src/components/navigation/app-header';
+import { AppNavigation } from '@/src/components/navigation/app-navigation';
+import { colors } from '@/src/theme/colors';
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
-  const { t } = useTranslation();
   const { isLoggedIn, profile, isLoading } = useAuth(); 
   const { eventType } = useEventSeason();
   const segments = useSegments();
@@ -33,7 +32,7 @@ function RootLayoutNav() {
     && (
       profile.accountStatus
         ? profile.accountStatus === 'active'
-        : profile.isVerified || profile.role === UserRole.FOSZERVEZO
+        : canAccessEventContent(profile)
     ),
   );
   const navigationRole = getEventRole(profile, eventType);
@@ -102,7 +101,6 @@ function RootLayoutNav() {
                 name="admin"
                 options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
               />
-              <Stack.Screen name="modal" options={{ presentation: 'modal', title: t('modal.title'), headerShown: true }} />
             </Stack>
           </View>
         </View>
@@ -114,7 +112,7 @@ function RootLayoutNav() {
 }
 
 const styles = {
-  app: { flex: 1, backgroundColor: '#121212' },
+  app: { flex: 1, backgroundColor: colors.background },
   contentRow: { flex: 1, minHeight: 0 },
   desktopRow: { flexDirection: 'row' as const },
   stack: { flex: 1, minWidth: 0 },

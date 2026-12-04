@@ -10,7 +10,7 @@ import { AuthMode, UserRole } from '@/src/types/auth';
 export default function TeamInviteRoute() {
   const { t } = useTranslation();
   const { register } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const router = useRouter();
   
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
@@ -36,7 +36,7 @@ export default function TeamInviteRoute() {
       
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: error.message }), 'error');
+      showError(error);
     }
   };
 

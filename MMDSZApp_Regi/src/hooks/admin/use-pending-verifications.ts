@@ -4,19 +4,15 @@ import { useTranslation } from 'react-i18next';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
-import { useAdmin, type PendingUser } from '@/src/hooks/use-admin';
+import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
+import type { PendingUser } from '@/src/types/admin-user';
 
 export function usePendingVerifications({ autoLoad, canApprove }: { autoLoad: boolean; canApprove: boolean }) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { eventType } = useEventSeason();
-  const { pendingUsers, refreshPendingUsers, approveUser } = useAdmin();
+  const { pendingUsers, refreshPendingUsers, approveUser } = usePendingUsers();
   const [loadedFor, setLoadedFor] = useState<EventSeason | null>(null);
-
-  const showError = useCallback((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    showToast(t('alerts.generic', { message }), 'error');
-  }, [showToast, t]);
 
   const load = useCallback(async () => {
     await refreshPendingUsers(eventType);

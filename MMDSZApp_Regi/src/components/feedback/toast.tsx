@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, Animated } from 'react-native';
+import { colors } from '@/src/theme/colors';
 
 type ToastProps = {
   message: string;
@@ -8,8 +9,14 @@ type ToastProps = {
   onHide: () => void;
 };
 
+const TOAST_COLORS: Record<NonNullable<ToastProps['type']>, string> = {
+  success: colors.success,
+  error: colors.primary,
+  info: colors.border,
+};
+
 export function Toast({ message, type = 'success', visible, onHide }: ToastProps) {
-  const translateY = useRef(new Animated.Value(-100)).current;
+  const [translateY] = useState(() => new Animated.Value(-100));
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -27,9 +34,9 @@ export function Toast({ message, type = 'success', visible, onHide }: ToastProps
           duration: 300,
           useNativeDriver: true,
         }).start(() => {
-          onHide(); 
+          onHide();
         });
-      }, 3500); 
+      }, 3500);
     }
 
     return () => {
@@ -39,7 +46,7 @@ export function Toast({ message, type = 'success', visible, onHide }: ToastProps
 
   if (!visible) return null;
 
-  const backgroundColor = type === 'success' ? '#27AE60' : type === 'error' ? '#EC2127' : '#333';
+  const backgroundColor = TOAST_COLORS[type];
 
   return (
     <Animated.View style={[styles.container, { transform: [{ translateY }], backgroundColor }]}>
@@ -58,14 +65,14 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 6,
   },
   text: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontWeight: 'bold',
     fontSize: 14,
     textAlign: 'center',
