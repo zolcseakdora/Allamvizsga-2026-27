@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { addDoc, collection, deleteDoc, doc, getDocs, updateDoc } from 'firebase/firestore';
 import { useCallback, useState } from 'react';
 
@@ -34,7 +35,7 @@ export function useSponsors() {
     const isCaptain = profile?.role === UserRole.CSAPATKAPITANY
       || profile?.role === UserRole.ALCSAPATKAPITANY;
     if (!profile?.isVerified || !isCaptain || !team) {
-      throw new Error('Only an approved captain or deputy captain can manage team sponsors');
+      throw new Error(i18n.t('errors.sponsorsCaptainOnly'));
     }
     return team;
   }, [profile]);
@@ -50,7 +51,7 @@ export function useSponsors() {
   const addSponsor = useCallback(async (sponsor: { name: string; logo: string }) => {
     const team = requireTeamManager();
     const name = sponsor.name.trim();
-    if (!name || !sponsor.logo) throw new Error('Sponsor name and logo are required');
+    if (!name || !sponsor.logo) throw new Error(i18n.t('errors.sponsorFieldsRequired'));
     await addDoc(collection(db, 'sponsors'), {
       name,
       logo: sponsor.logo,
@@ -69,7 +70,7 @@ export function useSponsors() {
       throw new Error("Sponsor does not belong to the signed-in user's team");
     }
     const name = sponsor.name.trim();
-    if (!name || !sponsor.logo) throw new Error('Sponsor name and logo are required');
+    if (!name || !sponsor.logo) throw new Error(i18n.t('errors.sponsorFieldsRequired'));
     await updateDoc(doc(db, 'sponsors', sponsorId), { name, logo: sponsor.logo });
     await refreshSponsors();
   }, [refreshSponsors, requireTeamManager, sponsors]);

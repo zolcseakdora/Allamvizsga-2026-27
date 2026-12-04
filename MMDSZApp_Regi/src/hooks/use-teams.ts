@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { useCallback, useState } from 'react';
 
@@ -53,7 +54,7 @@ export function useTeams() {
     eventType: EventSeason = 'diaknapok',
   ) => {
     const normalizedName = normalizeTeamName(teamName);
-    if (!normalizedName) throw new Error('Team name cannot be empty');
+    if (!normalizedName) throw new Error(i18n.t('errors.teamNameEmpty'));
     await setDoc(doc(db, 'teams', normalizedName), eventType === 'februtalis'
       ? { ...data, eventType }
       : { ...data, name: normalizedName }, { merge: true });

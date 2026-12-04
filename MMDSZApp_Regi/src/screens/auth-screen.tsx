@@ -11,12 +11,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AuthMode } from '../types/auth';
-import type { EventSeason } from '@/src/constants/event-schedule';
+import { EventSelector } from '@/src/components/event-selector';
 
 type AuthScreenProps = {
   mode: AuthMode;
-  isFebrutalisRegistrationMode?: boolean;
-  eventType?: EventSeason;
   fullName: string;
   teamName: string;
   registrationCode?: string;
@@ -31,13 +29,10 @@ type AuthScreenProps = {
   onTogglePassword: () => void;
   onSubmit: () => void;
   onSetMode: (mode: AuthMode) => void;
-  onToggleFebrutalisRegistration?: () => void;
 };
 
 export function AuthScreen({
   mode,
-  isFebrutalisRegistrationMode = false,
-  eventType = 'diaknapok',
   fullName,
   teamName,
   registrationCode,
@@ -52,12 +47,8 @@ export function AuthScreen({
   onTogglePassword,
   onSubmit,
   onSetMode,
-  onToggleFebrutalisRegistration,
 }: AuthScreenProps) {
-  const { t, i18n } = useTranslation();
-
-  // Az aktuálisan kiválasztott nyelv ellenőrzése
-  const isHungarian = i18n.language.startsWith('hu');
+  const { t } = useTranslation();
 
   // A regisztrációs szerepkör neve
   const getRole = () => {
@@ -109,6 +100,13 @@ export function AuthScreen({
             {t('auth.appName')}
           </Text>
 
+          {/* Eseményválasztó: bejelentkezés előtt itt lehet Februtálisra váltani */}
+          {mode === AuthMode.LOGIN && (
+            <View style={styles.eventSelector}>
+              <EventSelector />
+            </View>
+          )}
+
           {/* Regisztrációs mezők */}
           {mode !== AuthMode.LOGIN && (
             <>
@@ -149,17 +147,6 @@ export function AuthScreen({
             </>
           )}
 
-          {/* FebruTális-jelentkezés meglévő fiókkal: csapatnév */}
-          {mode === AuthMode.LOGIN && isFebrutalisRegistrationMode && (
-            <TextInput
-              style={styles.input}
-              placeholder={t('auth.teamName')}
-              placeholderTextColor="#888"
-              value={teamName}
-              onChangeText={onTeamNameChange}
-            />
-          )}
-
           {/* E-mail cím */}
           <TextInput
             style={styles.input}
@@ -198,22 +185,11 @@ export function AuthScreen({
             <Text style={styles.solidButtonText}>
               {t(
                 mode === AuthMode.LOGIN
-                  ? (isFebrutalisRegistrationMode ? 'auth.registerForFebrutalis' : 'auth.login')
+                  ? 'auth.login'
                   : 'auth.register'
               )}
             </Text>
           </TouchableOpacity>
-
-          {/* FebruTális: jelentkezés meglévő fiókkal */}
-          {eventType === 'februtalis' && mode === AuthMode.LOGIN && onToggleFebrutalisRegistration && (
-            <TouchableOpacity style={styles.toggleMode} onPress={onToggleFebrutalisRegistration}>
-              <Text style={styles.toggleModeText}>
-                {t(isFebrutalisRegistrationMode
-                  ? 'auth.backToLogin'
-                  : 'auth.registerFebrutalisWithAccount')}
-              </Text>
-            </TouchableOpacity>
-          )}
 
           {/* Nyelvfüggő navigáció */}
           <View style={styles.toggleMode}>
@@ -224,28 +200,24 @@ export function AuthScreen({
                 onPress={() => onSetMode(AuthMode.LOGIN)}
               >
                 <Text style={styles.toggleModeText}>
-                  {isHungarian
-                    ? 'Vissza a bejelentkezéshez'
-                    : 'Back to Login'}
+                  {t('auth.backToLogin')}
                 </Text>
               </TouchableOpacity>
             )}
 
             {/* Regisztráció csapatkapitányként */}
-            {mode === AuthMode.LOGIN && !isFebrutalisRegistrationMode && (
+            {mode === AuthMode.LOGIN && (
               <TouchableOpacity
                 onPress={() =>
                   onSetMode(AuthMode.REGISTER_CAPTAIN)
                 }
               >
                 <Text style={styles.toggleModeText}>
-                  {isHungarian
-                    ? 'Regisztráció csapatkapitányként'
-                    : 'Register as Team Captain'}
+                  {t('auth.registerAsCaptain')}
                 </Text>
               </TouchableOpacity>
             )}
-            {mode === AuthMode.LOGIN && !isFebrutalisRegistrationMode && (
+            {mode === AuthMode.LOGIN && (
               <TouchableOpacity
                 onPress={() => onSetMode(AuthMode.REGISTER_INVITED)}
                 style={{ marginTop: 18 }}
@@ -314,6 +286,11 @@ const styles = StyleSheet.create({
     color: '#aaa',
     marginBottom: 20,
     textAlign: 'center',
+  },
+
+  eventSelector: {
+    alignSelf: 'center',
+    marginBottom: 20,
   },
 
   hint: {

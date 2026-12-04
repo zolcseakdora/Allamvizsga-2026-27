@@ -78,21 +78,21 @@ export default function RegisteredUsersRoute() {
       try {
         await reviewRegistration(userId, approved);
         await loadUsers(eventType);
-        showMessage('Regisztráció', approved ? 'A regisztrációt jóváhagytad.' : 'A regisztrációt elutasítottad.');
+        showMessage(t('users.reviewResultTitle'), t(approved ? 'users.approved' : 'users.rejected'));
       } catch (error) {
-        showMessage('Hiba', error instanceof Error ? error.message : String(error));
+        showMessage(t('common.error'), error instanceof Error ? error.message : String(error));
       } finally {
         setReviewingUserId(undefined);
       }
     };
-    const confirmation = approved ? 'Jóváhagyod a felhasználó regisztrációját?' : 'Biztosan elutasítod a regisztrációját?';
+    const confirmation = t(approved ? 'users.confirmApprove' : 'users.confirmReject');
     if (Platform.OS === 'web') {
       if (window.confirm(confirmation)) void perform();
       return;
     }
-    Alert.alert('Regisztráció elbírálása', confirmation, [
-      { text: 'Mégse', style: 'cancel' },
-      { text: approved ? 'Jóváhagyás' : 'Elutasítás', style: approved ? 'default' : 'destructive', onPress: () => void perform() },
+    Alert.alert(t('users.reviewTitle'), confirmation, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t(approved ? 'users.approve' : 'users.reject'), style: approved ? 'default' : 'destructive', onPress: () => void perform() },
     ]);
   };
 

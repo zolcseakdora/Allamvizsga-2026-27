@@ -1,5 +1,7 @@
+import i18n from 'i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import { db } from '@/src/config/firebase';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
@@ -31,6 +33,18 @@ type EventSeasonContextValue = {
 
 const EventSeasonContext = createContext<EventSeasonContextValue | null>(null);
 
+const SELECTED_EVENT_STORAGE_KEY = 'selectedEventType';
+
+function isEventSeason(value: unknown): value is EventSeason {
+  return value === 'diaknapok' || value === 'februtalis';
+}
+
+// Az utoljára választott esemény (bejelentkező oldalon vagy a fejlécben); induláskor ezzel folytatjuk.
+async function loadSavedEventType(): Promise<EventSeason | null> {
+  const saved = await AsyncStorage.getItem(SELECTED_EVENT_STORAGE_KEY);
+  return isEventSeason(saved) ? saved : null;
+}
+
 const DEFAULT_EVENT_THEME: EventTheme = {
   primary: '#EC2127',
   background: '#121212',
@@ -50,11 +64,11 @@ function toEventEdition(id: string, value: Record<string, unknown>): EventEditio
     || typeof startDate !== 'string'
     || typeof endDate !== 'string'
   ) {
-    throw new Error(`Published event "${id}" has invalid required fields.`);
+    throw new Error(i18n.t('errors.invalidEventEdition', { id }));
   }
 
   if (getRomanianMidnight(endDate) < getRomanianMidnight(startDate)) {
-    throw new Error(`Event "${id}" ends before it starts.`);
+    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
   }
 
   const eventTheme: Record<string, unknown> = typeof theme === 'object' && theme !== null
@@ -63,7 +77,7 @@ function toEventEdition(id: string, value: Record<string, unknown>): EventEditio
   const startsAt = value.startsAt instanceof Timestamp ? value.startsAt.toDate() : undefined;
   const endsAt = value.endsAt instanceof Timestamp ? value.endsAt.toDate() : undefined;
   if (startsAt && endsAt && endsAt <= startsAt) {
-    throw new Error(`Event "${id}" ends before it starts.`);
+    throw new Error(i18n.t('errors.eventEndsBeforeStart', { id }));
   }
 
   return {
@@ -87,7 +101,7 @@ function toEventEdition(id: string, value: Record<string, unknown>): EventEditio
     },
     ...(typeof titleEn === 'string' ? { titleEn } : {}),
     ...(typeof value.displayTitle === 'string' ? { displayTitle: value.displayTitle } : {}),
-    ...(typeof value.dateLabel === 'string' ? { dateLabel: value.dateLabel } : {}),
+    ...(typeof value.displayTitleEn === 'string' ? { displayTitleEn: value.displayTitleEn } : {}),
     ...(typeof logoUrl === 'string' ? { logoUrl } : {}),
   };
 }
@@ -108,7 +122,7 @@ function selectEdition(editions: EventEdition[], eventType: EventSeason, now: Da
       ...bundled,
       ...live,
       displayTitle: live.displayTitle ?? bundled.displayTitle,
-      dateLabel: live.dateLabel ?? bundled.dateLabel,
+      displayTitleEn: live.displayTitleEn ?? bundled.displayTitleEn,
     };
   });
   const matchingEditions = [...combinedEditions, ...liveEditions.values()]
@@ -123,6 +137,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const { profile } = useAuth();
   const [now, setNow] = useState(() => new Date());
   const [selectedEventType, setSelectedEventType] = useState<EventSeason>('diaknapok');
+  const hasUserSelectedEventRef = useRef(false);
   const [previewEvent, setPreviewEventState] = useState<EventSeason | null>(null);
   const [editions, setEditions] = useState<EventEdition[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -169,13 +184,33 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
 
   const setPreviewEvent = useCallback((event: EventSeason | null) => {
     if (profile?.role !== UserRole.FOSZERVEZO) {
-      throw new Error('Only a head organizer can change the local event preview.');
+      throw new Error(i18n.t('errors.headOrganizerOnlyPreview'));
     }
     setPreviewEventState(event);
   }, [profile?.role]);
 
+  useEffect(() => {
+    let isCancelled = false;
+    loadSavedEventType()
+      .then((savedEventType) => {
+        // Ha a felhasználó a betöltés alatt már választott, az ő választása az érvényes.
+        if (isCancelled || hasUserSelectedEventRef.current || !savedEventType) return;
+        setSelectedEventType(savedEventType);
+      })
+      .catch(() => {
+        // Olvashatatlan mentés esetén marad az alapértelmezett esemény.
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
   const setEventType = useCallback((event: EventSeason) => {
+    hasUserSelectedEventRef.current = true;
     setSelectedEventType(event);
+    void AsyncStorage.setItem(SELECTED_EVENT_STORAGE_KEY, event).catch(() => {
+      // A mentés hibája nem akadályozza a váltást, csak a következő indításkor nem emlékszünk rá.
+    });
   }, []);
 
   const actualEventType = getActiveEvent(now);
@@ -193,7 +228,6 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
         title: authorizedPreview === 'februtalis' ? 'Februtális' : 'Diáknapok',
         titleEn: authorizedPreview === 'februtalis' ? 'Februtális' : 'Student Days',
         displayTitle: authorizedPreview === 'februtalis' ? 'FEBRUTÁLIS' : '28. MAROSVÁSÁRHELYI DIÁKNAPOK',
-        dateLabel: '',
         startDate: '',
         endDate: '',
         startsAt: undefined,

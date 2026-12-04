@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import {
   createContext,
   useContext,
@@ -77,13 +78,14 @@ async function redeemPendingInvite(
   }
 
   const redeemInvite = httpsCallable<
-    { name: string },
+    { name?: string },
     { status: 'none' } | { status: 'accepted'; team: string; eventType?: 'februtalis' }
   >(functions, 'redeemInvite');
 
-  const result = await redeemInvite({
-    name: user.displayName ?? '',
-  });
+  // A szerver az üres nevet elutasítja ("Érvénytelen név"), a hiányzót viszont
+  // elfogadja, ezért nevet csak akkor küldünk, ha a fióknak van megjelenített neve.
+  const displayName = user.displayName?.trim();
+  const result = await redeemInvite(displayName ? { name: displayName } : {});
 
   if (result.data.status === 'none') {
     return 'none';
@@ -100,7 +102,7 @@ async function redeemPendingInvite(
     };
   }
 
-  throw new Error('Invalid invitation redemption response');
+  throw new Error(i18n.t('errors.invalidInviteResponse'));
 }
 
 // Felhasználói fiók állapotának ellenőrzése
@@ -303,20 +305,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // 1. Kötelező adatok ellenőrzése
       if (!normalizedName || !normalizedEmail || !password) {
         throw new Error(
-          'Minden kötelező mezőt ki kell tölteni.'
+          i18n.t('errors.requiredFields')
         );
       }
 
       // Csak kapitányi kóddal vagy meghívóval lehet regisztrálni
       if (!code && !invited) {
         throw new Error(
-          'Regisztrációs kód vagy meghívó szükséges.'
+          i18n.t('errors.codeOrInviteRequired')
         );
       }
 
       if (code && !teamName) {
         throw new Error(
-          'A csapat neve kötelező.'
+          i18n.t('errors.teamNameRequired')
         );
       }
 
@@ -388,7 +390,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
             );
 
             throw new Error(
-              'A regisztráció sikertelen, és az ideiglenes fiókot nem sikerült törölni. Kérj segítséget a főszervezőtől.'
+              i18n.t('errors.registrationCleanupFailed')
             );
           }
 
@@ -404,7 +406,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         );
 
         throw new Error(
-          'A fiók létrejött, de a regisztráció befejezése nem ellenőrizhető. Ne regisztrálj újra ugyanazzal az e-mail-címmel. Ellenőrizni kell a fiók állapotát.'
+          i18n.t('errors.registrationUncertain')
         );
       }
 
@@ -431,7 +433,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         );
 
         throw new Error(
-          'A regisztrációs kérelem létrejött, de az e-mail-megerősítést nem sikerült elküldeni. Jelentkezz be, és kérj új megerősítő e-mailt.'
+          i18n.t('errors.verificationEmailFailed')
         );
       }
     },
@@ -441,29 +443,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     // event_registrations/{uid}_februtalis dokumentumot engedik.
     registerForEvent: async (eventType, teamName) => {
       if (eventType !== 'februtalis') {
-        throw new Error('Nem támogatott eseménytípus.');
+        throw new Error(i18n.t('errors.unsupportedEventType'));
       }
 
       const user = auth.currentUser;
       if (!user) {
-        throw new Error('Előbb jelentkezz be.');
+        throw new Error(i18n.t('errors.signInFirst'));
       }
 
       const normalizedTeam = normalizeTeamName(teamName);
       if (normalizedTeam.length < 2 || normalizedTeam.length > 60) {
-        throw new Error('A csapatnév 2–60 karakter lehet.');
+        throw new Error(i18n.t('errors.teamNameLength'));
       }
 
       // A jelenlegi felhasználó már rendelkezzen szerver által létrehozott profillal.
       const userProfile = await getDoc(doc(db, 'users', user.uid));
       if (!userProfile.exists()) {
-        throw new Error('A felhasználói profil nem található.');
+        throw new Error(i18n.t('errors.profileNotFound'));
       }
 
       const role = userProfile.data().role;
       if (![UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY,
         UserRole.ALCSAPATKAPITANY].includes(role as UserRole)) {
-        throw new Error('Ezzel a szerepkörrel nem lehet csapatként jelentkezni.');
+        throw new Error(i18n.t('errors.roleCannotRegisterTeam'));
       }
 
       // Nem végzünk előzetes getDoc-ot ezen a dokumentumon:
@@ -490,7 +492,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       if (!user?.email) {
         throw new Error(
-          'The signed-in user has no email address'
+          i18n.t('errors.noEmailAddress')
         );
       }
 

@@ -14,6 +14,7 @@ import { GalleryNavigationProvider } from '@/src/context/GalleryNavigationContex
 import { ToastProvider } from '@/src/context/ToastContext';
 import { NotificationsProvider } from '@/src/hooks/use-notifications';
 import { UserRole } from '@/src/types/auth';
+import { getEventRole } from '@/src/constants/roles';
 import { AppNavigation, AppNavigationHeader } from '@/src/components/app-navigation';
 
 function RootLayoutNav() {
@@ -35,11 +36,7 @@ function RootLayoutNav() {
         : profile.isVerified || profile.role === UserRole.FOSZERVEZO
     ),
   );
-  const navigationRole = eventType === 'februtalis'
-    ? profile?.role === UserRole.FOSZERVEZO
-      ? profile.role
-      : profile?.eventMemberships?.februtalis?.role ?? profile?.role
-    : profile?.role;
+  const navigationRole = getEventRole(profile, eventType);
   
   const [isReady, setIsReady] = useState(false);
 

@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import {
   collection,
   doc,
@@ -20,7 +21,7 @@ function toEventDay(id: string, data: Record<string, unknown>): EventDay {
     || typeof data.weekday !== 'string'
     || typeof data.order !== 'number'
   ) {
-    throw new Error(`Event day "${id}" has invalid fields.`);
+    throw new Error(i18n.t('errors.invalidEventDay', { id }));
   }
 
   return { id, date: data.date, weekday: data.weekday, order: data.order };
@@ -28,7 +29,7 @@ function toEventDay(id: string, data: Record<string, unknown>): EventDay {
 
 function toProgramItem(id: string, dayId: string, data: Record<string, unknown>): EventProgramItem {
   if (typeof data.title !== 'string' || typeof data.startsAt !== 'string') {
-    throw new Error(`Program item "${id}" has invalid required fields.`);
+    throw new Error(i18n.t('errors.invalidProgramItem', { id }));
   }
 
   const validTypes: EventProgramType[] = [
@@ -45,10 +46,10 @@ function toProgramItem(id: string, dayId: string, data: Record<string, unknown>)
   const type = validTypes.find((candidate) => candidate === data.type);
   const status = validStatuses.find((candidate) => candidate === data.status);
   if (data.type !== undefined && !type) {
-    throw new Error(`Program item "${id}" has an unsupported type.`);
+    throw new Error(i18n.t('errors.unsupportedProgramType', { id }));
   }
   if (data.status !== undefined && !status) {
-    throw new Error(`Program item "${id}" has an unsupported status.`);
+    throw new Error(i18n.t('errors.unsupportedProgramStatus', { id }));
   }
 
   return {
@@ -126,16 +127,16 @@ export function useEventPrograms(edition: EventEdition | null) {
     isProgramDayOnly?: boolean;
   }) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error('No published event edition is selected for day changes.');
+      throw new Error(i18n.t('errors.noEditionForDays'));
     }
     const editionRef = doc(db, 'events', edition.id);
-    const dayRef = day.id
-      ? doc(db, 'events', edition.id, 'days', day.id)
-      : doc(collection(db, 'events', edition.id, 'days'));
+    // A nap azonosítója a dátum (ahogy az import-event-edition szkript is írja),
+    // így ugyanarra a dátumra nem jöhet létre második nap-dokumentum.
+    const dayRef = doc(db, 'events', edition.id, 'days', day.id ?? day.date);
     await runTransaction(db, async (transaction) => {
       const currentEdition = await transaction.get(editionRef);
       if (!currentEdition.exists()) {
-        throw new Error('The selected event edition no longer exists.');
+        throw new Error(i18n.t('errors.editionGone'));
       }
 
       const currentData = currentEdition.data();
@@ -161,7 +162,7 @@ export function useEventPrograms(edition: EventEdition | null) {
 
   const deleteDay = useCallback(async (dayId: string) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error('No published event edition is selected for day changes.');
+      throw new Error(i18n.t('errors.noEditionForDays'));
     }
     await deleteEventDayCallable(edition.id, dayId);
     await refresh();
@@ -187,7 +188,7 @@ export function useEventPrograms(edition: EventEdition | null) {
     image?: { image: string; thumb: string };
   }) => {
     if (!edition || edition.id.startsWith('preview-')) {
-      throw new Error('No published event edition is selected for program changes.');
+      throw new Error(i18n.t('errors.noEditionForPrograms'));
     }
     const programCollection = collection(
       db,
@@ -240,9 +241,9 @@ export function useEventPrograms(edition: EventEdition | null) {
   }, [edition]);
 
   const deleteProgram = useCallback(async (dayId: string, programId: string) => {
-    if (!edition) throw new Error('No event edition is selected.');
+    if (!edition) throw new Error(i18n.t('errors.noEditionSelected'));
     if (edition.id.startsWith('preview-')) {
-      throw new Error('Programs cannot be changed in a local preview.');
+      throw new Error(i18n.t('errors.previewReadOnly'));
     }
     const batch = writeBatch(db);
     batch.delete(doc(db, 'events', edition.id, 'days', dayId, 'programItems', programId));

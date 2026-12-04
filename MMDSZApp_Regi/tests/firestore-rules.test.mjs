@@ -10,6 +10,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  serverTimestamp,
   setDoc,
   updateDoc,
   writeBatch,
@@ -167,6 +168,24 @@ describe('Firestore sponsor Security Rules', () => {
     await assertFails(updateDoc(doc(firestore, 'users/member'), { isDisabled: true }));
     await assertFails(updateDoc(doc(firestore, 'users/member'), { accountStatus: 'active' }));
     await assertFails(updateDoc(doc(firestore, 'users/member'), { membershipStatus: 'active' }));
+  });
+
+  it('allows users to mark their own notifications as seen', async () => {
+    const firestore = userContext('member');
+    await assertSucceeds(updateDoc(doc(firestore, 'users/member'), { notificationsSeenAt: serverTimestamp() }));
+  });
+
+  it('denies users from setting notificationsSeenAt on another profile', async () => {
+    const firestore = userContext('member');
+    await assertFails(updateDoc(doc(firestore, 'users/captain-alfa'), { notificationsSeenAt: serverTimestamp() }));
+  });
+
+  it('denies combining notificationsSeenAt with a protected field', async () => {
+    const firestore = userContext('member');
+    await assertFails(updateDoc(doc(firestore, 'users/member'), {
+      notificationsSeenAt: serverTimestamp(),
+      role: 'Csapatkapitány',
+    }));
   });
 
   it('denies client-side profile creation', async () => {

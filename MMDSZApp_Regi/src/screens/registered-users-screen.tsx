@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/src/types/auth';
 import type { RegisteredUser } from '@/src/hooks/use-admin';
-import { isRegistrationReviewPending, registrationStatusLabel, requestedRegistrationRole } from '@/src/utils/registration-review';
+import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 type RegisteredUsersScreenProps = {
@@ -55,14 +55,14 @@ export function RegisteredUsersScreen({
                   const isBusy = reviewingUserId === user.id;
                   return (
                     <View key={user.id} style={styles.card}>
-                      <Text style={styles.name}>👤 {user.name || 'Névtelen felhasználó'}</Text>
+                      <Text style={styles.name}>👤 {user.name || t('users.unnamed')}</Text>
                       {user.email ? <Text style={styles.detail}>{user.email}</Text> : null}
-                      <Text style={styles.detail}>Jelenlegi szerepkör: {translateRole(user.role, t)}</Text>
-                      {pending && <Text style={styles.requested}>Kért szerepkör: {translateRole(requestedRole, t)}</Text>}
+                      <Text style={styles.detail}>{t('users.currentRole', { role: translateRole(user.role, t) })}</Text>
+                      {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: translateRole(requestedRole, t) })}</Text>}
                       {eventType === 'diaknapok' && (
-                        <Text style={styles.detail}>Regisztráció: {registrationStatusLabel(user)}</Text>
+                        <Text style={styles.detail}>{t('users.registrationStatus', { status: t(registrationStatusKey(user)) })}</Text>
                       )}
-                      {user.requestedTeamName ? <Text style={styles.detail}>Kért csapat: {user.requestedTeamName}</Text> : null}
+                      {user.requestedTeamName ? <Text style={styles.detail}>{t('users.requestedTeam', { team: user.requestedTeamName })}</Text> : null}
                       {eventType === 'februtalis' && user.teamName ? (
                         <Text style={styles.detail}>{t('users.eventTeam', { team: user.teamName })}</Text>
                       ) : null}
@@ -72,10 +72,10 @@ export function RegisteredUsersScreen({
                       {pending && canReviewRegistrations && (
                         <View style={styles.actions}>
                           <TouchableOpacity disabled={isBusy} onPress={() => onReviewRegistration(user.id, true)} style={[styles.approve, isBusy && styles.disabled]}>
-                            <Text style={styles.actionText}>{isBusy ? 'Feldolgozás...' : '✅ Jóváhagyás'}</Text>
+                            <Text style={styles.actionText}>{isBusy ? t('common.processing') : `✅ ${t('users.approve')}`}</Text>
                           </TouchableOpacity>
                           <TouchableOpacity disabled={isBusy} onPress={() => onReviewRegistration(user.id, false)} style={[styles.reject, isBusy && styles.disabled]}>
-                            <Text style={styles.actionText}>❌ Elutasítás</Text>
+                            <Text style={styles.actionText}>❌ {t('users.reject')}</Text>
                           </TouchableOpacity>
                         </View>
                       )}

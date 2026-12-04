@@ -4,6 +4,8 @@ import test from 'node:test';
 
 import { getEventCountdown } from './event-countdown.ts';
 import { getNextRomanianMidnight, getRomanianMidnight } from './event-schedule.ts';
+import hu from '../i18n/locales/hu.ts';
+import { formatEventDateRange } from '../utils/event-labels.ts';
 
 const februtalis = JSON.parse(await readFile(
   new URL('../../data/events/februtalis-2027.json', import.meta.url),
@@ -13,6 +15,15 @@ const diaknapok = JSON.parse(await readFile(
   new URL('../../data/events/diaknapok-2027.json', import.meta.url),
   'utf8',
 ));
+
+function t(key, values) {
+  const template = key.split('.').reduce((node, part) => node[part], hu);
+  return template.replace(/{{(\w+)}}/g, (_, name) => String(values[name]));
+}
+
+function dateLabel(edition) {
+  return formatEventDateRange(edition.startDate, edition.endDate, 'hu', t);
+}
 
 function editionCountdown(edition, now) {
   const startsAt = edition.startDate ? getRomanianMidnight(edition.startDate) : null;
@@ -24,7 +35,7 @@ function editionCountdown(edition, now) {
 
 test('Februtális home heading, date label and countdown dates come from its edition data', () => {
   assert.equal(februtalis.displayTitle, 'FEBRUTÁLIS');
-  assert.equal(februtalis.dateLabel, '2027. február 26-27.');
+  assert.equal(dateLabel(februtalis), '2027. február 26–27.');
   assert.equal(februtalis.startDate, '2027-02-26');
   assert.equal(februtalis.endDate, '2027-02-27');
   assert.equal(februtalis.timeZone, 'Europe/Bucharest');
@@ -36,7 +47,7 @@ test('Februtális home heading, date label and countdown dates come from its edi
 
 test('Diáknapok heading and date label remain edition-specific', () => {
   assert.equal(diaknapok.displayTitle, '28. MAROSVÁSÁRHELYI DIÁKNAPOK');
-  assert.equal(diaknapok.dateLabel, '2027. május 19-22.');
+  assert.equal(dateLabel(diaknapok), '2027. május 19–22.');
 });
 
 test('Februtális countdown runs until February 26 at Romanian midnight', () => {

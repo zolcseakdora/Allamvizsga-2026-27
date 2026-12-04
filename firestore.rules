@@ -252,7 +252,7 @@ service cloud.firestore {
         || (signedIn()
             && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['name', 'profileImage', 'igazolas', 'updatedAt'])
+              .hasOnly(['name', 'profileImage', 'igazolas', 'updatedAt', 'notificationsSeenAt'])
             && request.resource.data.role == resource.data.role
             && request.resource.data.team == resource.data.team
             && request.resource.data.email == resource.data.email

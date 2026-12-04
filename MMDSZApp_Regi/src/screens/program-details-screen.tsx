@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { ImageAspectFrame } from '@/src/components/image-aspect-frame';
-import { EVENT_DAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
 
 type ProgramDetails = {
   id?: string; // Hozzáadtuk az ID-t a törléshez
@@ -38,8 +38,8 @@ export function ProgramDetailsScreen({
   const { t } = useTranslation();
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
-  const dayLabel = program.day && program.day in EVENT_DAY_LABEL_KEYS
-    ? t(EVENT_DAY_LABEL_KEYS[program.day as keyof typeof EVENT_DAY_LABEL_KEYS])
+  const dayLabel = program.day && program.day in WEEKDAY_LABEL_KEYS
+    ? t(WEEKDAY_LABEL_KEYS[program.day as keyof typeof WEEKDAY_LABEL_KEYS])
     : program.day;
 
   const handleDeleteConfirm = () => {
@@ -54,7 +54,7 @@ export function ProgramDetailsScreen({
       <View style={styles.webWrapper}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <Text style={styles.backButtonText}>← {t('programs.backToSchedule', 'Vissza a programokhoz')}</Text>
+            <Text style={styles.backButtonText}>← {t('programs.backToSchedule')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -70,8 +70,8 @@ export function ProgramDetailsScreen({
           ) : null}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('programs.details', 'Részletek')}</Text>
-            <Text style={styles.cardText}>{program.description || t('programs.noDetails', 'Nincsenek további részletek megadva.')}</Text>
+            <Text style={styles.cardTitle}>{t('programs.details')}</Text>
+            <Text style={styles.cardText}>{program.description || t('programs.noDetails')}</Text>
           </View>
 
           {isAdmin && (
@@ -93,16 +93,16 @@ export function ProgramDetailsScreen({
         <Modal transparent={true} visible={isDeleteModalVisible} animationType="fade">
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>{t('programs.deleteConfirmTitle', 'Biztosan törlöd?')}</Text>
+              <Text style={styles.modalTitle}>{t('programs.deleteConfirmTitle')}</Text>
               <Text style={styles.modalText}>
-                {t('programs.deleteConfirmText', 'Ez a művelet nem vonható vissza, az esemény végleg törlődik.')}
+                {t('programs.deleteConfirmText')}
               </Text>
               <View style={styles.modalActions}>
                 <TouchableOpacity style={styles.modalCancelButton} onPress={() => setIsDeleteModalVisible(false)}>
-                  <Text style={styles.modalCancelText}>{t('common.cancel', 'Mégsem')}</Text>
+                  <Text style={styles.modalCancelText}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.modalDeleteButton} onPress={handleDeleteConfirm}>
-                  <Text style={styles.modalDeleteText}>{t('common.delete', 'Törlés')}</Text>
+                  <Text style={styles.modalDeleteText}>{t('common.delete')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
