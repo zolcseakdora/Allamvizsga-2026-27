@@ -1,5 +1,3 @@
-
-import type { User } from 'firebase/auth';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 export enum UserRole {
@@ -69,8 +67,21 @@ export type AuthStatus =
   | 'authenticated'
   | 'unauthenticated';
 
+export type AuthUser = {
+  uid: string;
+  email: string | null;
+  emailVerified: boolean;
+  displayName: string | null;
+};
+
+export type InviteRedemptionResult = 'none' | 'unverified' | {
+  status: 'accepted';
+  team?: string;
+  eventType?: 'februtalis';
+};
+
 export type AuthState = {
-  user: User | null;
+  user: AuthUser | null;
   profile: UserProfile | null;
   status: AuthStatus;
 };
