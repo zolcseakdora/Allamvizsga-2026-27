@@ -44,7 +44,13 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { eventType, edition } = useEventSeason();
-  const { days: eventDays, saveDay, deleteDay, saveProgram } = useEventPrograms(edition);
+  const {
+    days: eventDays,
+    refresh: refreshEventDays,
+    saveDay,
+    deleteDay,
+    saveProgram,
+  } = useEventPrograms(edition);
   const { getProgram: getLegacyProgram } = usePrograms();
   const { getProgram: getScheduleProgram } = useSchedulePrograms();
   const { addEvent } = useAdmin();
@@ -70,6 +76,14 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     : chosenDayId && eventDays.some((day) => day.id === chosenDayId)
       ? chosenDayId
       : eventDays[0].id;
+
+  // A meglévő napok betöltése nélkül a mentés nem találja a kiválasztott dátum
+  // napját, és minden új programhoz új nap-dokumentumot hozna létre.
+  useEffect(() => {
+    void refreshEventDays().catch((error: unknown) => {
+      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+    });
+  }, [refreshEventDays, showToast, t]);
 
   useEffect(() => {
     if (!programId) return undefined;

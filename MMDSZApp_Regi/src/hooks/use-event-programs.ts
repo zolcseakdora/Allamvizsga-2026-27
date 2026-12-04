@@ -130,9 +130,9 @@ export function useEventPrograms(edition: EventEdition | null) {
       throw new Error(i18n.t('errors.noEditionForDays'));
     }
     const editionRef = doc(db, 'events', edition.id);
-    const dayRef = day.id
-      ? doc(db, 'events', edition.id, 'days', day.id)
-      : doc(collection(db, 'events', edition.id, 'days'));
+    // A nap azonosítója a dátum (ahogy az import-event-edition szkript is írja),
+    // így ugyanarra a dátumra nem jöhet létre második nap-dokumentum.
+    const dayRef = doc(db, 'events', edition.id, 'days', day.id ?? day.date);
     await runTransaction(db, async (transaction) => {
       const currentEdition = await transaction.get(editionRef);
       if (!currentEdition.exists()) {
