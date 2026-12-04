@@ -11,6 +11,7 @@ import {
   type OrganizerInviteRole,
 } from '@/src/screens/invite-management-screen';
 import { UserRole } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function AdminInvitesRoute() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function AdminInvitesRoute() {
       showToast(t('inviteManagement.queued'), 'success');
       setEmail('');
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     } finally {
       setIsSending(false);

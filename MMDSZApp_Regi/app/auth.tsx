@@ -7,6 +7,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 
 import { AuthMode } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function AuthRoute() {
   const { invite } = useLocalSearchParams<{ invite?: string }>();
@@ -44,8 +45,8 @@ export default function AuthRoute() {
     try {
       await login(email, password);
       router.replace('/');
-    } catch {
-      showToast(t('alerts.wrongCredentials'), 'error');
+    } catch (error) {
+      showToast(errorMessage(error), 'error');
     }
   };
 
@@ -69,7 +70,7 @@ export default function AuthRoute() {
       });
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: error.message }), 'error');
+      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
     }
   };
 

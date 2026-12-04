@@ -11,6 +11,7 @@ import { useGallery } from '@/src/hooks/use-gallery';
 import { canRole } from '@/src/constants/roles';
 import type { GalleryImage } from '@/src/types/gallery';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function GalleryImageRoute() {
   const router = useRouter();
@@ -75,7 +76,7 @@ export default function GalleryImageRoute() {
         setLoadResult({
           imageId,
           image: null,
-          error: error instanceof Error ? error.message : String(error),
+          error: errorMessage(error),
         });
       }
     }).finally(() => {
@@ -111,7 +112,7 @@ export default function GalleryImageRoute() {
       setLoadResult({
         imageId,
         image,
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage(error),
       });
     }
   }, [canManageGallery, deleteImage, folder, image, imageId, router]);

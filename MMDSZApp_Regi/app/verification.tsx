@@ -10,6 +10,7 @@ import { useToast } from '@/src/context/ToastContext';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { getEventVerificationImage } from '@/src/utils/event-profile';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function VerificationRoute() {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ export default function VerificationRoute() {
         showToast(t('alerts.imageTooLarge'), 'error');
         return;
       }
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     }
   };
@@ -69,7 +70,7 @@ export default function VerificationRoute() {
       await resendVerificationEmail();
       showToast(t('alerts.verificationEmailSent'), 'success');
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     } finally {
       setIsResendingEmail(false);
@@ -90,7 +91,7 @@ export default function VerificationRoute() {
           : t('alerts.inviteAccepted', { team: result.team }), 'success');
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     } finally {
       setIsCheckingEmail(false);

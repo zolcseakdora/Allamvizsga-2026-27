@@ -12,6 +12,7 @@ import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 export function MoreMenuScreen({ role }: { role: UserRole }) {
   const router = useRouter();
@@ -31,7 +32,7 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
     let isFocused = true;
     void refreshPendingUsers(eventType).catch((error: unknown) => {
       if (!isFocused) return;
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     });
     return () => {

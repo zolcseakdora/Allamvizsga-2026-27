@@ -22,6 +22,7 @@ import {
   subscribeToNotificationsSeenAt,
 } from '@/src/services/notifications';
 import { UserRole } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { Notification, NotificationAudience } from '@/src/types/notification';
@@ -84,7 +85,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
         setSeenAtData({ uid: user.uid, seenAt });
       },
       (snapshotError) => {
-        setErrorData({ uid: user.uid, error: snapshotError.message });
+        setErrorData({ uid: user.uid, error: errorMessage(snapshotError) });
       },
     );
   }, [user]);
@@ -122,7 +123,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       },
       (snapshotError) => {
         setNotificationData({ uid: user.uid, eventType, notifications: [] });
-        setErrorData({ uid: user.uid, error: snapshotError.message });
+        setErrorData({ uid: user.uid, error: errorMessage(snapshotError) });
       },
     );
   }, [canRead, eventType, showToast, t, user]);

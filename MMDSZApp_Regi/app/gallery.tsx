@@ -7,6 +7,7 @@ import { GalleryScreen } from '@/src/screens/gallery-screen';
 import { useGallery } from '@/src/hooks/use-gallery';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function GalleryRoute() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function GalleryRoute() {
 
   useEffect(() => {
     void getFolderCounts().then(setFolderCounts).catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       Alert.alert(t('alerts.generic', { message }));
     });
   }, [getFolderCounts, t]);

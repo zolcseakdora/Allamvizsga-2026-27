@@ -9,6 +9,7 @@ import { useGalleryNavigation } from '@/src/context/GalleryNavigationContext';
 import { useGallery } from '@/src/hooks/use-gallery';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function GalleryFolderRoute() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function GalleryFolderRoute() {
   } = useGallery(eventType);
 
   const showError = useCallback((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     Alert.alert(t('alerts.generic', { message }));
   }, [t]);
 

@@ -8,6 +8,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 type ProgramDetails = Awaited<ReturnType<ReturnType<typeof useSchedulePrograms>['getProgram']>>;
 
@@ -53,14 +54,14 @@ export default function ProgramDetailsRoute() {
         } catch (error) {
           if (!isActive) return;
           setLoadState({ key: requestKey, program: nextProgram, image: fallbackImage, isImageLoading: false });
-          const message = error instanceof Error ? error.message : String(error);
+          const message = errorMessage(error);
           Alert.alert(t('alerts.generic', { message }));
         }
       })
       .catch((error: unknown) => {
         if (!isActive) return;
         setLoadState({ key: requestKey, program: null, isImageLoading: false });
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         Alert.alert(t('alerts.generic', { message }));
       });
 
@@ -96,7 +97,7 @@ export default function ProgramDetailsRoute() {
         void deleteProgram(id, dayId || undefined)
           .then(() => goBackOrHome(router))
           .catch((error: unknown) => {
-            const message = error instanceof Error ? error.message : String(error);
+            const message = errorMessage(error);
             Alert.alert(t('alerts.generic', { message }));
           });
       }}

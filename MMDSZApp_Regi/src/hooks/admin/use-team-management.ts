@@ -10,6 +10,7 @@ import { deleteTeam } from '@/src/services/teams';
 import type { Team } from '@/src/types/team';
 import { confirmDestructive } from '@/src/utils/confirm';
 import { requireHeadOrganizer } from '@/src/utils/head-organizer';
+import { errorMessage } from '@/src/utils/error-message';
 
 export function useTeamManagement(eventType: EventSeason) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export function useTeamManagement(eventType: EventSeason) {
 
   useEffect(() => {
     refreshTeams(eventType).catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     });
   }, [eventType, refreshTeams, showToast, t]);
@@ -30,7 +31,7 @@ export function useTeamManagement(eventType: EventSeason) {
       const count = await normalizeUserTeamNames();
       showToast(t('admin.userTeamNamesNormalized', { count }));
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     }
   };
@@ -43,7 +44,7 @@ export function useTeamManagement(eventType: EventSeason) {
         await refreshTeams(eventType);
         showToast(t('admin.teamDeleted', { team: team.name || team.id }));
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         showToast(t('alerts.generic', { message }), 'error');
       }
     };

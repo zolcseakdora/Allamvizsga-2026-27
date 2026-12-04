@@ -7,6 +7,7 @@ import { PhotoHuntScreen } from '@/src/screens/photo-hunt-screen';
 import { usePhotoHunt } from '@/src/hooks/use-photo-hunt';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function PhotoHuntRoute() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function PhotoHuntRoute() {
         Alert.alert(t('alerts.imageTooLarge'));
         return;
       }
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       Alert.alert(t('alerts.generic', { message }));
     }
   };

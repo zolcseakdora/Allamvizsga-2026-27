@@ -14,6 +14,7 @@ import { getEventTeamId, getEventVerificationImage } from '@/src/utils/event-pro
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
 import { updateUserName, updateUserProfileImage } from '@/src/services/user-profile';
+import { errorMessage } from '@/src/utils/error-message';
 
 const MAX_NAME_LENGTH = 120;
 
@@ -71,7 +72,7 @@ export default function ProfileRoute() {
       showToast(t('alerts.nameUpdated'), 'success');
       return true;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
       return false;
     }
@@ -110,7 +111,7 @@ export default function ProfileRoute() {
         showToast(t('alerts.imageTooLarge'), 'error');
         return;
       }
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('alerts.generic', { message }), 'error');
     }
   };

@@ -6,6 +6,7 @@ import { AuthScreen } from '@/src/screens/auth-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 import { AuthMode, UserRole } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function TeamInviteRoute() {
   const { t } = useTranslation();
@@ -36,7 +37,7 @@ export default function TeamInviteRoute() {
       
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: error.message }), 'error');
+      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
     }
   };
 

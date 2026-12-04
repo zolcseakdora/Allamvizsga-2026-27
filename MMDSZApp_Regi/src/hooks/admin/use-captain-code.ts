@@ -9,6 +9,7 @@ import {
   revokeCaptainCode,
   type CaptainCodeStatus,
 } from '@/src/services/captain-code';
+import { errorMessage } from '@/src/utils/error-message';
 
 export function useCaptainCode(isHeadOrganizer: boolean) {
   const { t } = useTranslation();
@@ -43,7 +44,7 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
       setIsActive(true);
       showToast(t('captainCode.created'));
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('captainCode.createFailed', { message }), 'error');
       await getCaptainCodeStatus().then(applyStatus).catch(() => undefined);
     } finally {
@@ -62,7 +63,7 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
       setExpiresAt(null);
       showToast(t('captainCode.revoked'));
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       showToast(t('captainCode.revokeFailed', { message }), 'error');
     } finally {
       setIsLoading(false);

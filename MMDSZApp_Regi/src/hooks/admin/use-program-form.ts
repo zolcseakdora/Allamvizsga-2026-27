@@ -12,6 +12,7 @@ import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
 import { saveLegacyProgram } from '@/src/services/programs';
+import { errorMessage } from '@/src/utils/error-message';
 import { isValidProgramTime, normalizeProgramTime, splitProgramTime } from '@/src/utils/program-time';
 
 type EditableProgram = {
@@ -37,9 +38,6 @@ function getWeekdayFromDate(value: string) {
   return WEEKDAYS[(date.getUTCDay() + 6) % 7] ?? null;
 }
 
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : String(error);
-}
 
 export function useProgramForm({ programId, dayId }: { programId?: string; dayId?: string }) {
   const router = useRouter();

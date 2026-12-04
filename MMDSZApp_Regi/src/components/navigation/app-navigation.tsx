@@ -14,6 +14,7 @@ import { subscribeToPendingVerificationCount } from '@/src/services/student-veri
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 export function AppNavigation({ role, sidebar = false }: { role: UserRole; sidebar?: boolean }) {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
       eventType,
       (count) => setPendingApprovals({ eventType, count }),
       (error) => {
-        showToast(t('alerts.generic', { message: error.message }), 'error');
+        showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
       },
     );
   }, [eventType, showToast, showsPendingApprovals, t]);

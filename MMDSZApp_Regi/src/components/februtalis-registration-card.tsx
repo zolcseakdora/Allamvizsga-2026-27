@@ -6,6 +6,7 @@ import { useToast } from '@/src/context/ToastContext';
 import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
 import { EventRegistrationExistsError, getFebrutalisRegistration } from '@/src/services/event-registrations';
+import { errorMessage } from '@/src/utils/error-message';
 
 // Csak csapatszerepkörrel lehet csapatként jelentkezni (a Firestore-szabály is ezt írja elő).
 const TEAM_ROLES: UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
@@ -69,7 +70,7 @@ export function FebrutalisRegistrationCard() {
       if (error instanceof EventRegistrationExistsError) {
         showToast(t('februtalisRegistration.alreadyRegistered'), 'error');
       } else {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         showToast(t('alerts.generic', { message }), 'error');
       }
     } finally {

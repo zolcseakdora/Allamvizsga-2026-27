@@ -11,6 +11,7 @@ import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function RegisteredUsersRoute() {
   const { t } = useTranslation();
@@ -43,7 +44,7 @@ export default function RegisteredUsersRoute() {
       await refreshRegisteredUsers(targetEventType);
       setLoadState({ eventType: targetEventType, status: 'loaded' });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       setLoadState({ eventType: targetEventType, status: 'error', error: message });
     }
   }, [refreshRegisteredUsers]);
@@ -57,7 +58,7 @@ export default function RegisteredUsersRoute() {
       })
       .catch((error: unknown) => {
         if (!isCurrent) return;
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         setLoadState({ eventType, status: 'error', error: message });
       });
 
@@ -80,7 +81,7 @@ export default function RegisteredUsersRoute() {
         await loadUsers(eventType);
         showMessage(t('users.reviewResultTitle'), t(approved ? 'users.approved' : 'users.rejected'));
       } catch (error) {
-        showMessage(t('common.error'), error instanceof Error ? error.message : String(error));
+        showMessage(t('common.error'), errorMessage(error));
       } finally {
         setReviewingUserId(undefined);
       }
@@ -103,7 +104,7 @@ export default function RegisteredUsersRoute() {
         showToast(t('admin.februtalisCaptainAssigned'), 'success');
         await loadUsers(eventType);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         showToast(t('alerts.generic', { message }), 'error');
       }
     };

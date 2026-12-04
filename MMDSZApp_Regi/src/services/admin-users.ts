@@ -20,6 +20,7 @@ import { UserRole } from '@/src/types/auth';
 import { isRegistrationReviewPending } from '@/src/utils/registration-review';
 import { normalizeTeamName } from '@/src/utils/team-name';
 import { optionalString } from '@/src/utils/optional-value';
+import { errorMessage } from '@/src/utils/error-message';
 
 const PENDING_STATUSES = new Set([
   'pending_captain_approval',
@@ -36,9 +37,6 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' ? value as Record<string, unknown> : undefined;
 }
 
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : String(error);
-}
 
 async function callReview(
   functionName: 'reviewCaptainRegistration' | 'reviewPendingMembership',

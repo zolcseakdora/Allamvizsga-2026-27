@@ -6,6 +6,7 @@ import { useNotifications } from '@/src/hooks/use-notifications';
 import { useToast } from '@/src/context/ToastContext';
 import { NotificationsScreen } from '@/src/screens/notifications-screen';
 import { goBackOrHome } from '@/src/utils/navigation';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function NotificationsRoute() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function NotificationsRoute() {
 
   useEffect(() => {
     void markAllSeen().catch((cause: unknown) => {
-      const message = cause instanceof Error ? cause.message : String(cause);
+      const message = errorMessage(cause);
       showToast(t('notifications.markSeenError', { message }), 'error');
     });
   }, [markAllSeen, showToast, t]);
