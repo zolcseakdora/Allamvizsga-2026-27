@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { RegisteredUsersScreen } from '@/src/screens/registered-users-screen';
-import { useAdmin } from '@/src/hooks/use-admin';
+import { useRegisteredUsers } from '@/src/hooks/admin/use-registered-users';
 import { useAuth } from '@/src/context/AuthContext';
 import { UserRole } from '@/src/types/auth';
 import { canRole } from '@/src/constants/roles';
@@ -21,7 +21,7 @@ export default function RegisteredUsersRoute() {
     refreshRegisteredUsers,
     reviewRegistration,
     assignFebrutalisTeamCaptain,
-  } = useAdmin();
+  } = useRegisteredUsers();
   const { eventType } = useEventSeason();
   const { showToast } = useToast();
   const [reviewingUserId, setReviewingUserId] = useState<string>();

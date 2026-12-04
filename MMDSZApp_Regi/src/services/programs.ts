@@ -3,6 +3,16 @@ import { collection, doc, getDoc, getDocs, writeBatch } from 'firebase/firestore
 import { db } from '@/src/config/firebase';
 import type { Program } from '@/src/types/program';
 
+export type LegacyProgramInput = {
+  id?: string;
+  title: string;
+  time: string;
+  location: string;
+  day: string;
+  description?: string;
+  image?: { image: string; thumb: string };
+};
+
 function toProgram(id: string, data: Record<string, unknown>): Program {
   return {
     id,
@@ -37,4 +47,23 @@ export async function deleteProgram(programId: string) {
   batch.delete(doc(db, 'programs', programId));
   batch.delete(doc(db, 'program_images', programId));
   await batch.commit();
+}
+
+export async function saveLegacyProgram(program: LegacyProgramInput, createdBy: string | undefined) {
+  const programId = program.id ?? doc(collection(db, 'programs')).id;
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'programs', programId), {
+    title: program.title.trim(),
+    time: program.time.trim(),
+    helyszín: program.location.trim(),
+    day: program.day,
+    description: program.description?.trim() || '',
+    ...(program.image ? { thumb: program.image.thumb } : {}),
+    ...(!program.id ? { createdAt: new Date(), createdBy } : {}),
+  }, { merge: true });
+  if (program.image) {
+    batch.set(doc(db, 'program_images', programId), { image: program.image.image });
+  }
+  await batch.commit();
+  return programId;
 }

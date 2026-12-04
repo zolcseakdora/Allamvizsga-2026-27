@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/src/types/auth';
-import type { RegisteredUser } from '@/src/hooks/use-admin';
+import type { RegisteredUser } from '@/src/types/admin-user';
 import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
 import type { EventSeason } from '@/src/constants/event-schedule';
 

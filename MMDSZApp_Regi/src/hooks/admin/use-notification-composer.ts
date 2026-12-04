@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
-import { useAdmin } from '@/src/hooks/use-admin';
+import { useNotifications } from '@/src/hooks/use-notifications';
 import type { NotificationAudience } from '@/src/types/notification';
 
 export function useNotificationComposer() {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { eventType } = useEventSeason();
-  const { sendNotification } = useAdmin();
+  const { sendNotification } = useNotifications();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState<NotificationAudience>('everyone');

@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 
 import { db } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
@@ -43,4 +43,8 @@ export async function saveTeam(teamId: string, data: Partial<Team>, eventType: E
   await setDoc(doc(db, 'teams', teamId), eventType === 'februtalis'
     ? { ...data, eventType }
     : { ...data, name: teamId }, { merge: true });
+}
+
+export async function deleteTeam(teamId: string) {
+  await deleteDoc(doc(db, 'teams', teamId));
 }

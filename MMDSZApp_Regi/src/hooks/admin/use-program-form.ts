@@ -4,13 +4,14 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { WEEKDAYS } from '@/src/constants/event-days';
+import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
-import { useAdmin } from '@/src/hooks/use-admin';
 import { useEventPrograms } from '@/src/hooks/use-event-programs';
 import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
+import { saveLegacyProgram } from '@/src/services/programs';
 import { isValidProgramTime, normalizeProgramTime, splitProgramTime } from '@/src/utils/program-time';
 
 type EditableProgram = {
@@ -54,7 +55,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   } = useEventPrograms(edition);
   const { getProgram: getLegacyProgram } = usePrograms();
   const { getProgram: getScheduleProgram } = useSchedulePrograms();
-  const { addEvent } = useAdmin();
+  const { user } = useAuth();
   const isFebrutalis = eventType === 'februtalis';
 
   const [weekday, setWeekday] = useState('Szerda');
@@ -299,7 +300,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
           image: imagePayload,
         });
       } else {
-        await addEvent({
+        await saveLegacyProgram({
           id: programId,
           title,
           time: startsAt,
@@ -307,7 +308,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
           day: weekday,
           description,
           image: imagePayload,
-        });
+        }, user?.uid);
       }
 
       setTitle('');

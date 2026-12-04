@@ -9,7 +9,7 @@ import { subscribeToPendingVerificationCount } from '@/src/services/student-veri
 import { useToast } from '@/src/context/ToastContext';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
-import { useAdmin } from '@/src/hooks/use-admin';
+import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
 import { useNotifications } from '@/src/hooks/use-notifications';
 import { navigationItemsForRole, type NavigationItem } from '@/src/constants/roles';
 import { EventSelector } from '@/src/components/event-selector';
@@ -318,7 +318,7 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
   const { logout, profile } = useAuth();
   const { showToast } = useToast();
   const { eventType } = useEventSeason();
-  const { pendingUsers, refreshPendingUsers } = useAdmin();
+  const { pendingUsers, refreshPendingUsers } = usePendingUsers();
   const pendingApprovalsCount = pendingUsers.filter((user) => !user.isVerified).length;
   const isFebrutalisOrganizer = eventType === 'februtalis'
     && profile?.eventMemberships?.februtalis?.role === UserRole.SZERVEZO
