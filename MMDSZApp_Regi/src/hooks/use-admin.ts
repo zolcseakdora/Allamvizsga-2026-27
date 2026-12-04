@@ -202,7 +202,27 @@ export function useAdmin() {
     }
     setRegisteredUsers(snapshot.docs.map((item) => {
       const data = item.data();
-      return { id: item.id, ...data, role: toUserRole(data.role), pendingRole: toUserRole(data.pendingRole) } as RegisteredUser;
+      // Az új feltöltések az eventVerifications.diaknapok.imageUrl mezőbe kerülnek;
+      // a felső szintű igazolas csak a régi profiloknál van kitöltve.
+      const verifications = data.eventVerifications;
+      const diaknapokVerification = verifications && typeof verifications === 'object'
+        ? (verifications as Record<string, unknown>).diaknapok
+        : undefined;
+      const diaknapokImageUrl = diaknapokVerification && typeof diaknapokVerification === 'object'
+        ? (diaknapokVerification as Record<string, unknown>).imageUrl
+        : undefined;
+      const igazolas = typeof diaknapokImageUrl === 'string' && diaknapokImageUrl.trim()
+        ? diaknapokImageUrl
+        : typeof data.igazolas === 'string' && data.igazolas.trim()
+          ? data.igazolas
+          : undefined;
+      return {
+        id: item.id,
+        ...data,
+        igazolas,
+        role: toUserRole(data.role),
+        pendingRole: toUserRole(data.pendingRole),
+      } as RegisteredUser;
     }));
   }, []);
 
