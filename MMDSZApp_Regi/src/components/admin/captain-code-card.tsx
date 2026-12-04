@@ -7,6 +7,7 @@ import { useCaptainCode } from '@/src/hooks/admin/use-captain-code';
 export function CaptainCodeCard({ isHeadOrganizer }: { isHeadOrganizer: boolean }) {
   const { t, i18n } = useTranslation();
   const { code, isActive, expiresAt, isLoading, generate, revoke, copy } = useCaptainCode(isHeadOrganizer);
+  const actionLabel = isActive ? `🛑 ${t('captainCode.revoke')}` : `🔑 ${t('captainCode.generate')}`;
   const dateLocale = i18n.language === 'hu' ? 'hu-HU' : 'en-US';
 
   return (
@@ -37,11 +38,7 @@ export function CaptainCodeCard({ isHeadOrganizer }: { isHeadOrganizer: boolean 
         disabled={isLoading}
       >
         <Text style={styles.outlineButtonText}>
-          {isLoading
-            ? t('common.processing')
-            : isActive
-              ? `🛑 ${t('captainCode.revoke')}`
-              : `🔑 ${t('captainCode.generate')}`}
+          {isLoading ? t('common.processing') : actionLabel}
         </Text>
       </TouchableOpacity>
     </View>

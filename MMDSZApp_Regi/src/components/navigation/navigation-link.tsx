@@ -3,6 +3,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { NavigationItem } from '@/src/constants/roles';
 
+function getItemStyle(sidebar: boolean, list: boolean) {
+  if (sidebar) return styles.sidebarItem;
+  if (list) return styles.moreMenuItem;
+  return styles.moreItem;
+}
+
 export function NavigationLink({
   item,
   sidebar = false,
@@ -19,13 +25,14 @@ export function NavigationLink({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const itemStyle = getItemStyle(sidebar, list);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
       accessibilityState={{ selected: active }}
       style={[
-        sidebar ? styles.sidebarItem : list ? styles.moreMenuItem : styles.moreItem,
+        itemStyle,
         active && (sidebar ? styles.sidebarActiveItem : styles.activeItem),
       ]}
     >

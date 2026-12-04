@@ -24,6 +24,12 @@ type GalleryScreenProps = {
   onLoadMore: () => void;
 };
 
+function getColumnCount(width: number) {
+  if (width < 600) return 3;
+  if (width >= 900) return 5;
+  return 4;
+}
+
 export function GalleryScreen({
   selectedFolder,
   folders = GALLERY_FOLDERS,
@@ -42,10 +48,8 @@ export function GalleryScreen({
 }: GalleryScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
-  const isPhone = width < 600;
   const isMobileLayout = width < 900;
-  const isWebWidth = width >= 900;
-  const columns = isPhone ? 3 : isWebWidth ? 5 : 4;
+  const columns = getColumnCount(width);
   const horizontalPadding = width < 900 ? 12 : 24;
   const contentWidth = Math.min(width, 1200) - horizontalPadding * 2;
   const imageSize = Math.max(0, (contentWidth - (columns - 1) * 8) / columns);

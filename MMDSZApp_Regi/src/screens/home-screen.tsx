@@ -26,6 +26,11 @@ type HomeScreenProps = {
   onConfirmEmail: () => void;
 };
 
+const STATUS_LABEL_KEYS: Partial<Record<HomeScreenProps['countdownStatus'], string>> = {
+  ongoing: 'home.ongoing',
+  ended: 'home.ended',
+};
+
 export function HomeScreen({
   eventType,
   emailVerified,
@@ -47,7 +52,8 @@ export function HomeScreen({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
-  const statusLabel = countdownStatus === 'ongoing' ? t('home.ongoing') : countdownStatus === 'ended' ? t('home.ended') : '';
+  const statusLabelKey = STATUS_LABEL_KEYS[countdownStatus];
+  const statusLabel = statusLabelKey ? t(statusLabelKey) : '';
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>

@@ -8,6 +8,12 @@ type ToastProps = {
   onHide: () => void;
 };
 
+const TOAST_COLORS: Record<NonNullable<ToastProps['type']>, string> = {
+  success: '#27AE60',
+  error: '#EC2127',
+  info: '#333',
+};
+
 export function Toast({ message, type = 'success', visible, onHide }: ToastProps) {
   const [translateY] = useState(() => new Animated.Value(-100));
 
@@ -39,7 +45,7 @@ export function Toast({ message, type = 'success', visible, onHide }: ToastProps
 
   if (!visible) return null;
 
-  const backgroundColor = type === 'success' ? '#27AE60' : type === 'error' ? '#EC2127' : '#333';
+  const backgroundColor = TOAST_COLORS[type];
 
   return (
     <Animated.View style={[styles.container, { transform: [{ translateY }], backgroundColor }]}>

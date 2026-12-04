@@ -46,7 +46,8 @@ export default function GalleryImageRoute() {
       && galleryNavigation.eventType === eventType
       ? galleryNavigation.imageIds
       : [];
-    return folderImageIds.length > 0 ? folderImageIds : imageId ? [imageId] : [];
+    if (folderImageIds.length > 0) return folderImageIds;
+    return imageId ? [imageId] : [];
   }, [eventType, folder, galleryNavigation.eventType, galleryNavigation.folder, galleryNavigation.imageIds, imageId]);
   const currentIndex = imageIdList.indexOf(imageId);
 

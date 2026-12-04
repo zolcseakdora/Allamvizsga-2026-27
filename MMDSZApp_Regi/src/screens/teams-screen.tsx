@@ -27,6 +27,13 @@ function teamCompleteness(team: Team) {
     .length;
 }
 
+function getColumnCount(width: number) {
+  if (width >= 1200) return 4;
+  if (width >= 900) return 3;
+  if (width >= 600) return 2;
+  return 1;
+}
+
 export function TeamsScreen({
   teams,
   sponsors,
@@ -42,7 +49,7 @@ export function TeamsScreen({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { features, labels } = EVENT_CONFIG[eventType];
-  const columns = width >= 1200 ? 4 : width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const columns = getColumnCount(width);
   const uniqueTeams = new Map<string, Team>();
   const sponsorsByTeam = new Map<string, Sponsor[]>();
   sponsors.forEach((sponsor) => {

@@ -4,6 +4,7 @@ import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/src/config/firebase';
 import { DEFAULT_EVENT_THEME, getRomanianMidnight } from '@/src/constants/event-schedule';
 import type { EventEdition } from '@/src/types/event';
+import { optionalString } from '@/src/utils/optional-value';
 
 export function toEventEdition(id: string, value: Record<string, unknown>): EventEdition | null {
   if (value.published !== true) return null;
@@ -43,13 +44,11 @@ export function toEventEdition(id: string, value: Record<string, unknown>): Even
     ...(endsAt ? { endsAt } : {}),
     published: true,
     theme: {
-      primary: typeof eventTheme.primary === 'string' ? eventTheme.primary : DEFAULT_EVENT_THEME.primary,
-      background: typeof eventTheme.background === 'string' ? eventTheme.background : DEFAULT_EVENT_THEME.background,
-      surface: typeof eventTheme.surface === 'string' ? eventTheme.surface : DEFAULT_EVENT_THEME.surface,
-      border: typeof eventTheme.border === 'string' ? eventTheme.border : DEFAULT_EVENT_THEME.border,
-      activeSurface: typeof eventTheme.activeSurface === 'string'
-        ? eventTheme.activeSurface
-        : DEFAULT_EVENT_THEME.activeSurface,
+      primary: optionalString(eventTheme.primary) ?? DEFAULT_EVENT_THEME.primary,
+      background: optionalString(eventTheme.background) ?? DEFAULT_EVENT_THEME.background,
+      surface: optionalString(eventTheme.surface) ?? DEFAULT_EVENT_THEME.surface,
+      border: optionalString(eventTheme.border) ?? DEFAULT_EVENT_THEME.border,
+      activeSurface: optionalString(eventTheme.activeSurface) ?? DEFAULT_EVENT_THEME.activeSurface,
     },
     ...(typeof titleEn === 'string' ? { titleEn } : {}),
     ...(typeof value.displayTitle === 'string' ? { displayTitle: value.displayTitle } : {}),

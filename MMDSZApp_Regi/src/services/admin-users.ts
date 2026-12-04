@@ -19,6 +19,7 @@ import type { PendingUser, RegisteredUser } from '@/src/types/admin-user';
 import { UserRole } from '@/src/types/auth';
 import { isRegistrationReviewPending } from '@/src/utils/registration-review';
 import { normalizeTeamName } from '@/src/utils/team-name';
+import { optionalString } from '@/src/utils/optional-value';
 
 const PENDING_STATUSES = new Set([
   'pending_captain_approval',
@@ -68,21 +69,16 @@ function toFebrutalisRegisteredUser(
   const verifications = asRecord(data.eventVerifications);
   const februtalisVerification = asRecord(verifications?.februtalis);
   const diaknapokVerification = asRecord(verifications?.diaknapok);
-  const legacyImage = typeof data.igazolas === 'string'
-    ? data.igazolas
-    : typeof diaknapokVerification?.imageUrl === 'string'
-      ? diaknapokVerification.imageUrl
-      : undefined;
+  const legacyImage = optionalString(data.igazolas) ?? optionalString(diaknapokVerification?.imageUrl);
+  const verifiedLegacyImage = data.isVerified === true ? legacyImage : undefined;
 
   return {
     id: uid,
-    name: typeof data.name === 'string' ? data.name : undefined,
+    name: optionalString(data.name),
     role,
-    igazolas: typeof februtalisVerification?.imageUrl === 'string'
-      ? februtalisVerification.imageUrl
-      : data.isVerified === true ? legacyImage : undefined,
-    teamName: typeof registration.teamName === 'string' ? registration.teamName : undefined,
-    teamKey: typeof registration.teamKey === 'string' ? registration.teamKey : undefined,
+    igazolas: optionalString(februtalisVerification?.imageUrl) ?? verifiedLegacyImage,
+    teamName: optionalString(registration.teamName),
+    teamKey: optionalString(registration.teamKey),
     isVerified: data.isVerified === true,
     isFebrutalisCaptain: membership?.role === UserRole.CSAPATKAPITANY,
   };
@@ -138,8 +134,8 @@ export async function getRegisteredUsers(eventType: EventSeason): Promise<Regist
 }
 
 function toPendingUser(id: string, data: DocumentData, eventType: EventSeason): PendingUser | null {
-  const accountStatus = typeof data.accountStatus === 'string' ? data.accountStatus : undefined;
-  const membershipStatus = typeof data.membershipStatus === 'string' ? data.membershipStatus : undefined;
+  const accountStatus = optionalString(data.accountStatus);
+  const membershipStatus = optionalString(data.membershipStatus);
   const verification = asRecord(asRecord(data.eventVerifications)?.[eventType]);
   const eventImageUrl = typeof verification?.imageUrl === 'string' && verification.imageUrl.trim()
     ? verification.imageUrl
@@ -172,19 +168,16 @@ function toPendingUser(id: string, data: DocumentData, eventType: EventSeason): 
     || membershipStatus === 'pending_captain_approval';
   return {
     id,
-    name: typeof data.name === 'string' ? data.name : undefined,
+    name: optionalString(data.name),
     role: isCaptainApplication
       ? UserRole.CSAPATKAPITANY
       : toUserRole(data.pendingRole) ?? toUserRole(data.role),
-    email: typeof data.email === 'string' ? data.email : undefined,
+    email: optionalString(data.email),
     team: isCaptainApplication && typeof data.requestedTeamName === 'string'
       ? data.requestedTeamName
-      : typeof data.team === 'string' ? data.team : undefined,
-    isVerified: isRegistrationPending
-      ? false
-      : eventImageUrl
-        ? verification?.status === 'approved'
-        : data.isVerified === true,
+      : optionalString(data.team),
+    isVerified: !isRegistrationPending
+      && (eventImageUrl ? verification?.status === 'approved' : data.isVerified === true),
     accountStatus,
     igazolas: imageUrl,
     eventType,
@@ -205,7 +198,7 @@ export async function approveUser(userId: string, eventType: EventSeason, isLega
   const userSnapshot = await getDoc(userRef);
   if (!userSnapshot.exists()) throw new Error(t('errors.userProfileGone'));
   const data = userSnapshot.data();
-  const status = typeof data.accountStatus === 'string' ? data.accountStatus : data.membershipStatus;
+  const status = optionalString(data.accountStatus) ?? data.membershipStatus;
 
   if (eventType === 'diaknapok' && status === 'pending_captain_approval') {
     await callReview('reviewCaptainRegistration', userId, true);

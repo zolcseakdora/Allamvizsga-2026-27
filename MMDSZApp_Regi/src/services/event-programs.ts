@@ -17,6 +17,7 @@ import type {
   EventProgramStatus,
   EventProgramType,
 } from '@/src/types/event';
+import { optionalString } from '@/src/utils/optional-value';
 
 export type EventDayInput = {
   id?: string;
@@ -137,8 +138,8 @@ export async function saveEventDay(edition: EventEdition, day: EventDayInput) {
     }
 
     const currentData = currentEdition.data();
-    const currentStart = typeof currentData.startDate === 'string' ? currentData.startDate : edition.startDate;
-    const currentEnd = typeof currentData.endDate === 'string' ? currentData.endDate : edition.endDate;
+    const currentStart = optionalString(currentData.startDate) ?? edition.startDate;
+    const currentEnd = optionalString(currentData.endDate) ?? edition.endDate;
     const nextStart = day.date < currentStart ? day.date : currentStart;
     const nextEnd = day.date > currentEnd ? day.date : currentEnd;
     if (!day.isProgramDayOnly && (nextStart !== currentStart || nextEnd !== currentEnd)) {
@@ -180,7 +181,7 @@ export async function getProgramItemImage(
   if (!legacyImageId) return null;
   const legacySnapshot = await getDoc(doc(db, 'program_images', legacyImageId));
   const image = legacySnapshot.data()?.image;
-  return typeof image === 'string' ? image : null;
+  return optionalString(image) ?? null;
 }
 
 export async function saveProgramItem(edition: EventEdition, program: EventProgramInput) {

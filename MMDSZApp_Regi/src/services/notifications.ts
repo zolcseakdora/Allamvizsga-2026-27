@@ -15,6 +15,7 @@ import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { Notification, NotificationAudience } from '@/src/types/notification';
+import { optionalString } from '@/src/utils/optional-value';
 
 const localNotificationIds = new Set<string>();
 
@@ -25,11 +26,11 @@ export function isLocallyCreatedNotification(id: string) {
 function toNotification(id: string, data: Record<string, unknown>): Notification {
   return {
     id,
-    title: typeof data.title === 'string' ? data.title : '',
-    body: typeof data.body === 'string' ? data.body : '',
+    title: optionalString(data.title) ?? '',
+    body: optionalString(data.body) ?? '',
     createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : null,
-    createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
-    createdByName: typeof data.createdByName === 'string' ? data.createdByName : '',
+    createdBy: optionalString(data.createdBy) ?? '',
+    createdByName: optionalString(data.createdByName) ?? '',
     eventType: data.eventType === 'februtalis' ? 'februtalis' : 'diaknapok',
     audience: data.audience === 'captains' || data.audience === 'organizers'
       ? data.audience

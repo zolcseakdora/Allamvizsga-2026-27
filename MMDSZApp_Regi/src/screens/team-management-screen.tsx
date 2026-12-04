@@ -69,6 +69,7 @@ export function TeamManagementScreen({
   onDeleteSponsor,
 }: TeamManagementScreenProps) {
   const { t } = useTranslation();
+  const sponsorSaveLabelKey = editingSponsor ? 'teamManagement.saveSponsor' : 'teamManagement.addSponsor';
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
 
@@ -139,9 +140,7 @@ export function TeamManagementScreen({
                 disabled={isManagingSponsors}
               >
                 <Text style={styles.solidButtonText}>
-                  {isManagingSponsors
-                    ? t('common.uploading')
-                    : t(editingSponsor ? 'teamManagement.saveSponsor' : 'teamManagement.addSponsor')}
+                  {isManagingSponsors ? t('common.uploading') : t(sponsorSaveLabelKey)}
                 </Text>
               </TouchableOpacity>
               {editingSponsor && (

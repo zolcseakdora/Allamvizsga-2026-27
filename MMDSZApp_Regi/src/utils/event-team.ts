@@ -1,4 +1,5 @@
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { optionalString } from '@/src/utils/optional-value';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -15,7 +16,6 @@ export function getUserTeamForEvent(
   if (editionId && isRecord(assignments) && typeof assignments[editionId] === 'string') {
     return assignments[editionId];
   }
-  return eventType === 'diaknapok' && !isPreview && typeof data.team === 'string'
-    ? data.team
-    : '';
+  if (eventType !== 'diaknapok' || isPreview) return '';
+  return optionalString(data.team) ?? '';
 }

@@ -73,6 +73,26 @@ function selectEdition(editions: EventEdition[], eventType: EventSeason, now: Da
     ?? null;
 }
 
+function createPreviewEdition(eventType: EventSeason, todayKey: string): EventEdition {
+  const { preview } = EVENT_CONFIG[eventType];
+  const isDecember = todayKey.slice(5, 7) === '12';
+  const year = Number(todayKey.slice(0, 4)) + (preview.nextEditionFromDecember && isDecember ? 1 : 0);
+  return {
+    id: `preview-${eventType}-${year}`,
+    type: eventType,
+    editionYear: year,
+    title: preview.title,
+    titleEn: preview.titleEn,
+    displayTitle: preview.displayTitle,
+    startDate: '',
+    endDate: '',
+    startsAt: undefined,
+    endsAt: undefined,
+    published: false,
+    theme: DEFAULT_EVENT_THEME,
+  };
+}
+
 export function EventSeasonProvider({ children }: PropsWithChildren) {
   const { profile } = useAuth();
   const [now, setNow] = useState(() => new Date());
@@ -148,30 +168,12 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const authorizedPreview = profile?.role === UserRole.FOSZERVEZO ? previewEvent : null;
   const eventType = authorizedPreview ?? selectedEventType;
   const selectedEdition = selectEdition(editions, eventType, now);
-  const previewYear = Number(getRomanianDateKey(now).slice(0, 4))
-    + (authorizedPreview === 'februtalis' && getRomanianDateKey(now).slice(5, 7) === '12' ? 1 : 0);
-  const previewEdition: EventEdition | null = useMemo(
-    () => authorizedPreview
-      ? {
-        id: `preview-${authorizedPreview}-${previewYear}`,
-        type: authorizedPreview,
-        editionYear: previewYear,
-        title: authorizedPreview === 'februtalis' ? 'Februtális' : 'Diáknapok',
-        titleEn: authorizedPreview === 'februtalis' ? 'Februtális' : 'Student Days',
-        displayTitle: authorizedPreview === 'februtalis' ? 'FEBRUTÁLIS' : '28. MAROSVÁSÁRHELYI DIÁKNAPOK',
-        startDate: '',
-        endDate: '',
-        startsAt: undefined,
-        endsAt: undefined,
-        published: false,
-        theme: DEFAULT_EVENT_THEME,
-      }
-      : null,
-    [authorizedPreview, previewYear],
+  const todayKey = getRomanianDateKey(now);
+  const previewEdition = useMemo(
+    () => (authorizedPreview ? createPreviewEdition(authorizedPreview, todayKey) : null),
+    [authorizedPreview, todayKey],
   );
-  const edition = canReadEventData
-    ? authorizedPreview ? previewEdition : selectedEdition
-    : null;
+  const edition = canReadEventData ? previewEdition ?? selectedEdition : null;
   const theme = edition?.theme ?? DEFAULT_EVENT_THEME;
 
   const value = useMemo(() => ({

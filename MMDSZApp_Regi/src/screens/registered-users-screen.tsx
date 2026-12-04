@@ -36,6 +36,17 @@ export function RegisteredUsersScreen({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const { features, labels } = EVENT_CONFIG[eventType];
+
+  const renderStatusMessage = () => {
+    if (error) return <Text style={styles.error}>{t('users.loadError', { message: error })}</Text>;
+    if (isLoading) return <Text style={styles.emptyState}>{t('common.loading')}</Text>;
+    if (labels.usersEmpty && users.length === 0) {
+      return <Text style={styles.emptyState}>{t(labels.usersEmpty)}</Text>;
+    }
+    return null;
+  };
+  const statusMessage = renderStatusMessage();
+
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <View style={styles.wrapper}>
@@ -45,13 +56,7 @@ export function RegisteredUsersScreen({
         </View>
         <Text style={styles.title}>👥 {t('users.title')}</Text>
         <ScrollView style={styles.list}>
-          {error
-            ? <Text style={styles.error}>{t('users.loadError', { message: error })}</Text>
-            : isLoading
-              ? <Text style={styles.emptyState}>{t('common.loading')}</Text>
-              : labels.usersEmpty && users.length === 0
-                ? <Text style={styles.emptyState}>{t(labels.usersEmpty)}</Text>
-                : users.map((user) => {
+          {statusMessage ?? users.map((user) => {
                   const pending = features.registrationReview && isRegistrationReviewPending(user);
                   const requestedRole = requestedRegistrationRole(user) as UserRole | undefined;
                   const isBusy = reviewingUserId === user.id;

@@ -1,6 +1,7 @@
 import { Image as ReactNativeImage, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { useEffect, useMemo, useState } from 'react';
+import { optionalNumber } from '@/src/utils/optional-value';
 
 type ImageSource = number | { uri: string };
 
@@ -24,7 +25,7 @@ function clampAspectRatio(width: number, height: number) {
 export function ImageAspectFrame({ source, style }: ImageAspectFrameProps) {
   const { width: windowWidth } = useWindowDimensions();
   const [remoteSize, setRemoteSize] = useState<{ uri: string; aspectRatio: number } | null>(null);
-  const assetId = typeof source === 'number' ? source : null;
+  const assetId = optionalNumber(source) ?? null;
   const uri = typeof source === 'number' ? null : source.uri;
 
   const assetAspectRatio = useMemo(() => {

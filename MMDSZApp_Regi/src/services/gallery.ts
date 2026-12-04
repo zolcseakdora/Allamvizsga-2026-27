@@ -21,6 +21,7 @@ import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage
 import { db, storage } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { GalleryImage } from '@/src/types/gallery';
+import { optionalString } from '@/src/utils/optional-value';
 
 export const GALLERY_PAGE_SIZE = 24;
 
@@ -45,6 +46,12 @@ function storedEventTypeOf(data: Record<string, unknown>): EventSeason {
   return data.eventType === 'februtalis' ? 'februtalis' : 'diaknapok';
 }
 
+function toDate(value: unknown) {
+  if (value instanceof Timestamp) return value.toDate();
+  if (value instanceof Date) return value;
+  return undefined;
+}
+
 function toGalleryImage(
   id: string,
   data: Record<string, unknown>,
@@ -59,19 +66,15 @@ function toGalleryImage(
   const fallbackImage = includeFullImage ? storedImage ?? thumb : thumb ?? storedImage;
   if (!fallbackImage) return null;
 
-  const createdAt = data.createdAt instanceof Timestamp
-    ? data.createdAt.toDate()
-    : data.createdAt instanceof Date
-      ? data.createdAt
-      : undefined;
+  const createdAt = toDate(data.createdAt);
 
   return {
     id,
     image: fallbackImage,
     thumb,
-    category: typeof data.category === 'string' ? data.category : undefined,
-    uploadedBy: typeof data.uploadedBy === 'string' ? data.uploadedBy : undefined,
-    uploadedByUid: typeof data.uploadedByUid === 'string' ? data.uploadedByUid : undefined,
+    category: optionalString(data.category),
+    uploadedBy: optionalString(data.uploadedBy),
+    uploadedByUid: optionalString(data.uploadedByUid),
     createdAt,
     eventType: storedEventType,
   };

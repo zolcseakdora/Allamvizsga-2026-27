@@ -19,6 +19,7 @@ function weekdayLabelKey(weekday: string) {
 export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramFormCardProps) {
   const { t } = useTranslation();
   const form = useProgramForm({ programId, dayId });
+  const saveLabelKey = form.isEditing ? 'admin.updateProgram' : 'admin.saveProgram';
 
   const weekdayChips = (
     <View style={adminCardStyles.dayList}>
@@ -112,7 +113,7 @@ export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramForm
         disabled={form.isSaving}
       >
         <Text style={adminCardStyles.solidButtonText}>
-          {form.isSaving ? t('admin.uploading') : t(form.isEditing ? 'admin.updateProgram' : 'admin.saveProgram')}
+          {form.isSaving ? t('admin.uploading') : t(saveLabelKey)}
         </Text>
       </TouchableOpacity>
     </View>

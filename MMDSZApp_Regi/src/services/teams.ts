@@ -3,6 +3,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/fi
 import { db } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { Team } from '@/src/types/team';
+import { optionalString } from '@/src/utils/optional-value';
 
 function toTeam(id: string, data: Record<string, unknown>): Team {
   return {
@@ -10,12 +11,12 @@ function toTeam(id: string, data: Record<string, unknown>): Team {
     eventType: data.eventType === 'februtalis' || data.eventType === 'diaknapok'
       ? data.eventType
       : undefined,
-    name: typeof data.name === 'string' ? data.name : undefined,
-    captainUid: typeof data.captainUid === 'string' ? data.captainUid : undefined,
-    logo: typeof data.logo === 'string' ? data.logo : undefined,
-    flag: typeof data.flag === 'string' ? data.flag : undefined,
-    description: typeof data.description === 'string' ? data.description : undefined,
-    videoLink: typeof data.videoLink === 'string' ? data.videoLink : undefined,
+    name: optionalString(data.name),
+    captainUid: optionalString(data.captainUid),
+    logo: optionalString(data.logo),
+    flag: optionalString(data.flag),
+    description: optionalString(data.description),
+    videoLink: optionalString(data.videoLink),
   };
 }
 

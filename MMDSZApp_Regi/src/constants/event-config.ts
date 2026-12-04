@@ -9,6 +9,12 @@ export type GalleryFolder = {
 };
 
 export type EventConfig = {
+  preview: {
+    title: string;
+    titleEn: string;
+    displayTitle: string;
+    nextEditionFromDecember: boolean;
+  };
   galleryFolders: GalleryFolder[];
   games: GameEntry[];
   labels: {
@@ -32,6 +38,12 @@ export type EventConfig = {
 
 export const EVENT_CONFIG: Record<EventSeason, EventConfig> = {
   diaknapok: {
+    preview: {
+      title: 'Diáknapok',
+      titleEn: 'Student Days',
+      displayTitle: '28. MAROSVÁSÁRHELYI DIÁKNAPOK',
+      nextEditionFromDecember: false,
+    },
     galleryFolders: GALLERY_FOLDERS,
     games: GAMES,
     labels: {
@@ -53,6 +65,12 @@ export const EVENT_CONFIG: Record<EventSeason, EventConfig> = {
     },
   },
   februtalis: {
+    preview: {
+      title: 'Februtális',
+      titleEn: 'Februtális',
+      displayTitle: 'FEBRUTÁLIS',
+      nextEditionFromDecember: true,
+    },
     galleryFolders: FEBRUTALIS_GALLERY_FOLDERS,
     games: FEBRUTALIS_GAMES,
     labels: {

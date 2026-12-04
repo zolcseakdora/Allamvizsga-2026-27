@@ -7,6 +7,7 @@ import {
   type UserProfile,
   UserRole,
 } from '@/src/types/auth';
+import { optionalString } from '@/src/utils/optional-value';
 
 const ACCOUNT_STATUSES: AccountStatus[] = [
   'pending_captain_approval',
@@ -77,17 +78,17 @@ function toEventVerifications(value: unknown): UserProfile['eventVerifications']
 
 function toUserProfile(data: Record<string, unknown>, fallbackEmail: string | null): UserProfile {
   return {
-    name: typeof data.name === 'string' ? data.name : '',
-    email: typeof data.email === 'string' ? data.email : fallbackEmail ?? '',
-    team: typeof data.team === 'string' ? data.team : '',
+    name: optionalString(data.name) ?? '',
+    email: optionalString(data.email) ?? fallbackEmail ?? '',
+    team: optionalString(data.team) ?? '',
     role: toUserRole(data.role) ?? UserRole.CSAPATTAG,
-    igazolas: typeof data.igazolas === 'string' ? data.igazolas : undefined,
+    igazolas: optionalString(data.igazolas),
     isVerified: data.isVerified === true,
-    profileImage: typeof data.profileImage === 'string' ? data.profileImage : null,
+    profileImage: optionalString(data.profileImage) ?? null,
     accountStatus: toAccountStatus(data.accountStatus),
     membershipStatus: toMembershipStatus(data.membershipStatus),
     pendingRole: toUserRole(data.pendingRole),
-    requestedTeamName: typeof data.requestedTeamName === 'string' ? data.requestedTeamName : undefined,
+    requestedTeamName: optionalString(data.requestedTeamName),
     eventMemberships: toEventMemberships(data.eventMemberships),
     eventVerifications: toEventVerifications(data.eventVerifications),
   };

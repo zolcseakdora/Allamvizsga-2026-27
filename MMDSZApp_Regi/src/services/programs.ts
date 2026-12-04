@@ -2,6 +2,7 @@ import { collection, doc, getDoc, getDocs, writeBatch } from 'firebase/firestore
 
 import { db } from '@/src/config/firebase';
 import type { Program } from '@/src/types/program';
+import { optionalString } from '@/src/utils/optional-value';
 
 export type LegacyProgramInput = {
   id?: string;
@@ -16,13 +17,13 @@ export type LegacyProgramInput = {
 function toProgram(id: string, data: Record<string, unknown>): Program {
   return {
     id,
-    title: typeof data.title === 'string' ? data.title : undefined,
-    time: typeof data.time === 'string' ? data.time : undefined,
-    helyszín: typeof data.helyszín === 'string' ? data.helyszín : undefined,
-    day: typeof data.day === 'string' ? data.day : undefined,
-    image: typeof data.image === 'string' ? data.image : undefined,
-    thumb: typeof data.thumb === 'string' ? data.thumb : undefined,
-    description: typeof data.description === 'string' ? data.description : undefined,
+    title: optionalString(data.title),
+    time: optionalString(data.time),
+    helyszín: optionalString(data.helyszín),
+    day: optionalString(data.day),
+    image: optionalString(data.image),
+    thumb: optionalString(data.thumb),
+    description: optionalString(data.description),
   };
 }
 
@@ -39,7 +40,7 @@ export async function getProgram(programId: string): Promise<Program | null> {
 export async function getProgramImage(programId: string): Promise<string | null> {
   const snapshot = await getDoc(doc(db, 'program_images', programId));
   const image = snapshot.exists() ? snapshot.data().image : undefined;
-  return typeof image === 'string' ? image : null;
+  return optionalString(image) ?? null;
 }
 
 export async function deleteProgram(programId: string) {

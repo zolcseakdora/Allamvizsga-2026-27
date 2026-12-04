@@ -1,6 +1,7 @@
 import { collection, getDocs } from 'firebase/firestore';
 
 import { db } from '@/src/config/firebase';
+import { optionalNumber, optionalString } from '@/src/utils/optional-value';
 
 export type MapPoint = {
   id: string;
@@ -16,10 +17,10 @@ export async function getMapPoints(): Promise<MapPoint[]> {
     const data = point.data();
     return {
       id: point.id,
-      lat: typeof data.lat === 'number' ? data.lat : 0,
-      lng: typeof data.lng === 'number' ? data.lng : 0,
-      title: typeof data.title === 'string' ? data.title : undefined,
-      description: typeof data.description === 'string' ? data.description : undefined,
+      lat: optionalNumber(data.lat) ?? 0,
+      lng: optionalNumber(data.lng) ?? 0,
+      title: optionalString(data.title),
+      description: optionalString(data.description),
     };
   });
 }
