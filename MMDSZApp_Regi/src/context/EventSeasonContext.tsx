@@ -1,20 +1,19 @@
 import { t } from 'i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
-import { db } from '@/src/config/firebase';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
 import februtalis2027 from '@/data/events/februtalis-2027.json';
 import {
+  DEFAULT_EVENT_THEME,
   getActiveEvent,
   getNextRomanianMidnight,
   getRomanianDateKey,
-  getRomanianMidnight,
   type EventSeason,
 } from '@/src/constants/event-schedule';
 import { useAuth } from '@/src/context/AuthContext';
 import { UserRole } from '@/src/types/auth';
+import { subscribeToEventEditions, toEventEdition } from '@/src/services/event-editions';
 import type { EventEdition, EventTheme } from '@/src/types/event';
 
 type EventSeasonContextValue = {
@@ -43,67 +42,6 @@ function isEventSeason(value: unknown): value is EventSeason {
 async function loadSavedEventType(): Promise<EventSeason | null> {
   const saved = await AsyncStorage.getItem(SELECTED_EVENT_STORAGE_KEY);
   return isEventSeason(saved) ? saved : null;
-}
-
-const DEFAULT_EVENT_THEME: EventTheme = {
-  primary: '#EC2127',
-  background: '#121212',
-  surface: '#1E1E1E',
-  border: '#333333',
-  activeSurface: '#321719',
-};
-
-function toEventEdition(id: string, value: Record<string, unknown>): EventEdition | null {
-  if (value.published !== true) return null;
-  const { type, editionYear, title, titleEn, startDate, endDate, theme, logoUrl } = value;
-  if (
-    (type !== 'februtalis' && type !== 'diaknapok')
-    || typeof editionYear !== 'number'
-    || !Number.isInteger(editionYear)
-    || typeof title !== 'string'
-    || typeof startDate !== 'string'
-    || typeof endDate !== 'string'
-  ) {
-    throw new Error(t('errors.invalidEventEdition', { id }));
-  }
-
-  if (getRomanianMidnight(endDate) < getRomanianMidnight(startDate)) {
-    throw new Error(t('errors.eventEndsBeforeStart', { id }));
-  }
-
-  const eventTheme: Record<string, unknown> = typeof theme === 'object' && theme !== null
-    ? theme as Record<string, unknown>
-    : {};
-  const startsAt = value.startsAt instanceof Timestamp ? value.startsAt.toDate() : undefined;
-  const endsAt = value.endsAt instanceof Timestamp ? value.endsAt.toDate() : undefined;
-  if (startsAt && endsAt && endsAt <= startsAt) {
-    throw new Error(t('errors.eventEndsBeforeStart', { id }));
-  }
-
-  return {
-    id,
-    type,
-    editionYear,
-    title,
-    startDate,
-    endDate,
-    ...(startsAt ? { startsAt } : {}),
-    ...(endsAt ? { endsAt } : {}),
-    published: true,
-    theme: {
-      primary: typeof eventTheme.primary === 'string' ? eventTheme.primary : DEFAULT_EVENT_THEME.primary,
-      background: typeof eventTheme.background === 'string' ? eventTheme.background : DEFAULT_EVENT_THEME.background,
-      surface: typeof eventTheme.surface === 'string' ? eventTheme.surface : DEFAULT_EVENT_THEME.surface,
-      border: typeof eventTheme.border === 'string' ? eventTheme.border : DEFAULT_EVENT_THEME.border,
-      activeSurface: typeof eventTheme.activeSurface === 'string'
-        ? eventTheme.activeSurface
-        : DEFAULT_EVENT_THEME.activeSurface,
-    },
-    ...(typeof titleEn === 'string' ? { titleEn } : {}),
-    ...(typeof value.displayTitle === 'string' ? { displayTitle: value.displayTitle } : {}),
-    ...(typeof value.displayTitleEn === 'string' ? { displayTitleEn: value.displayTitleEn } : {}),
-    ...(typeof logoUrl === 'string' ? { logoUrl } : {}),
-  };
 }
 
 const BUNDLED_EDITIONS = [
@@ -160,20 +98,11 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!canReadEventData) return undefined;
-    return onSnapshot(
-      collection(db, 'events'),
-      (snapshot) => {
-        try {
-          const nextEditions = snapshot.docs
-            .map((item) => toEventEdition(item.id, item.data()))
-            .filter((edition): edition is EventEdition => edition !== null);
-          setEditions(nextEditions);
-          setError(null);
-        } catch (cause) {
-          setError(cause instanceof Error ? cause : new Error(String(cause)));
-        } finally {
-          setHasLoaded(true);
-        }
+    return subscribeToEventEditions(
+      (nextEditions) => {
+        setEditions(nextEditions);
+        setError(null);
+        setHasLoaded(true);
       },
       (cause) => {
         setError(cause);

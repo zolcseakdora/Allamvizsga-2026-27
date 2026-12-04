@@ -15,7 +15,7 @@ type NotificationsScreenProps = {
 
 function formatTime(notification: Notification, locale: string, pendingLabel: string) {
   if (!notification.createdAt) return pendingLabel;
-  return notification.createdAt.toDate().toLocaleString(locale, {
+  return notification.createdAt.toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });

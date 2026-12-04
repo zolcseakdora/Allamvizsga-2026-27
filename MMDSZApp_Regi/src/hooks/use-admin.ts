@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import { auth, db, functions } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { createNotification } from '@/src/services/notifications';
-import type { NotificationAudience } from '@/src/services/notifications';
+import type { NotificationAudience } from '@/src/types/notification';
 import {
   assignFebrutalisTeamCaptain as assignFebrutalisTeamCaptainCall,
   listFebrutalisRegistrations,
