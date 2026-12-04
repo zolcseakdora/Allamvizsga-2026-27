@@ -2,7 +2,8 @@ import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { UserRole } from '@/src/types/auth';
+import type { UserRole } from '@/src/types/auth';
+import { roleLabel } from '@/src/utils/role-label';
 
 type ProfileScreenProps = {
   name: string;
@@ -48,17 +49,7 @@ export function ProfileScreen({
     }
   };
 
-  const translatedRole = role === 'Főszervező'
-    ? t('roles.headOrganizer')
-    : role === UserRole.SZERVEZO
-      ? t('roles.organizer')
-      : role === UserRole.CSAPATKAPITANY
-        ? t('roles.captain')
-        : role === UserRole.ALCSAPATKAPITANY
-          ? t('roles.deputy')
-          : role === UserRole.CSAPATTAG
-            ? t('roles.member')
-            : role;
+  const translatedRole = roleLabel(role, t);
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>

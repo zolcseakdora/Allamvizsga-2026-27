@@ -1,0 +1,101 @@
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { NavigationItem } from '@/src/constants/roles';
+
+export function NavigationLink({
+  item,
+  sidebar = false,
+  list = false,
+  active = false,
+  badge,
+  onPress,
+}: {
+  item: NavigationItem;
+  sidebar?: boolean;
+  list?: boolean;
+  active?: boolean;
+  badge?: number;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityState={{ selected: active }}
+      style={[
+        sidebar ? styles.sidebarItem : list ? styles.moreMenuItem : styles.moreItem,
+        active && (sidebar ? styles.sidebarActiveItem : styles.activeItem),
+      ]}
+    >
+      <Text style={[styles.itemIcon, sidebar && styles.sidebarIcon]}>{item.icon}</Text>
+      <Text
+        style={[
+          styles.itemLabel,
+          sidebar && styles.sidebarLabel,
+          list && styles.moreLabel,
+          active && styles.activeLabel,
+        ]}
+        numberOfLines={1}
+      >
+        {t(item.labelKey)}
+      </Text>
+      {badge !== undefined && badge > 0 && (
+        <View style={styles.itemBadge}>
+          <Text style={styles.itemBadgeText}>{badge > 99 ? '99+' : badge}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  sidebarItem: {
+    minHeight: 42,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  moreMenuItem: {
+    minHeight: 52,
+    width: '100%',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  moreItem: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 1,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  sidebarActiveItem: { backgroundColor: '#321719', borderLeftWidth: 3, borderLeftColor: '#EC2127' },
+  activeItem: { backgroundColor: '#2A1C1D' },
+  itemIcon: { fontSize: 18 },
+  sidebarIcon: { fontSize: 22 },
+  itemLabel: { color: '#AAA', fontSize: 10, fontWeight: '600' },
+  sidebarLabel: { fontSize: 15, fontWeight: '600' },
+  moreLabel: { fontSize: 15, fontWeight: '600' },
+  activeLabel: { color: '#EC2127' },
+  itemBadge: {
+    minWidth: 19,
+    height: 19,
+    borderRadius: 10,
+    marginLeft: 'auto',
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EC2127',
+  },
+  itemBadgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
+});

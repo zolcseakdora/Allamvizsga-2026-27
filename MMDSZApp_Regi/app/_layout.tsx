@@ -14,7 +14,8 @@ import { ToastProvider } from '@/src/context/ToastContext';
 import { NotificationsProvider } from '@/src/hooks/use-notifications';
 import { UserRole } from '@/src/types/auth';
 import { getEventRole } from '@/src/constants/roles';
-import { AppNavigation, AppNavigationHeader } from '@/src/components/app-navigation';
+import { AppNavigationHeader } from '@/src/components/navigation/app-header';
+import { AppNavigation } from '@/src/components/navigation/app-navigation';
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();

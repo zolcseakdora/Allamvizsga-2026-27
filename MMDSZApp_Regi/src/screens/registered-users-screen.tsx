@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/src/types/auth';
 import type { RegisteredUser } from '@/src/types/admin-user';
+import { roleLabel } from '@/src/utils/role-label';
 import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
@@ -58,8 +59,8 @@ export function RegisteredUsersScreen({
                     <View key={user.id} style={styles.card}>
                       <Text style={styles.name}>👤 {user.name || t('users.unnamed')}</Text>
                       {user.email ? <Text style={styles.detail}>{user.email}</Text> : null}
-                      <Text style={styles.detail}>{t('users.currentRole', { role: translateRole(user.role, t) })}</Text>
-                      {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: translateRole(requestedRole, t) })}</Text>}
+                      <Text style={styles.detail}>{t('users.currentRole', { role: roleLabel(user.role, t) })}</Text>
+                      {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: roleLabel(requestedRole, t) })}</Text>}
                       {features.registrationReview && (
                         <Text style={styles.detail}>{t('users.registrationStatus', { status: t(registrationStatusKey(user)) })}</Text>
                       )}
@@ -107,17 +108,6 @@ export function RegisteredUsersScreen({
   );
 }
 
-function translateRole(role: UserRole | undefined, t: (key: string) => string): string {
-  switch (role) {
-    case UserRole.FOSZERVEZO: return t('roles.headOrganizer');
-    case UserRole.SZERVEZO: return t('roles.organizer');
-    case UserRole.ZSURI: return t('roles.jury');
-    case UserRole.CSAPATKAPITANY: return t('roles.captain');
-    case UserRole.ALCSAPATKAPITANY: return t('roles.deputy');
-    case UserRole.CSAPATTAG: return t('roles.member');
-    default: return role ?? '—';
-  }
-}
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#121212' },
   wrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'center' },
