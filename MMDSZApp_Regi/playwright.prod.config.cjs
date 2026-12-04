@@ -12,7 +12,7 @@ module.exports = defineConfig({
     ['html', { outputFolder: 'playwright-report', open: 'never' }]
   ],
   use: {
-    baseURL: 'https://mmdszapp-regi--cfdlq5tqr6.expo.app',
+    baseURL: 'https://mmdszapp-regi.expo.app',
     locale: 'hu-HU',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure'
