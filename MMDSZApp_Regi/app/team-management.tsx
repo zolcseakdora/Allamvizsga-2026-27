@@ -1,26 +1,18 @@
-import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { useCallback, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '@/src/context/ToastContext';
 
-import { TeamManagementScreen } from '@/src/screens/team-management-screen';
+import { canRole, getEventRole } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
-import { createInvite } from '@/src/services/invites';
-import { useTeams } from '@/src/hooks/use-teams';
-import { canRole, getEventRole } from '@/src/constants/roles';
-
-import { UserRole } from '@/src/types/auth';
+import { useToast } from '@/src/context/ToastContext';
+import { useSponsorForm } from '@/src/hooks/team/use-sponsor-form';
+import { useTeamInvite } from '@/src/hooks/team/use-team-invite';
+import { useTeamProfileForm } from '@/src/hooks/team/use-team-profile-form';
+import { TeamManagementScreen } from '@/src/screens/team-management-screen';
+import { errorMessage } from '@/src/utils/error-message';
 import { getEventTeamId } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
-import { processImage } from '@/src/services/images';
-import { normalizeTeamName } from '@/src/utils/team-name';
-import { useSponsors } from '@/src/hooks/use-sponsors';
-import type { Sponsor } from '@/src/types/sponsor';
-
-type InviteRole = UserRole.CSAPATTAG | UserRole.ALCSAPATKAPITANY;
 
 export default function TeamManagementRoute() {
   const router = useRouter();
@@ -28,279 +20,63 @@ export default function TeamManagementRoute() {
   const { showToast } = useToast();
   const { profile, isLoading } = useAuth();
   const { eventType, eventConfig } = useEventSeason();
-  const organizerAssignsTeams = eventConfig.features.organizerAssignsTeams;
-  const { getTeam, saveTeam } = useTeams();
-  const { sponsors, refreshSponsors, addSponsor, updateSponsor, deleteSponsor } = useSponsors();
-  const activeRole = getEventRole(profile, eventType);
-  const teamName = getEventTeamId(profile, eventType);
-  const canManageTeam = canRole(activeRole, 'inviteMembers')
-    && (organizerAssignsTeams ? Boolean(teamName) : profile?.isVerified === true);
-  const [teamDisplayName, setTeamDisplayName] = useState(teamName);
-  const [teamDescription, setTeamDescription] = useState('');
-  const [teamVideoLink, setTeamVideoLink] = useState('');
-  const [teamLogo, setTeamLogo] = useState<string | null>(null);
-  const [teamFlag, setTeamFlag] = useState<string | null>(null);
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<InviteRole>(UserRole.CSAPATTAG);
-  const [uploadingImage, setUploadingImage] = useState<'logo' | 'flag' | null>(null);
-  const [sponsorName, setSponsorName] = useState('');
-  const [sponsorLogo, setSponsorLogo] = useState<string>();
-  const [editingSponsorId, setEditingSponsorId] = useState<string>();
-  const [isManagingSponsors, setIsManagingSponsors] = useState(false);
+  const { organizerAssignsTeams } = eventConfig.features;
+  const teamId = getEventTeamId(profile, eventType);
+  const canManageTeam = canRole(getEventRole(profile, eventType), 'inviteMembers')
+    && (organizerAssignsTeams ? Boolean(teamId) : profile?.isVerified === true);
+
+  const teamProfile = useTeamProfileForm(teamId, eventType, organizerAssignsTeams);
+  const invite = useTeamInvite(teamId, canManageTeam && !organizerAssignsTeams);
+  const sponsorForm = useSponsorForm(teamId);
+  const { load: loadTeam } = teamProfile;
+  const { refresh: refreshSponsors } = sponsorForm;
 
   useEffect(() => {
     if (!isLoading && !canManageTeam) router.replace('/');
   }, [canManageTeam, isLoading, router]);
 
-  const refresh = useCallback(async () => {
-    if (!canManageTeam || !teamName) return;
-    const [team] = await Promise.all([getTeam(teamName, eventType), refreshSponsors()]);
-    setTeamDisplayName(team?.name ?? teamName);
-    setTeamDescription(team?.description ?? '');
-    setTeamVideoLink(team?.videoLink ?? '');
-    setTeamLogo(team?.logo ?? null);
-    setTeamFlag(team?.flag ?? null);
-  }, [canManageTeam, eventType, getTeam, refreshSponsors, teamName]);
+  const refresh = useCallback(() => {
+    if (!canManageTeam) return;
+    Promise.all([loadTeam(), refreshSponsors()]).catch((error: unknown) => {
+      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+    });
+  }, [canManageTeam, loadTeam, refreshSponsors, showToast, t]);
 
   useEffect(() => {
-    if (!canManageTeam) return;
-    const timer = setTimeout(() => {
-      void refresh().catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        showToast(t('alerts.generic', { message }), 'error');
-      });
-    }, 0);
-
+    const timer = setTimeout(refresh, 0);
     return () => clearTimeout(timer);
-  }, [canManageTeam, refresh, showToast, t]);
-
-  const handleRefresh = () => {
-    void refresh().catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
-    });
-  };
-
-  const uploadTeamImage = async (type: 'logo' | 'flag') => {
-    if (!teamName) return;
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(t('alerts.permissionRequired'));
-      return;
-    }
-
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        quality: 1,
-        base64: false,
-      });
-      const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      if (!uri) return;
-
-      setUploadingImage(type);
-      const { dataUrl } = await processImage(uri, {
-        maxSide: type === 'logo' ? 512 : 768,
-        quality: 0.8,
-        maxBytes: 700000,
-      });
-
-      await saveTeam(teamName, { [type]: dataUrl }, eventType);
-      if (type === 'logo') setTeamLogo(dataUrl);
-      else setTeamFlag(dataUrl);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        Alert.alert(t('alerts.imageTooLarge'));
-        return;
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert(t('alerts.generic', { message }));
-    } finally {
-      setUploadingImage(null);
-    }
-  };
-
-  const handlePickSponsorLogo = async () => {
-    try {
-      // A böngésző fájlválasztóját közvetlenül a kattintásból kell elindítani.
-      // Weben a jogosultságkérés nem szükséges, és megszakíthatja a user gesture-t.
-      if (Platform.OS !== 'web') {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-          showToast(t('alerts.permissionRequired'), 'error');
-          return;
-        }
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 1,
-        base64: false,
-      });
-      const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      if (!uri) return;
-
-      setIsManagingSponsors(true);
-      const { dataUrl } = await processImage(uri, {
-        maxSide: 256,
-        quality: 0.7,
-        maxBytes: 200000,
-      });
-      setSponsorLogo(dataUrl);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
-    } finally {
-      setIsManagingSponsors(false);
-    }
-  };
-
-  const clearSponsorForm = () => {
-    setSponsorName('');
-    setSponsorLogo(undefined);
-    setEditingSponsorId(undefined);
-  };
-
-  const handleSaveSponsor = async () => {
-    if (!sponsorName.trim() || !sponsorLogo) {
-      showToast(t('teamManagement.sponsorFieldsRequired'), 'error');
-      return;
-    }
-
-    setIsManagingSponsors(true);
-    try {
-      const sponsor = { name: sponsorName, logo: sponsorLogo };
-      if (editingSponsorId) {
-        await updateSponsor(editingSponsorId, sponsor);
-        showToast(t('teamManagement.sponsorUpdated'), 'success');
-      } else {
-        await addSponsor(sponsor);
-        showToast(t('teamManagement.sponsorAdded'), 'success');
-      }
-      clearSponsorForm();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
-    } finally {
-      setIsManagingSponsors(false);
-    }
-  };
-
-  const handleEditSponsor = (sponsor: Sponsor) => {
-    setEditingSponsorId(sponsor.id);
-    setSponsorName(sponsor.name);
-    setSponsorLogo(sponsor.logo);
-  };
-
-  const handleDeleteSponsor = (sponsor: Sponsor) => {
-    const remove = () => {
-      setIsManagingSponsors(true);
-      void deleteSponsor(sponsor.id)
-        .then(() => {
-          if (editingSponsorId === sponsor.id) clearSponsorForm();
-          showToast(t('teamManagement.sponsorDeleted'), 'success');
-        })
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error);
-          showToast(t('alerts.generic', { message }), 'error');
-        })
-        .finally(() => setIsManagingSponsors(false));
-    };
-
-    const title = t('teamManagement.deleteSponsor');
-    const message = t('teamManagement.confirmDeleteSponsor', { name: sponsor.name });
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${message}`)) remove();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('teamManagement.deleteSponsor'), style: 'destructive', onPress: remove },
-    ]);
-  };
-
-  const handleInvite = async () => {
-    if (!canManageTeam) {
-      Alert.alert(t('alerts.inviteNotAllowed'));
-      return;
-    }
-    if (organizerAssignsTeams) {
-      Alert.alert(t('alerts.inviteNotAllowed'));
-      return;
-    }
-    if (!inviteEmail.trim() || !teamName) {
-      Alert.alert(t('alerts.inviteEmailRequired'));
-      return;
-    }
-
-    try {
-      await createInvite({
-        email: inviteEmail,
-        role: inviteRole,
-        team: normalizeTeamName(teamName),
-      });
-      setInviteEmail('');
-      showToast(t('teamManagement.inviteQueued'), 'success');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
-    }
-  };
-
-  const handleSave = async () => {
-    if (!teamName) {
-      Alert.alert(t('alerts.teamNameRequired'));
-      return;
-    }
-
-    try {
-      await saveTeam(teamName, {
-        description: teamDescription,
-        videoLink: teamVideoLink,
-        ...(teamDisplayName && organizerAssignsTeams ? { name: teamDisplayName } : {}),
-      }, eventType);
-      Alert.alert(t('alerts.teamSaved'));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      Alert.alert(t('alerts.generic', { message }));
-    }
-  };
+  }, [refresh]);
 
   return (
     <TeamManagementScreen
-      teamName={teamDisplayName}
-      sponsors={sponsors.filter((sponsor) => sponsor.team === teamName)}
-      teamDescription={teamDescription}
-      teamVideoLink={teamVideoLink}
-      teamLogo={teamLogo}
-      teamFlag={teamFlag}
-      uploadingImage={uploadingImage}
-      inviteEmail={inviteEmail}
-      inviteRole={inviteRole}
-      sponsorName={sponsorName}
-      sponsorLogo={sponsorLogo}
-      editingSponsor={Boolean(editingSponsorId)}
-      isManagingSponsors={isManagingSponsors}
+      teamName={teamProfile.displayName}
+      sponsors={sponsorForm.sponsors}
+      teamDescription={teamProfile.description}
+      teamVideoLink={teamProfile.videoLink}
+      teamLogo={teamProfile.logo}
+      teamFlag={teamProfile.flag}
+      uploadingImage={teamProfile.uploadingImage}
+      inviteEmail={invite.email}
+      inviteRole={invite.role}
+      sponsorName={sponsorForm.name}
+      sponsorLogo={sponsorForm.logo}
+      editingSponsor={sponsorForm.isEditing}
+      isManagingSponsors={sponsorForm.isBusy}
       onBack={() => goBackOrHome(router)}
-      onRefresh={handleRefresh}
-      onDescriptionChange={setTeamDescription}
-      onVideoLinkChange={setTeamVideoLink}
-      onUploadTeamImage={(type) => void uploadTeamImage(type)}
-      onSaveTeamData={() => void handleSave()}
-      onInviteEmailChange={setInviteEmail}
-      onInviteRoleChange={setInviteRole}
-      onSendTeamInvite={() => void handleInvite()}
-      onSponsorNameChange={setSponsorName}
-      onPickSponsorLogo={() => void handlePickSponsorLogo()}
-      onSaveSponsor={() => void handleSaveSponsor()}
-      onCancelSponsorEdit={clearSponsorForm}
-      onEditSponsor={handleEditSponsor}
-      onDeleteSponsor={handleDeleteSponsor}
+      onRefresh={refresh}
+      onDescriptionChange={teamProfile.setDescription}
+      onVideoLinkChange={teamProfile.setVideoLink}
+      onUploadTeamImage={(type) => void teamProfile.uploadImage(type)}
+      onSaveTeamData={() => void teamProfile.save()}
+      onInviteEmailChange={invite.setEmail}
+      onInviteRoleChange={invite.setRole}
+      onSendTeamInvite={() => void invite.send()}
+      onSponsorNameChange={sponsorForm.setName}
+      onPickSponsorLogo={() => void sponsorForm.pickLogo()}
+      onSaveSponsor={() => void sponsorForm.save()}
+      onCancelSponsorEdit={sponsorForm.clear}
+      onEditSponsor={sponsorForm.edit}
+      onDeleteSponsor={sponsorForm.confirmRemove}
     />
   );
 }

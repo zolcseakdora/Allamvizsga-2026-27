@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Alert, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { EventSeason } from '@/src/constants/event-schedule';
@@ -9,6 +8,7 @@ import { useTeams } from '@/src/hooks/use-teams';
 import { normalizeUserTeamNames } from '@/src/services/admin-users';
 import { deleteTeam } from '@/src/services/teams';
 import type { Team } from '@/src/types/team';
+import { confirmDestructive } from '@/src/utils/confirm';
 import { requireHeadOrganizer } from '@/src/utils/head-organizer';
 
 export function useTeamManagement(eventType: EventSeason) {
@@ -48,16 +48,13 @@ export function useTeamManagement(eventType: EventSeason) {
       }
     };
 
-    const title = t('admin.deleteTeam');
-    const message = t('admin.confirmDeleteTeam', { team: team.name || team.id });
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${message}`)) void remove();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('admin.deleteTeam'), style: 'destructive', onPress: () => void remove() },
-    ]);
+    confirmDestructive({
+      title: t('admin.deleteTeam'),
+      message: t('admin.confirmDeleteTeam', { team: team.name || team.id }),
+      confirmLabel: t('admin.deleteTeam'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void remove(),
+    });
   };
 
   return { teams, normalizeTeamNames, confirmDeleteTeam };
