@@ -99,7 +99,11 @@ export function useSchedulePrograms() {
     deleteProgram: deleteLegacyProgram,
   } = legacy;
   const hasEditionDays = Boolean(edition && hasLoadedEdition && editionDays.length > 0);
-  const useLegacy = eventType === 'diaknapok' && !isPreview && !hasEditionDays;
+  // A kiadás napjainak betöltése alatt nem esünk vissza a régi programlistára: különben
+  // betöltéskor egy pillanatra a régi lista villan fel, és az onnan nyitott program régi
+  // nap-azonosítót (pl. „Szerda”) kap, amivel a részletek oldal nem találja meg.
+  const isEditionPending = Boolean(edition && !isPreview && !hasLoadedEdition);
+  const useLegacy = eventType === 'diaknapok' && !isPreview && !isEditionPending && !hasEditionDays;
 
   const scheduleEditionDays = useMemo(
     () => [...editionDays].sort((left, right) => (
@@ -148,14 +152,25 @@ export function useSchedulePrograms() {
     if (edition && !isPreview && dayId) {
       const program = await getEditionProgram(dayId, programId);
       const day = editionDays.find((item) => item.id === dayId) ?? await getEditionDay(dayId);
-      return program && day && isProgramTypeVisible(eventType, day.weekday, program.type)
-        ? toScheduleProgram(program, day)
-        : null;
+      if (program && day) {
+        return isProgramTypeVisible(eventType, day.weekday, program.type)
+          ? toScheduleProgram(program, day)
+          : null;
+      }
     }
-    if (!useLegacy) return null;
+    // Régi (pl. „Szerda” nap-azonosítós) link: előbb a kiadás már betöltött programjai közt
+    // keressük azonosító szerint (a migráció megtartotta az azonosítókat), aztán a régi listában.
+    if (edition && !isPreview) {
+      const loaded = editionPrograms.find((item) => item.id === programId);
+      const loadedDay = loaded ? editionDays.find((item) => item.id === loaded.dayId) : undefined;
+      if (loaded && loadedDay && isProgramTypeVisible(eventType, loadedDay.weekday, loaded.type)) {
+        return toScheduleProgram(loaded, loadedDay);
+      }
+    }
+    if (eventType !== 'diaknapok' || isPreview) return null;
     const program = await getLegacyProgram(programId);
     return program ? fromLegacyProgram(program) : null;
-  }, [edition, editionDays, eventType, getEditionDay, getEditionProgram, getLegacyProgram, isPreview, useLegacy]);
+  }, [edition, editionDays, editionPrograms, eventType, getEditionDay, getEditionProgram, getLegacyProgram, isPreview]);
 
   const getProgramImage = useCallback(async (programId: string, dayId?: string) => {
     if (edition && !isPreview && dayId) return getEditionProgramImage(dayId, programId);
@@ -173,7 +188,7 @@ export function useSchedulePrograms() {
     programs: sortedPrograms,
     eventType,
     isPreview,
-    isLoading: editionIsLoading || (useLegacy && legacyIsLoading),
+    isLoading: editionIsLoading || isEditionPending || (useLegacy && legacyIsLoading),
     error: editionError ?? (useLegacy ? legacyError : null),
     refresh,
     saveDay,

@@ -1,4 +1,4 @@
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -72,7 +72,15 @@ export default function ProgramDetailsRoute() {
 
   if (!program) {
     if (isLoadingProgram || isImageLoading) return <View style={{ flex: 1, backgroundColor: '#121212', alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#EC2127" /></View>;
-    return null;
+    // Üres lap helyett jelezzük, hogy a program nem található, és visszavezetünk a listához.
+    return (
+      <View style={{ flex: 1, backgroundColor: '#121212', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 16, textAlign: 'center' }}>{t('programs.notFound')}</Text>
+        <TouchableOpacity onPress={() => router.replace('/schedule')}>
+          <Text style={{ color: '#EC2127', fontSize: 16, fontWeight: '700' }}>← {t('programs.backToSchedule')}</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
