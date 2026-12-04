@@ -236,7 +236,9 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   };
 
   const save = async () => {
-    if (!title.trim() || !location.trim()) {
+    // A helyszín nem kötelező (a Firestore-szabály és a régi programok sem követelik
+    // meg); hiányában a felület a „Helyszín hamarosan” feliratot mutatja.
+    if (!title.trim()) {
       showToast(t('alerts.fillProgramFields'), 'error');
       return;
     }
