@@ -5,7 +5,6 @@ import { AdminDashboardScreen } from '@/src/screens/admin-dashboard-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { canRole } from '@/src/constants/roles';
-import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 
@@ -16,7 +15,7 @@ export default function AdminRoute() {
   const { eventType } = useEventSeason();
   const isFebrutalisOrganizer = isEventOnlyOrganizer(profile, eventType);
   const canManageAdmin = canRole(profile?.role, 'manageAdmin') || isFebrutalisOrganizer;
-  const isHeadOrganizer = profile?.role === UserRole.FOSZERVEZO;
+  const isHeadOrganizer = canRole(profile?.role, 'manageAdmin');
 
   useEffect(() => {
     if (!isLoading && (!profile || !canManageAdmin)) router.replace('/');

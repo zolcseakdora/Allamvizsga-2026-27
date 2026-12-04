@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { NavigationLink } from '@/src/components/navigation/navigation-link';
-import { navigationItemsForRole } from '@/src/constants/roles';
+import { canRole, navigationItemsForRole } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -27,7 +27,7 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
   });
 
   useFocusEffect(useCallback(() => {
-    if (role !== UserRole.FOSZERVEZO) return undefined;
+    if (!canRole(role, 'reviewRegistrations')) return undefined;
 
     let isFocused = true;
     void refreshPendingUsers(eventType).catch((error: unknown) => {

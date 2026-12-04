@@ -12,7 +12,7 @@ import {
   type EventSeason,
 } from '@/src/constants/event-schedule';
 import { useAuth } from '@/src/context/AuthContext';
-import { UserRole } from '@/src/types/auth';
+import { canAccessEventContent, canRole } from '@/src/constants/roles';
 import { subscribeToEventEditions, toEventEdition } from '@/src/services/event-editions';
 import type { EventEdition, EventTheme } from '@/src/types/event';
 import { DEFAULT_EVENT_THEME } from '@/src/theme/colors';
@@ -102,7 +102,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const [editions, setEditions] = useState<EventEdition[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const canReadEventData = Boolean(profile?.isVerified || profile?.role === UserRole.FOSZERVEZO);
+  const canReadEventData = canAccessEventContent(profile);
 
   useEffect(() => {
     let updateTimer: ReturnType<typeof setTimeout>;
@@ -134,7 +134,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   }, [canReadEventData]);
 
   const setPreviewEvent = useCallback((event: EventSeason | null) => {
-    if (profile?.role !== UserRole.FOSZERVEZO) {
+    if (!canRole(profile?.role, 'previewEvents')) {
       throw new Error(t('errors.headOrganizerOnlyPreview'));
     }
     setPreviewEventState(event);
@@ -165,7 +165,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   }, []);
 
   const actualEventType = getActiveEvent(now);
-  const authorizedPreview = profile?.role === UserRole.FOSZERVEZO ? previewEvent : null;
+  const authorizedPreview = canRole(profile?.role, 'previewEvents') ? previewEvent : null;
   const eventType = authorizedPreview ?? selectedEventType;
   const selectedEdition = selectEdition(editions, eventType, now);
   const todayKey = getRomanianDateKey(now);

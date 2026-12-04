@@ -1,9 +1,9 @@
 import { t } from 'i18next';
 import { useCallback, useState } from 'react';
 
+import { canRole } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
 import * as sponsorsService from '@/src/services/sponsors';
-import { UserRole } from '@/src/types/auth';
 import type { Sponsor } from '@/src/types/sponsor';
 import { normalizeTeamName } from '@/src/utils/team-name';
 
@@ -13,8 +13,7 @@ export function useSponsors() {
 
   const requireTeamManager = useCallback(() => {
     const team = normalizeTeamName(profile?.team ?? '');
-    const isCaptain = profile?.role === UserRole.CSAPATKAPITANY
-      || profile?.role === UserRole.ALCSAPATKAPITANY;
+    const isCaptain = canRole(profile?.role, 'manageSponsors');
     if (!profile?.isVerified || !isCaptain || !team) {
       throw new Error(t('errors.sponsorsCaptainOnly'));
     }

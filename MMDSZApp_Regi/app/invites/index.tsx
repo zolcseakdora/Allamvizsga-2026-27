@@ -11,6 +11,7 @@ import {
   type OrganizerInviteRole,
 } from '@/src/screens/invite-management-screen';
 import { UserRole } from '@/src/types/auth';
+import { canRole } from '@/src/constants/roles';
 
 export default function AdminInvitesRoute() {
   const router = useRouter();
@@ -21,9 +22,7 @@ export default function AdminInvitesRoute() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<OrganizerInviteRole>(UserRole.SZERVEZO);
   const [isSending, setIsSending] = useState(false);
-  const isAuthorized = profile?.role === UserRole.FOSZERVEZO
-    && profile?.accountStatus !== 'disabled'
-    && profile?.accountStatus !== 'rejected'
+  const isAuthorized = canRole(profile?.role, 'inviteOrganizers')
     && (profile?.accountStatus === undefined || profile?.accountStatus === 'active');
 
   useEffect(() => {

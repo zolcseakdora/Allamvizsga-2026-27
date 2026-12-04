@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { RegisteredUsersScreen } from '@/src/screens/registered-users-screen';
 import { useRegisteredUsers } from '@/src/hooks/admin/use-registered-users';
 import { useAuth } from '@/src/context/AuthContext';
-import { UserRole } from '@/src/types/auth';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
@@ -27,7 +26,7 @@ export default function RegisteredUsersRoute() {
   const { showToast, showError } = useToast();
   const [reviewingUserId, setReviewingUserId] = useState<string>();
   const canView = canRole(profile?.role, 'manageUsers');
-  const canReview = profile?.role === UserRole.FOSZERVEZO && profile?.accountStatus !== 'disabled';
+  const canReview = canRole(profile?.role, 'reviewRegistrations') && profile?.accountStatus !== 'disabled';
   const [loadState, setLoadState] = useState<{
     eventType: typeof eventType | null;
     status: 'loading' | 'loaded' | 'error';

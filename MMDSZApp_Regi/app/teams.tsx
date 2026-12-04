@@ -9,7 +9,6 @@ import { useAuth } from '@/src/context/AuthContext';
 import { canRole, getEventRole } from '@/src/constants/roles';
 import { getEventTeamId } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
-import { UserRole } from '@/src/types/auth';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 
 export default function TeamsRoute() {
@@ -46,7 +45,7 @@ export default function TeamsRoute() {
       }}
       onOpenLink={handleOpenLink}
       canManageTeam={canManageTeam}
-      isHeadOrganizer={profile?.role === UserRole.FOSZERVEZO}
+      isHeadOrganizer={canRole(profile?.role, 'manageAdmin')}
       onOpenTeamManagement={() => router.push('/team-management')}
     />
   );

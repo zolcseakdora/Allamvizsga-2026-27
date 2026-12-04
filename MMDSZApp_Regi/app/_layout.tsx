@@ -12,8 +12,7 @@ import { EventSeasonProvider, useEventSeason } from '@/src/context/EventSeasonCo
 import { GalleryNavigationProvider } from '@/src/context/GalleryNavigationContext';
 import { ToastProvider } from '@/src/context/ToastContext';
 import { NotificationsProvider } from '@/src/hooks/use-notifications';
-import { UserRole } from '@/src/types/auth';
-import { getEventRole } from '@/src/constants/roles';
+import { canAccessEventContent, getEventRole } from '@/src/constants/roles';
 import { AppNavigationHeader } from '@/src/components/navigation/app-header';
 import { AppNavigation } from '@/src/components/navigation/app-navigation';
 import { colors } from '@/src/theme/colors';
@@ -33,7 +32,7 @@ function RootLayoutNav() {
     && (
       profile.accountStatus
         ? profile.accountStatus === 'active'
-        : profile.isVerified || profile.role === UserRole.FOSZERVEZO
+        : canAccessEventContent(profile)
     ),
   );
   const navigationRole = getEventRole(profile, eventType);

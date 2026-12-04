@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
-import { canRole } from '@/src/constants/roles';
+import { canAccessEventContent, canRole } from '@/src/constants/roles';
 import {
   createNotification,
   deleteNotification as deleteNotificationById,
@@ -21,7 +21,6 @@ import {
   subscribeToLatestNotifications,
   subscribeToNotificationsSeenAt,
 } from '@/src/services/notifications';
-import { UserRole } from '@/src/types/auth';
 import { errorMessage } from '@/src/utils/error-message';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import type { EventSeason } from '@/src/constants/event-schedule';
@@ -59,7 +58,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     user
     && profile
     && canRole(profile.role, 'readNotifications')
-    && (profile.isVerified || profile.role === UserRole.FOSZERVEZO),
+    && canAccessEventContent(profile),
   );
   const canSend = canRole(profile?.role, 'sendNotifications');
   const [notificationData, setNotificationData] = useState<{

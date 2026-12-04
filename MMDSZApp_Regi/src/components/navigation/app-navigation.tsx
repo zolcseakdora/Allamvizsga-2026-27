@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavigationLink } from '@/src/components/navigation/navigation-link';
-import { navigationItemsForRole, type NavigationItem } from '@/src/constants/roles';
+import { canRole, navigationItemsForRole, type NavigationItem } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -26,7 +26,7 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   const { showError } = useToast();
   const { unreadCount } = useNotifications();
   const [pendingApprovals, setPendingApprovals] = useState<{ eventType: string; count: number } | null>(null);
-  const showsPendingApprovals = role === UserRole.FOSZERVEZO && sidebar;
+  const showsPendingApprovals = canRole(role, 'reviewRegistrations') && sidebar;
   const pendingApprovalsCount = showsPendingApprovals && pendingApprovals?.eventType === eventType
     ? pendingApprovals.count
     : 0;
