@@ -8,6 +8,7 @@ import { useEventPrograms } from '@/src/hooks/use-event-programs';
 import { usePrograms } from '@/src/hooks/use-programs';
 import type { EventDay, EventProgramItem, EventProgramStatus, EventProgramType } from '@/src/types/event';
 import type { Program } from '@/src/types/program';
+import { formatProgramTime } from '@/src/utils/program-time';
 
 export type ScheduleProgram = {
   id: string;
@@ -31,7 +32,8 @@ function toScheduleProgram(program: EventProgramItem, day: EventDay): SchedulePr
     id: program.id,
     dayId: day.id,
     day: day.weekday,
-    time: program.startsAt,
+    // A listában és a kiemelt blokkban „kezdés-vége” alakban jelenik meg, ha van befejezés.
+    time: formatProgramTime(program.startsAt, program.endsAt),
     endsAt: program.endsAt,
     helyszín: program.location,
     title: program.title,

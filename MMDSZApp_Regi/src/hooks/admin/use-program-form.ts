@@ -11,6 +11,7 @@ import { useEventPrograms } from '@/src/hooks/use-event-programs';
 import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
+import { isValidProgramTime, normalizeProgramTime, splitProgramTime } from '@/src/utils/program-time';
 
 type EditableProgram = {
   title?: string;
@@ -59,6 +60,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const [weekday, setWeekday] = useState('Szerda');
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('');
+  // A régi (pl. „21:30-00:00”) időpontok befejezése; az űrlapon nincs külön mezője.
+  const [endTime, setEndTime] = useState<string>();
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
   const [isHeadline, setIsHeadline] = useState(false);
@@ -103,7 +106,9 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       const programWeekday = program.day && WEEKDAYS.includes(program.day) ? program.day : 'Szerda';
       setIsEditing(true);
       setTitle(program.title ?? '');
-      setTime(program.time ?? '');
+      const { start, end } = splitProgramTime(program.time);
+      setTime(start ?? program.time ?? '');
+      setEndTime(end);
       setLocation(program.helyszín ?? '');
       setWeekday(programWeekday);
       setNewDayName(programWeekday);
@@ -242,7 +247,9 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       showToast(t('alerts.fillProgramFields'), 'error');
       return;
     }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim())) {
+    // „9:00” is elfogadható: mentés előtt „09:00” alakra hozzuk.
+    const startsAt = normalizeProgramTime(time) ?? time.trim();
+    if (!isValidProgramTime(startsAt)) {
       showToast(t('alerts.invalidProgramTime'), 'error');
       return;
     }
@@ -282,8 +289,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
           id: programId,
           dayId: targetDay.id,
           title,
-          startsAt: time,
-          endsAt: undefined,
+          startsAt,
+          endsAt: endTime,
           location,
           description,
           type: 'other',
@@ -295,7 +302,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
         await addEvent({
           id: programId,
           title,
-          time,
+          time: startsAt,
           location,
           day: weekday,
           description,
@@ -305,6 +312,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
 
       setTitle('');
       setTime('');
+      setEndTime(undefined);
       setLocation('');
       setDescription('');
       setIsHeadline(false);
