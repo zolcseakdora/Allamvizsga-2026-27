@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, Animated } from 'react-native';
+import { colors } from '@/src/theme/colors';
 
 type ToastProps = {
   message: string;
@@ -9,9 +10,9 @@ type ToastProps = {
 };
 
 const TOAST_COLORS: Record<NonNullable<ToastProps['type']>, string> = {
-  success: '#27AE60',
-  error: '#EC2127',
-  info: '#333',
+  success: colors.success,
+  error: colors.primary,
+  info: colors.border,
 };
 
 export function Toast({ message, type = 'success', visible, onHide }: ToastProps) {
@@ -64,14 +65,14 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 6,
   },
   text: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontWeight: 'bold',
     fontSize: 14,
     textAlign: 'center',

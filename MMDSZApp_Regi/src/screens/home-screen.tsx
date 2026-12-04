@@ -6,6 +6,7 @@ import { FeaturedPrograms } from '@/src/components/featured-programs';
 import { FebrutalisRegistrationCard } from '@/src/components/februtalis-registration-card';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { colors } from '@/src/theme/colors';
 
 type HomeScreenProps = {
   eventType: EventSeason;
@@ -108,7 +109,7 @@ export function HomeScreen({
               {hasIgazolas ? (
                 <>
                   <Text style={styles.eventName}>{eventName}</Text>
-                  <Text style={[styles.verificationStatus, { color: isVerified ? '#27AE60' : '#F39C12' }]}>
+                  <Text style={[styles.verificationStatus, { color: isVerified ? colors.success : colors.warning }]}>
                     {isVerified ? `✅ ${t('verification.accepted')}` : `⏳ ${t('verification.pending')}`}
                   </Text>
                 </>
@@ -130,25 +131,25 @@ export function HomeScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, paddingHorizontal: 24, alignSelf: 'flex-start' },
   scrollContainer: { flexGrow: 1, paddingVertical: 24, paddingBottom: 36 },
   mobileScrollContainer: { paddingTop: 12, paddingBottom: 16 },
-  emailWarningCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#F39C12', borderRadius: 10, padding: 16, marginBottom: 15 },
-  emailWarningTitle: { fontSize: 16, fontWeight: 'bold', color: '#F39C12', textAlign: 'center', marginBottom: 8 },
-  countdownCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12, padding: 16, alignItems: 'center', marginBottom: 15 },
-  countdownTitle: { color: '#FFF', fontSize: 15, fontWeight: 'bold', letterSpacing: 0.5, textAlign: 'center' },
-  countdownSub: { color: '#aaa', fontSize: 13, marginBottom: 10, textAlign: 'center' },
+  emailWarningCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.warning, borderRadius: 10, padding: 16, marginBottom: 15 },
+  emailWarningTitle: { fontSize: 16, fontWeight: 'bold', color: colors.warning, textAlign: 'center', marginBottom: 8 },
+  countdownCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', marginBottom: 15 },
+  countdownTitle: { color: colors.text, fontSize: 15, fontWeight: 'bold', letterSpacing: 0.5, textAlign: 'center' },
+  countdownSub: { color: colors.textMuted, fontSize: 13, marginBottom: 10, textAlign: 'center' },
   timerRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%' },
-  countdownStatus: { color: '#EC2127', fontSize: 12, fontWeight: 'bold', marginTop: 10, textAlign: 'center' },
-  timeBox: { backgroundColor: '#121212', borderRadius: 8, padding: 8, width: '30%', alignItems: 'center', borderWidth: 1, borderColor: '#333' },
-  timeValue: { color: '#EC2127', fontSize: 18, fontWeight: 'bold' },
-  timeLabel: { color: '#FFF', fontSize: 11 },
-  cardTitle: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
-  cardText: { fontSize: 14, color: '#aaa', lineHeight: 20 },
-  studentCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginBottom: 15, alignItems: 'center' },
+  countdownStatus: { color: colors.primary, fontSize: 12, fontWeight: 'bold', marginTop: 10, textAlign: 'center' },
+  timeBox: { backgroundColor: colors.background, borderRadius: 8, padding: 8, width: '30%', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  timeValue: { color: colors.primary, fontSize: 18, fontWeight: 'bold' },
+  timeLabel: { color: colors.text, fontSize: 11 },
+  cardTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
+  cardText: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+  studentCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15, alignItems: 'center' },
   verificationStatus: { fontWeight: 'bold', marginTop: 5 },
-  eventName: { color: '#aaa', fontSize: 12, marginBottom: 6 },
-  outlineButton: { borderWidth: 2, borderColor: '#EC2127', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 15, alignItems: 'center', marginBottom: 14, backgroundColor: '#1E1E1E' },
-  outlineButtonText: { color: '#FFF', fontWeight: 'bold' },
+  eventName: { color: colors.textMuted, fontSize: 12, marginBottom: 6 },
+  outlineButton: { borderWidth: 2, borderColor: colors.primary, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 15, alignItems: 'center', marginBottom: 14, backgroundColor: colors.surface },
+  outlineButtonText: { color: colors.text, fontWeight: 'bold' },
 });

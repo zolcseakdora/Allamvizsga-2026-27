@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { NavigationItem } from '@/src/constants/roles';
+import { colors } from '@/src/theme/colors';
 
 function getItemStyle(sidebar: boolean, list: boolean) {
   if (sidebar) return styles.sidebarItem;
@@ -86,14 +87,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  sidebarActiveItem: { backgroundColor: '#321719', borderLeftWidth: 3, borderLeftColor: '#EC2127' },
-  activeItem: { backgroundColor: '#2A1C1D' },
+  sidebarActiveItem: { backgroundColor: colors.activeSurface, borderLeftWidth: 3, borderLeftColor: colors.primary },
+  activeItem: { backgroundColor: colors.activeSurfaceSubtle },
   itemIcon: { fontSize: 18 },
   sidebarIcon: { fontSize: 22 },
-  itemLabel: { color: '#AAA', fontSize: 10, fontWeight: '600' },
+  itemLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '600' },
   sidebarLabel: { fontSize: 15, fontWeight: '600' },
   moreLabel: { fontSize: 15, fontWeight: '600' },
-  activeLabel: { color: '#EC2127' },
+  activeLabel: { color: colors.primary },
   itemBadge: {
     minWidth: 19,
     height: 19,
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EC2127',
+    backgroundColor: colors.primary,
   },
-  itemBadgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
+  itemBadgeText: { color: colors.text, fontSize: 10, fontWeight: 'bold' },
 });

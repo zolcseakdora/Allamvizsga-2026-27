@@ -14,6 +14,7 @@ import { subscribeToPendingVerificationCount } from '@/src/services/student-veri
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
+import { colors } from '@/src/theme/colors';
 
 export function AppNavigation({ role, sidebar = false }: { role: UserRole; sidebar?: boolean }) {
   const router = useRouter();
@@ -135,13 +136,13 @@ const styles = StyleSheet.create({
   sidebar: {
     width: 240,
     flexShrink: 0,
-    backgroundColor: '#181818',
+    backgroundColor: colors.navigation,
     borderRightWidth: 1,
-    borderRightColor: '#333',
+    borderRightColor: colors.border,
   },
   sidebarContent: { padding: 14, paddingBottom: 24 },
   sidebarTitle: {
-    color: '#888',
+    color: colors.textSubtle,
     fontWeight: 'bold',
     fontSize: 12,
     letterSpacing: 1,
@@ -152,9 +153,9 @@ const styles = StyleSheet.create({
   tabBar: {
     flexGrow: 0,
     flexShrink: 0,
-    backgroundColor: '#181818',
+    backgroundColor: colors.navigation,
     borderTopWidth: 1,
-    borderTopColor: '#333',
+    borderTopColor: colors.border,
     paddingTop: 7,
     minHeight: 62,
   },

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { adminCardStyles as styles } from '@/src/components/admin/admin-card-styles';
 import { useCaptainCode } from '@/src/hooks/admin/use-captain-code';
+import { colors } from '@/src/theme/colors';
 
 export function CaptainCodeCard({ isHeadOrganizer }: { isHeadOrganizer: boolean }) {
   const { t, i18n } = useTranslation();
@@ -46,5 +47,5 @@ export function CaptainCodeCard({ isHeadOrganizer }: { isHeadOrganizer: boolean 
 }
 
 const localStyles = StyleSheet.create({
-  codeValue: { color: '#FFF', fontSize: 17, fontWeight: 'bold', padding: 12, backgroundColor: '#121212', borderRadius: 8, marginBottom: 12 },
+  codeValue: { color: colors.text, fontSize: 17, fontWeight: 'bold', padding: 12, backgroundColor: colors.background, borderRadius: 8, marginBottom: 12 },
 });

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { GameEntry } from '@/src/constants/games';
 import { getGameText } from '@/src/constants/games';
+import { colors } from '@/src/theme/colors';
 
 type GamesScreenProps = {
   title: string;
@@ -65,19 +66,19 @@ export function GamesScreen({ title, subtitle, items, onBack, onSelect }: GamesS
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, minHeight: 22 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
+  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   mobileTitle: { marginTop: 0 },
-  subtitle: { fontSize: 13, color: '#aaa', marginBottom: 20, textAlign: 'center' },
+  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
   folderList: { flex: 1, width: '100%', marginTop: 10 },
   folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 16 },
-  folderCard: { height: 160, backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  folderCard: { height: 160, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   folderIcon: { fontSize: 36, marginBottom: 8 },
-  folderName: { color: '#FFF', fontWeight: 'bold', fontSize: 14, textAlign: 'center' },
+  folderName: { color: colors.text, fontWeight: 'bold', fontSize: 14, textAlign: 'center' },
   emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyStateText: { color: '#888', textAlign: 'center' },
+  emptyStateText: { color: colors.textSubtle, textAlign: 'center' },
 });

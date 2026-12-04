@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/src/context/AuthContext';
 import { UserRole } from '@/src/types/auth';
+import { colors } from '@/src/theme/colors';
 
 type VerificationPendingScreenProps = {
   hasIgazolas: boolean;
@@ -45,7 +46,7 @@ export function VerificationPendingScreen({
             {t(pendingStaff ? 'verification.pendingStaffMessage' : 'verification.message')}
           </Text>
 
-          <Text style={[styles.emailStatus, { color: emailVerified ? '#27AE60' : '#F39C12' }]}>
+          <Text style={[styles.emailStatus, { color: emailVerified ? colors.success : colors.warning }]}>
             {emailVerified ? t('verification.emailVerified') : t('verification.emailWarning')}
           </Text>
           {!emailVerified && (
@@ -90,16 +91,16 @@ export function VerificationPendingScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 450, flex: 1, padding: 20, justifyContent: 'center' },
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginBottom: 15 },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#F39C12', marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
-  eventName: { color: '#aaa', fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
-  cardText: { fontSize: 14, color: '#aaa', lineHeight: 20, textAlign: 'center', marginVertical: 15 },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15 },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.warning, marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
+  eventName: { color: colors.textMuted, fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
+  cardText: { fontSize: 14, color: colors.textMuted, lineHeight: 20, textAlign: 'center', marginVertical: 15 },
   emailStatus: { textAlign: 'center', fontWeight: 'bold', marginBottom: 12 },
-  solidButton: { backgroundColor: '#EC2127', borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
-  solidButtonText: { color: '#FFFFFF', fontWeight: 'bold', letterSpacing: 1, textAlign: 'center' },
-  uploadedText: { color: '#27AE60', textAlign: 'center', fontWeight: 'bold', marginBottom: 15 },
-  outlineButton: { borderWidth: 2, borderColor: '#EC2127', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 15, alignItems: 'center', marginBottom: 14, backgroundColor: '#1E1E1E', marginTop: 10 },
-  outlineButtonText: { color: '#FFF', fontWeight: 'bold' },
+  solidButton: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
+  solidButtonText: { color: colors.text, fontWeight: 'bold', letterSpacing: 1, textAlign: 'center' },
+  uploadedText: { color: colors.success, textAlign: 'center', fontWeight: 'bold', marginBottom: 15 },
+  outlineButton: { borderWidth: 2, borderColor: colors.primary, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 15, alignItems: 'center', marginBottom: 14, backgroundColor: colors.surface, marginTop: 10 },
+  outlineButtonText: { color: colors.text, fontWeight: 'bold' },
 });

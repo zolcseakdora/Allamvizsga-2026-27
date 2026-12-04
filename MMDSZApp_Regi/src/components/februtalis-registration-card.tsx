@@ -6,6 +6,7 @@ import { useToast } from '@/src/context/ToastContext';
 import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
 import { EventRegistrationExistsError, getFebrutalisRegistration } from '@/src/services/event-registrations';
+import { colors } from '@/src/theme/colors';
 
 // Csak csapatszerepkörrel lehet csapatként jelentkezni (a Firestore-szabály is ezt írja elő).
 const TEAM_ROLES: UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
@@ -94,7 +95,7 @@ export function FebrutalisRegistrationCard() {
       <TextInput
         style={styles.input}
         placeholder={t('februtalisRegistration.teamNamePlaceholder')}
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.textSubtle}
         value={teamName}
         onChangeText={setTeamName}
         maxLength={60}
@@ -113,11 +114,11 @@ export function FebrutalisRegistrationCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#EC2127', borderRadius: 10, padding: 16, marginBottom: 15 },
-  title: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
-  text: { fontSize: 14, color: '#aaa', lineHeight: 20, marginBottom: 12 },
-  input: { backgroundColor: '#121212', borderWidth: 1, borderColor: '#333', borderRadius: 8, color: '#FFF', paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
-  button: { backgroundColor: '#EC2127', borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary, borderRadius: 10, padding: 16, marginBottom: 15 },
+  title: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
+  text: { fontSize: 14, color: colors.textMuted, lineHeight: 20, marginBottom: 12 },
+  input: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 8, color: colors.text, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
+  button: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#FFF', fontWeight: 'bold' },
+  buttonText: { color: colors.text, fontWeight: 'bold' },
 });

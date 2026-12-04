@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UserRole } from '@/src/types/auth';
 import { roleLabel } from '@/src/utils/role-label';
+import { colors } from '@/src/theme/colors';
 
 type ProfileScreenProps = {
   name: string;
@@ -73,7 +74,7 @@ export function ProfileScreen({
               onChangeText={setDraftName}
               maxLength={120}
               placeholder={t('profile.noName')}
-              placeholderTextColor="#888"
+              placeholderTextColor={colors.textSubtle}
               accessibilityLabel={t('profile.name')}
             />
             <TouchableOpacity
@@ -91,7 +92,7 @@ export function ProfileScreen({
             <Text style={[styles.profileValue, styles.roleValue]}>{translatedRole}</Text>
 
             <Text style={styles.profileLabel}>{t('profile.studentId')}:</Text>
-            <Text style={[styles.verificationStatus, { color: hasIgazolas ? (isVerified ? '#27AE60' : '#F39C12') : '#EC2127' }]}>
+            <Text style={[styles.verificationStatus, { color: hasIgazolas ? (isVerified ? colors.success : colors.warning) : colors.primary }]}>
               {hasIgazolas ? (isVerified ? `✅ ${t('verification.accepted')}` : `⏳ ${t('verification.pending')}`) : `❌ ${t('verification.missing')}`}
             </Text>
           </View>
@@ -102,23 +103,23 @@ export function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1000, flex: 1, padding: 24, alignSelf: 'flex-start' },
   backButton: { marginBottom: 15 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
+  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
   scrollContent: { alignItems: 'center', paddingVertical: 10 },
-  avatarContainer: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#1E1E1E', justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#EC2127', overflow: 'hidden', marginBottom: 5 },
+  avatarContainer: { width: 90, height: 90, borderRadius: 45, backgroundColor: colors.surface, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.primary, overflow: 'hidden', marginBottom: 5 },
   avatar: { width: '100%', height: '100%' },
   avatarPlaceholder: { fontSize: 35 },
-  avatarHint: { fontSize: 12, color: '#aaa', marginBottom: 15 },
-  profileInfoCard: { width: '100%', backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginTop: 10 },
-  profileLabel: { fontSize: 12, color: '#aaa', marginTop: 8 },
-  profileValue: { fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' },
-  nameInput: { borderWidth: 1, borderColor: '#444', borderRadius: 8, padding: 10, color: '#FFF', marginTop: 4 },
-  saveNameButton: { alignSelf: 'flex-start', backgroundColor: '#EC2127', borderRadius: 7, paddingHorizontal: 14, paddingVertical: 9, marginTop: 8 },
+  avatarHint: { fontSize: 12, color: colors.textMuted, marginBottom: 15 },
+  profileInfoCard: { width: '100%', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginTop: 10 },
+  profileLabel: { fontSize: 12, color: colors.textMuted, marginTop: 8 },
+  profileValue: { fontSize: 15, fontWeight: 'bold', color: colors.text },
+  nameInput: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 8, padding: 10, color: colors.text, marginTop: 4 },
+  saveNameButton: { alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: 7, paddingHorizontal: 14, paddingVertical: 9, marginTop: 8 },
   saveNameButtonDisabled: { opacity: 0.5 },
-  saveNameText: { color: '#FFF', fontWeight: 'bold' },
-  roleValue: { color: '#EC2127' },
+  saveNameText: { color: colors.text, fontWeight: 'bold' },
+  roleValue: { color: colors.primary },
   verificationStatus: { fontWeight: 'bold' },
 });

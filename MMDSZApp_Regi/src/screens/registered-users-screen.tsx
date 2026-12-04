@@ -7,6 +7,7 @@ import { roleLabel } from '@/src/utils/role-label';
 import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { colors } from '@/src/theme/colors';
 
 type RegisteredUsersScreenProps = {
   users: RegisteredUser[];
@@ -73,7 +74,7 @@ export function RegisteredUsersScreen({
                       {features.organizerAssignsTeams && user.teamName ? (
                         <Text style={styles.detail}>{t('users.eventTeam', { team: user.teamName })}</Text>
                       ) : null}
-                      <Text style={[styles.document, { color: user.igazolas ? '#27AE60' : '#EC2127' }]}>
+                      <Text style={[styles.document, { color: user.igazolas ? colors.success : colors.primary }]}>
                         {user.igazolas ? `✅ ${t('users.idUploaded')}` : `❌ ${t('users.noId')}`}
                       </Text>
                       {pending && canReviewRegistrations && (
@@ -114,26 +115,26 @@ export function RegisteredUsersScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212' },
+  container: { flex: 1, backgroundColor: colors.background },
   wrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  back: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refresh: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginTop: 15 },
+  back: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  refresh: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginTop: 15 },
   list: { width: '100%', marginTop: 10 },
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 8, padding: 14, marginBottom: 10 },
-  name: { fontSize: 16, fontWeight: 'bold', color: '#FFF', marginBottom: 4 },
-  detail: { color: '#BBB', marginTop: 4 },
-  requested: { color: '#F39C12', marginTop: 6, fontWeight: 'bold' },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 14, marginBottom: 10 },
+  name: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 4 },
+  detail: { color: colors.textDetail, marginTop: 4 },
+  requested: { color: colors.warning, marginTop: 6, fontWeight: 'bold' },
   document: { marginTop: 6, fontWeight: 'bold' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  approve: { backgroundColor: '#238C55', paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
-  reject: { backgroundColor: '#AE252B', paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
-  actionText: { color: '#FFF', fontWeight: 'bold' },
+  approve: { backgroundColor: colors.successStrong, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
+  reject: { backgroundColor: colors.danger, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 8 },
+  actionText: { color: colors.text, fontWeight: 'bold' },
   disabled: { opacity: 0.5 },
-  emptyState: { color: '#aaa', fontSize: 15, textAlign: 'center', marginTop: 24 },
-  error: { color: '#EC2127', fontSize: 14, textAlign: 'center', marginTop: 24 },
-  assignCaptainButton: { backgroundColor: '#27AE60', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10, alignSelf: 'flex-start' },
-  assignCaptainText: { color: '#FFFFFF', fontWeight: 'bold' },
-  pendingApproval: { color: '#aaa', fontSize: 12, marginTop: 8 },
+  emptyState: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 24 },
+  error: { color: colors.primary, fontSize: 14, textAlign: 'center', marginTop: 24 },
+  assignCaptainButton: { backgroundColor: colors.success, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10, alignSelf: 'flex-start' },
+  assignCaptainText: { color: colors.text, fontWeight: 'bold' },
+  pendingApproval: { color: colors.textMuted, fontSize: 12, marginTop: 8 },
 });

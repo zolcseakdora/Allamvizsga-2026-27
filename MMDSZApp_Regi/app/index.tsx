@@ -13,6 +13,7 @@ import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { eventDisplayTitle, formatEventDateRange } from '@/src/utils/event-labels';
 import { getEventVerificationImage } from '@/src/utils/event-profile';
+import { colors } from '@/src/theme/colors';
 
 export default function App() {
   const { showToast, showError } = useToast();
@@ -106,7 +107,7 @@ export default function App() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#121212' }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <HomeScreen
         eventType={eventType}
         emailVerified={user?.emailVerified ?? false}

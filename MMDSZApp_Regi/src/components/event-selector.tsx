@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { colors } from '@/src/theme/colors';
 
 const EVENT_TYPES: EventSeason[] = ['februtalis', 'diaknapok'];
 
@@ -39,9 +40,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 3,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#1E1E1E',
+    backgroundColor: colors.surface,
     flexShrink: 0,
   },
   segment: {
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
-  selectedSegment: { backgroundColor: '#321719' },
-  segmentText: { color: '#DDD', fontSize: 11, fontWeight: '700' },
-  selectedText: { color: '#EC2127' },
+  selectedSegment: { backgroundColor: colors.activeSurface },
+  segmentText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
+  selectedText: { color: colors.primary },
 });

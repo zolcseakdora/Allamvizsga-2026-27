@@ -10,6 +10,7 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useNotifications } from '@/src/hooks/use-notifications';
 import type { UserRole } from '@/src/types/auth';
 import { roleLabel } from '@/src/utils/role-label';
+import { colors } from '@/src/theme/colors';
 
 export function AppNavigationHeader({ role }: { role: UserRole }) {
   const router = useRouter();
@@ -56,7 +57,7 @@ export function AppNavigationHeader({ role }: { role: UserRole }) {
           accessibilityRole="button"
           accessibilityLabel={t('navigation.notifications')}
         >
-          <Ionicons name="notifications-outline" size={23} color="#FFFFFF" />
+          <Ionicons name="notifications-outline" size={23} color={colors.text} />
           {unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -73,7 +74,7 @@ export function AppNavigationHeader({ role }: { role: UserRole }) {
             <Image source={{ uri: profile.profileImage }} style={styles.avatar} />
           ) : (
             <View style={styles.avatarPlaceholder}>
-              <Ionicons name="person-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="person-outline" size={18} color={colors.text} />
             </View>
           )}
           {width >= 900 && (
@@ -102,17 +103,17 @@ const styles = StyleSheet.create({
     minHeight: 76,
     paddingHorizontal: 22,
     paddingVertical: 10,
-    backgroundColor: '#181818',
+    backgroundColor: colors.navigation,
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  desktopHeader: { backgroundColor: '#101010', borderBottomColor: '#EC2127' },
+  desktopHeader: { backgroundColor: colors.backgroundDark, borderBottomColor: colors.primary },
   brandBlock: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  brand: { color: '#FFFFFF', fontSize: 18, fontWeight: '800', letterSpacing: 1 },
+  brand: { color: colors.text, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
   compactBrand: { fontSize: 13 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   compactActions: { gap: 7 },
@@ -127,28 +128,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EC2127',
+    backgroundColor: colors.primary,
   },
-  badgeText: { color: '#FFF', fontSize: 10, fontWeight: 'bold' },
+  badgeText: { color: colors.text, fontSize: 10, fontWeight: 'bold' },
   profileAction: { flexDirection: 'row', alignItems: 'center', gap: 7, maxWidth: 210, flexShrink: 0 },
   desktopProfileAction: { gap: 9, maxWidth: 320 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#333' },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.border },
   avatarPlaceholder: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#333',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   profileLabels: { maxWidth: 155 },
   desktopProfileLabels: { maxWidth: 230, flexShrink: 0 },
-  profileName: { color: '#FFF', fontSize: 13, fontWeight: 'bold' },
+  profileName: { color: colors.text, fontSize: 13, fontWeight: 'bold' },
   desktopProfileName: { fontSize: 14, fontWeight: '800' },
   desktopRoleBadge: {
     alignSelf: 'flex-start',
-    color: '#FFF',
-    backgroundColor: '#B8171D',
+    color: colors.text,
+    backgroundColor: colors.primaryStrong,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -158,5 +159,5 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   headerButton: { paddingVertical: 8 },
-  logoutText: { color: '#AAA', fontWeight: 'bold', fontSize: 12 },
+  logoutText: { color: colors.textMuted, fontWeight: 'bold', fontSize: 12 },
 });

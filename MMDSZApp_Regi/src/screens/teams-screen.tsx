@@ -7,6 +7,7 @@ import type { Team } from '@/src/types/team';
 import { normalizeTeamName, teamNameKey } from '@/src/utils/team-name';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { colors, teamPlaceholderColors } from '@/src/theme/colors';
 
 type TeamsScreenProps = {
   teams: Team[];
@@ -152,35 +153,34 @@ export function TeamsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#EC2127', marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.primary, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   mobileTitle: { marginTop: 0 },
-  subtitle: { fontSize: 13, color: '#aaa', marginBottom: 20, textAlign: 'center' },
-  manageButton: { backgroundColor: '#EC2127', padding: 12, borderRadius: 8, alignItems: 'center' },
-  registrationTitle: { color: '#FFF', fontWeight: '700', textAlign: 'center', marginBottom: 10 },
-  manageButtonText: { color: '#FFF', fontWeight: 'bold' },
-  duplicateWarning: { color: '#F39C12', fontSize: 12, textAlign: 'center', marginTop: 8 },
+  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
+  manageButton: { backgroundColor: colors.primary, padding: 12, borderRadius: 8, alignItems: 'center' },
+  registrationTitle: { color: colors.text, fontWeight: '700', textAlign: 'center', marginBottom: 10 },
+  manageButtonText: { color: colors.text, fontWeight: 'bold' },
+  duplicateWarning: { color: colors.warning, fontSize: 12, textAlign: 'center', marginTop: 8 },
   list: { flex: 1, width: '100%', marginTop: 10 },
   listContent: { paddingBottom: 32 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start' },
-  emptyState: { textAlign: 'center', width: '100%', color: '#888', marginTop: 20 },
-  teamItem: { alignItems: 'center', padding: 14, marginBottom: 16, backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12 },
+  emptyState: { textAlign: 'center', width: '100%', color: colors.textSubtle, marginTop: 20 },
+  teamItem: { alignItems: 'center', padding: 14, marginBottom: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12 },
   teamLogoCircle: { width: 92, height: 92, borderRadius: 46, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   teamLogoImage: { width: '100%', height: '100%' },
-  teamPlaceholder: { color: '#FFF', fontSize: 30, fontWeight: 'bold' },
-  teamName: { color: '#FFF', fontWeight: '700', fontSize: 15, textAlign: 'center', marginTop: 10, marginBottom: 8 },
+  teamPlaceholder: { color: colors.text, fontSize: 30, fontWeight: 'bold' },
+  teamName: { color: colors.text, fontWeight: '700', fontSize: 15, textAlign: 'center', marginTop: 10, marginBottom: 8 },
   sponsorCluster: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 6 },
-  sponsorItem: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#121212', borderWidth: 1, borderColor: '#333', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  sponsorItem: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   sponsorLogo: { width: 46, height: 46 },
 });
 
 function placeholderColor(name: string) {
-  const colors = ['#8E44AD', '#2980B9', '#16A085', '#D35400', '#C0392B', '#2C3E50'];
   const hash = [...name].reduce((value, character) => value + character.charCodeAt(0), 0);
-  return colors[hash % colors.length];
+  return teamPlaceholderColors[hash % teamPlaceholderColors.length];
 }

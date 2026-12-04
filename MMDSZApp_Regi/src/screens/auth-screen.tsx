@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AuthMode } from '../types/auth';
 import { EventSelector } from '@/src/components/event-selector';
+import { colors } from '@/src/theme/colors';
 
 type AuthScreenProps = {
   mode: AuthMode;
@@ -113,7 +114,7 @@ export function AuthScreen({
               <TextInput
                 style={styles.input}
                 placeholder={t('auth.fullName')}
-                placeholderTextColor="#888"
+                placeholderTextColor={colors.textSubtle}
                 value={fullName}
                 onChangeText={onFullNameChange}
               />
@@ -124,7 +125,7 @@ export function AuthScreen({
                   <TextInput
                     style={styles.input}
                     placeholder={t('auth.registrationCode')}
-                    placeholderTextColor="#888"
+                    placeholderTextColor={colors.textSubtle}
                     value={registrationCode ?? ''}
                     onChangeText={onRegistrationCodeChange}
                     autoCapitalize="characters"
@@ -133,7 +134,7 @@ export function AuthScreen({
                   <TextInput
                     style={styles.input}
                     placeholder={t('auth.teamName')}
-                    placeholderTextColor="#888"
+                    placeholderTextColor={colors.textSubtle}
                     value={teamName}
                     onChangeText={onTeamNameChange}
                   />
@@ -151,7 +152,7 @@ export function AuthScreen({
           <TextInput
             style={styles.input}
             placeholder={t('common.email')}
-            placeholderTextColor="#888"
+            placeholderTextColor={colors.textSubtle}
             keyboardType="email-address"
             value={email}
             onChangeText={onEmailChange}
@@ -163,7 +164,7 @@ export function AuthScreen({
             <TextInput
               style={styles.passwordInput}
               placeholder={t('common.password')}
-              placeholderTextColor="#888"
+              placeholderTextColor={colors.textSubtle}
               secureTextEntry={securePassword}
               value={password}
               onChangeText={onPasswordChange}
@@ -237,7 +238,7 @@ export function AuthScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+    color: colors.text,
     marginBottom: 4,
     textAlign: 'center',
     letterSpacing: 1,
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   role: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#EC2127',
+    color: colors.primary,
     marginBottom: 4,
     textAlign: 'center',
     textTransform: 'uppercase',
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
 
   subtitle: {
     fontSize: 13,
-    color: '#aaa',
+    color: colors.textMuted,
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -295,41 +296,41 @@ const styles = StyleSheet.create({
 
   hint: {
     fontSize: 12,
-    color: '#aaa',
+    color: colors.textMuted,
     marginBottom: 12,
     textAlign: 'center',
   },
 
   input: {
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,
-    backgroundColor: '#1E1E1E',
-    color: '#FFF',
+    backgroundColor: colors.surface,
+    color: colors.text,
   },
 
   disabledInput: {
-    backgroundColor: '#2A2A2A',
-    color: '#888',
-    borderColor: '#444',
+    backgroundColor: colors.inputBackground,
+    color: colors.textSubtle,
+    borderColor: colors.borderStrong,
   },
 
   passwordContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: colors.border,
     borderRadius: 8,
     marginBottom: 12,
-    backgroundColor: '#1E1E1E',
+    backgroundColor: colors.surface,
   },
 
   passwordInput: {
     flex: 1,
     padding: 12,
-    color: '#FFF',
+    color: colors.text,
   },
 
   eyeIconContainer: {
@@ -337,14 +338,14 @@ const styles = StyleSheet.create({
   },
 
   solidButton: {
-    backgroundColor: '#EC2127',
+    backgroundColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 14,
     alignItems: 'center',
   },
 
   solidButtonText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontWeight: 'bold',
     letterSpacing: 1,
     textAlign: 'center',
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
   },
 
   toggleModeText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 14,
     fontWeight: 'bold',
   },

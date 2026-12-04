@@ -12,6 +12,7 @@ import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
+import { colors } from '@/src/theme/colors';
 
 export function MoreMenuScreen({ role }: { role: UserRole }) {
   const router = useRouter();
@@ -57,7 +58,7 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
 }
 
 const styles = StyleSheet.create({
-  moreScreen: { flex: 1, backgroundColor: '#121212', width: '100%' },
+  moreScreen: { flex: 1, backgroundColor: colors.background, width: '100%' },
   moreContent: { padding: 20, paddingBottom: 16, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  moreTitle: { color: '#FFF', fontWeight: 'bold', fontSize: 22, marginBottom: 16 },
+  moreTitle: { color: colors.text, fontWeight: 'bold', fontSize: 22, marginBottom: 16 },
 });

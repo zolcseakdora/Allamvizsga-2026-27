@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { GalleryFolder } from '@/src/constants/event-config';
 import { GALLERY_FOLDERS } from '@/src/constants/gallery';
 import type { GalleryImage } from '@/src/types/gallery';
+import { colors } from '@/src/theme/colors';
 
 type GalleryScreenProps = {
   selectedFolder: string | null;
@@ -178,35 +179,35 @@ export function GalleryScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, minHeight: 22 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refreshButtonText: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
+  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  refreshButtonText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   mobileTitle: { marginTop: 0 },
-  subtitle: { fontSize: 13, color: '#aaa', marginBottom: 20, textAlign: 'center' },
+  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
   folderList: { flex: 1, width: '100%', marginTop: 10 },
   folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 16 },
-  folderCard: { height: 160, backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  folderCard: { height: 160, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   folderIcon: { fontSize: 36, marginBottom: 8 },
-  folderName: { color: '#FFF', fontWeight: 'bold', fontSize: 14, textAlign: 'center' },
-  folderCount: { color: '#aaa', fontSize: 12, marginTop: 5 },
+  folderName: { color: colors.text, fontWeight: 'bold', fontSize: 14, textAlign: 'center' },
+  folderCount: { color: colors.textMuted, fontSize: 12, marginTop: 5 },
   folderHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 12, gap: 12 },
   folderHeadingText: { flex: 1 },
-  folderTitle: { color: '#FFF', fontSize: 20, fontWeight: 'bold' },
-  inlineUploadButton: { backgroundColor: '#EC2127', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
-  uploadButtonText: { color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' },
+  folderTitle: { color: colors.text, fontSize: 20, fontWeight: 'bold' },
+  inlineUploadButton: { backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' },
+  uploadButtonText: { color: colors.text, fontWeight: 'bold', textAlign: 'center' },
   imageList: { flex: 1, width: '100%' },
   imageGridContent: { paddingBottom: 24 },
   imageRow: { gap: 8, marginBottom: 8 },
-  galleryTile: { overflow: 'hidden', borderRadius: 8, backgroundColor: '#1E1E1E' },
+  galleryTile: { overflow: 'hidden', borderRadius: 8, backgroundColor: colors.surface },
   galleryImage: { width: '100%', height: '100%' },
   emptyStateContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  emptyState: { textAlign: 'center', color: '#888' },
-  loadMoreButton: { alignSelf: 'center', marginTop: 12, marginBottom: 8, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 8, backgroundColor: '#292929' },
-  loadMoreText: { color: '#FFF', fontWeight: 'bold' },
-  floatingUploadButton: { position: 'absolute', right: 20, bottom: 92, width: 56, height: 56, borderRadius: 28, backgroundColor: '#EC2127', alignItems: 'center', justifyContent: 'center', elevation: 5 },
-  floatingUploadText: { color: '#FFF', fontSize: 32, lineHeight: 36, fontWeight: '300' },
+  emptyState: { textAlign: 'center', color: colors.textSubtle },
+  loadMoreButton: { alignSelf: 'center', marginTop: 12, marginBottom: 8, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 8, backgroundColor: colors.surfaceHover },
+  loadMoreText: { color: colors.text, fontWeight: 'bold' },
+  floatingUploadButton: { position: 'absolute', right: 20, bottom: 92, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 5 },
+  floatingUploadText: { color: colors.text, fontSize: 32, lineHeight: 36, fontWeight: '300' },
 });

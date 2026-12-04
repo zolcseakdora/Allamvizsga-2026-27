@@ -6,7 +6,6 @@ import { EVENT_CONFIG, type EventConfig } from '@/src/constants/event-config';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
 import februtalis2027 from '@/data/events/februtalis-2027.json';
 import {
-  DEFAULT_EVENT_THEME,
   getActiveEvent,
   getNextRomanianMidnight,
   getRomanianDateKey,
@@ -16,6 +15,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { UserRole } from '@/src/types/auth';
 import { subscribeToEventEditions, toEventEdition } from '@/src/services/event-editions';
 import type { EventEdition, EventTheme } from '@/src/types/event';
+import { DEFAULT_EVENT_THEME } from '@/src/theme/colors';
 
 type EventSeasonContextValue = {
   season: EventSeason;

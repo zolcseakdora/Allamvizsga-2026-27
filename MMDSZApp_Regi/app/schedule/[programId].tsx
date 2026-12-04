@@ -9,6 +9,7 @@ import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useToast } from '@/src/context/ToastContext';
+import { colors } from '@/src/theme/colors';
 
 type ProgramDetails = Awaited<ReturnType<ReturnType<typeof useSchedulePrograms>['getProgram']>>;
 
@@ -72,13 +73,13 @@ export default function ProgramDetailsRoute() {
   const isAdmin = canRole(profile?.role, 'manageAdmin');
 
   if (!program) {
-    if (isLoadingProgram || isImageLoading) return <View style={{ flex: 1, backgroundColor: '#121212', alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#EC2127" /></View>;
+    if (isLoadingProgram || isImageLoading) return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>;
     // Üres lap helyett jelezzük, hogy a program nem található, és visszavezetünk a listához.
     return (
-      <View style={{ flex: 1, backgroundColor: '#121212', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-        <Text style={{ color: '#FFFFFF', fontSize: 16, textAlign: 'center' }}>{t('programs.notFound')}</Text>
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+        <Text style={{ color: colors.text, fontSize: 16, textAlign: 'center' }}>{t('programs.notFound')}</Text>
         <TouchableOpacity onPress={() => router.replace('/schedule')}>
-          <Text style={{ color: '#EC2127', fontSize: 16, fontWeight: '700' }}>← {t('programs.backToSchedule')}</Text>
+          <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '700' }}>← {t('programs.backToSchedule')}</Text>
         </TouchableOpacity>
       </View>
     );

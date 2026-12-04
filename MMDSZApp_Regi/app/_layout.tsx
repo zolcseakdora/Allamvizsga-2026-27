@@ -16,6 +16,7 @@ import { UserRole } from '@/src/types/auth';
 import { getEventRole } from '@/src/constants/roles';
 import { AppNavigationHeader } from '@/src/components/navigation/app-header';
 import { AppNavigation } from '@/src/components/navigation/app-navigation';
+import { colors } from '@/src/theme/colors';
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
@@ -112,7 +113,7 @@ function RootLayoutNav() {
 }
 
 const styles = {
-  app: { flex: 1, backgroundColor: '#121212' },
+  app: { flex: 1, backgroundColor: colors.background },
   contentRow: { flex: 1, minHeight: 0 },
   desktopRow: { flexDirection: 'row' as const },
   stack: { flex: 1, minWidth: 0 },

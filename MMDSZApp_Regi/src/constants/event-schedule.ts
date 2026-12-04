@@ -11,14 +11,6 @@ const bucharestDateFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-export const DEFAULT_EVENT_THEME = {
-  primary: '#EC2127',
-  background: '#121212',
-  surface: '#1E1E1E',
-  border: '#333333',
-  activeSurface: '#321719',
-} as const;
-
 export function getRomanianDateKey(date: Date): string {
   if (Number.isNaN(date.getTime())) {
     throw new RangeError('A valid date is required.');

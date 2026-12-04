@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { adminCardStyles } from '@/src/components/admin/admin-card-styles';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useTeamManagement } from '@/src/hooks/admin/use-team-management';
+import { colors } from '@/src/theme/colors';
 
 export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganizer: boolean }) {
   const { t } = useTranslation();
@@ -72,8 +73,8 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
 
 const styles = StyleSheet.create({
   teamList: { marginBottom: 12 },
-  teamRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#333', paddingVertical: 6 },
-  teamName: { color: '#aaa', fontSize: 12, marginBottom: 5 },
+  teamRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 },
+  teamName: { color: colors.textMuted, fontSize: 12, marginBottom: 5 },
   deleteButton: { paddingVertical: 8, paddingHorizontal: 10 },
-  deleteButtonText: { color: '#EC2127', fontWeight: 'bold' },
+  deleteButtonText: { color: colors.primary, fontWeight: 'bold' },
 });

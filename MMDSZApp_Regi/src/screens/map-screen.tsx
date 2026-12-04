@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { MapPoint } from '@/src/hooks/use-map-points';
 import { buildMapHtml } from '@/src/utils/map-html';
+import { colors } from '@/src/theme/colors';
 
 type MapScreenProps = {
   points: MapPoint[];
@@ -45,16 +46,16 @@ export function MapScreen({ points, onBack, onRefresh }: MapScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 10 },
-  mapCard: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 12, overflow: 'hidden' },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 10 },
+  mapCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   mapFrame: { borderWidth: 0, borderRadius: 10 },
   pointList: { padding: 15, maxHeight: 380 },
-  pointCard: { marginBottom: 12, padding: 10, backgroundColor: '#1E1E1E', borderRadius: 8 },
-  pointTitle: { fontWeight: 'bold', color: '#EC2127' },
-  pointDescription: { fontSize: 13, color: '#ccc' },
+  pointCard: { marginBottom: 12, padding: 10, backgroundColor: colors.surface, borderRadius: 8 },
+  pointTitle: { fontWeight: 'bold', color: colors.primary },
+  pointDescription: { fontSize: 13, color: colors.textTertiary },
 });

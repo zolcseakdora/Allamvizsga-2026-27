@@ -2,9 +2,10 @@ import { t } from 'i18next';
 import { collection, onSnapshot, Timestamp } from 'firebase/firestore';
 
 import { db } from '@/src/config/firebase';
-import { DEFAULT_EVENT_THEME, getRomanianMidnight } from '@/src/constants/event-schedule';
+import { getRomanianMidnight } from '@/src/constants/event-schedule';
 import type { EventEdition } from '@/src/types/event';
 import { optionalString } from '@/src/utils/optional-value';
+import { DEFAULT_EVENT_THEME } from '@/src/theme/colors';
 
 export function toEventEdition(id: string, value: Record<string, unknown>): EventEdition | null {
   if (value.published !== true) return null;

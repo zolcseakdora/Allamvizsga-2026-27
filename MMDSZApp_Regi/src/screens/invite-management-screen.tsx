@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import { UserRole } from '@/src/types/auth';
+import { colors } from '@/src/theme/colors';
 
 export type OrganizerInviteRole = UserRole.SZERVEZO | UserRole.ZSURI;
 
@@ -39,7 +40,7 @@ export function InviteManagementScreen({
           <TextInput
             style={styles.input}
             placeholder={t('inviteManagement.emailPlaceholder')}
-            placeholderTextColor="#888"
+            placeholderTextColor={colors.textSubtle}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -70,18 +71,18 @@ export function InviteManagementScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212' },
+  container: { flex: 1, backgroundColor: colors.background },
   wrapper: { width: '100%', maxWidth: 800, alignSelf: 'center', padding: 24, flex: 1 },
   backButton: { marginBottom: 10 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#EC2127', textAlign: 'center', marginBottom: 12 },
-  description: { color: '#aaa', textAlign: 'center', marginBottom: 16 },
-  card: { backgroundColor: '#1E1E1E', borderRadius: 10, borderWidth: 1, borderColor: '#333', padding: 16 },
-  label: { color: '#aaa', marginBottom: 8, fontSize: 14 },
-  input: { backgroundColor: '#121212', color: '#fff', borderColor: '#333', borderWidth: 1, borderRadius: 8, padding: 12, marginBottom: 16 },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.primary, textAlign: 'center', marginBottom: 12 },
+  description: { color: colors.textMuted, textAlign: 'center', marginBottom: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: 10, borderWidth: 1, borderColor: colors.border, padding: 16 },
+  label: { color: colors.textMuted, marginBottom: 8, fontSize: 14 },
+  input: { backgroundColor: colors.background, color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 8, padding: 12, marginBottom: 16 },
   roles: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 10 },
   roleChip: { marginRight: 10, marginBottom: 8 },
-  button: { backgroundColor: '#27AE60', borderRadius: 8, padding: 14, alignItems: 'center' },
+  button: { backgroundColor: colors.success, borderRadius: 8, padding: 14, alignItems: 'center' },
   disabled: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontWeight: 'bold' },
+  buttonText: { color: colors.text, fontWeight: 'bold' },
 });

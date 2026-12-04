@@ -8,6 +8,7 @@ import { NotificationCard } from '@/src/components/admin/notification-card';
 import { ProgramFormCard } from '@/src/components/admin/program-form-card';
 import { VerificationCard } from '@/src/components/admin/verification-card';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { colors } from '@/src/theme/colors';
 
 type AdminDashboardScreenProps = {
   isFebrutalisOrganizer: boolean;
@@ -57,10 +58,10 @@ export function AdminDashboardScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1000, flex: 1, padding: 24, alignSelf: 'flex-start' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#EC2127', marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.primary, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   scroll: { width: '100%' },
 });

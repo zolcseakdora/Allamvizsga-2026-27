@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import { EVENT_DAYS, WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { colors } from '@/src/theme/colors';
 
 type ScheduleProgram = {
   id: string;
@@ -123,31 +124,31 @@ export function ScheduleScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: '#27AE60', fontSize: 15, fontWeight: 'bold' },
-  createButton: { backgroundColor: '#EC2127', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 13 },
-  createButtonText: { color: '#FFF', fontWeight: 'bold', fontSize: 13 },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6, textAlign: 'left', letterSpacing: 1, marginTop: 15 },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
+  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
+  createButton: { backgroundColor: colors.primary, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 13 },
+  createButtonText: { color: colors.text, fontWeight: 'bold', fontSize: 13 },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'left', letterSpacing: 1, marginTop: 15 },
   mobileTitle: { marginTop: 0 },
   filterContainer: { height: 45, marginVertical: 8, justifyContent: 'center' },
   filterContent: { paddingVertical: 4 },
   programList: { flex: 1, width: '100%', marginTop: 5 },
   programListContent: { paddingBottom: 16, alignItems: 'center' },
-  emptyState: { textAlign: 'center', marginTop: 20, color: '#888' },
+  emptyState: { textAlign: 'center', marginTop: 20, color: colors.textSubtle },
   programGrid: { width: '100%', alignItems: 'center' },
   desktopProgramGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start' },
-  programCard: { width: '100%', maxWidth: 560, minHeight: 88, flexDirection: 'row', alignItems: 'stretch', backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 10, marginBottom: 10 },
+  programCard: { width: '100%', maxWidth: 560, minHeight: 88, flexDirection: 'row', alignItems: 'stretch', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10, marginBottom: 10 },
   desktopProgramCard: { width: '48%' },
   timeLine: { width: 76, alignItems: 'flex-start', paddingTop: 5, marginRight: 10 },
-  timeText: { color: '#FFF', fontWeight: 'bold', fontSize: 20 },
-  timelineLine: { width: 2, flex: 1, minHeight: 24, backgroundColor: '#EC2127', marginLeft: 7, marginTop: 5 },
+  timeText: { color: colors.text, fontWeight: 'bold', fontSize: 20 },
+  timelineLine: { width: 2, flex: 1, minHeight: 24, backgroundColor: colors.primary, marginLeft: 7, marginTop: 5 },
   programInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   programText: { flex: 1, justifyContent: 'center', minWidth: 0 },
-  programTitle: { fontSize: 15, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 5 },
-  programDetail: { fontSize: 12, color: '#aaa' },
+  programTitle: { fontSize: 15, fontWeight: 'bold', color: colors.text, marginBottom: 5 },
+  programDetail: { fontSize: 12, color: colors.textMuted },
   programThumb: { width: 68, height: 68, borderRadius: 6, marginLeft: 8 },
 });
