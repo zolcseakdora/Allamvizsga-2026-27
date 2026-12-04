@@ -12,6 +12,7 @@ import { useCountdown } from '@/src/hooks/use-countdown';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { eventDisplayTitle, formatEventDateRange } from '@/src/utils/event-labels';
+import { getEventVerificationImage } from '@/src/utils/event-profile';
 
 export default function App() {
   const { showToast } = useToast();
@@ -30,10 +31,7 @@ export default function App() {
 
   const userRole = profile?.role ?? UserRole.CSAPATTAG;
   const eventVerification = profile?.eventVerifications?.[eventType];
-  const legacyDiaknapokVerification = eventType === 'diaknapok' && !eventVerification
-    ? profile?.igazolas
-    : undefined;
-  const hasIgazolas = Boolean(eventVerification?.imageUrl || legacyDiaknapokVerification);
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
   const isVerified = eventVerification?.status === 'approved'
     || (!eventVerification && (profile?.isVerified ?? false));
   

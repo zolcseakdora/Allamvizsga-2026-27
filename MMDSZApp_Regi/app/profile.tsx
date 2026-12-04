@@ -10,6 +10,7 @@ import { useToast } from '@/src/context/ToastContext';
 import { useEventRole } from '@/src/hooks/use-event-role';
 import { useTeams } from '@/src/hooks/use-teams';
 import { UserRole } from '@/src/types/auth';
+import { getEventTeamId, getEventVerificationImage } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
 import { updateUserName, updateUserProfileImage } from '@/src/services/user-profile';
@@ -20,39 +21,39 @@ export default function ProfileRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const { user, profile } = useAuth();
-  const { eventType } = useEventSeason();
+  const { eventType, eventConfig } = useEventSeason();
   const eventRole = useEventRole();
   const { showToast } = useToast();
   const { getTeam } = useTeams();
   const [isUploading, setIsUploading] = useState(false);
   
-  const februtalisTeamId = profile?.eventMemberships?.februtalis?.teamId;
-  const [loadedFebrutalisTeam, setLoadedFebrutalisTeam] = useState<{ id: string; name: string } | null>(null);
+  const { organizerAssignsTeams } = eventConfig.features;
+  const assignedTeamId = organizerAssignsTeams ? getEventTeamId(profile, eventType) : '';
+  const [loadedAssignedTeam, setLoadedAssignedTeam] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
-    if (eventType !== 'februtalis' || !februtalisTeamId) return undefined;
+    if (!assignedTeamId) return undefined;
     let isCancelled = false;
-    getTeam(februtalisTeamId, 'februtalis')
+    getTeam(assignedTeamId, eventType)
       .then((team) => {
-        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: team?.name ?? '' });
+        if (!isCancelled) setLoadedAssignedTeam({ id: assignedTeamId, name: team?.name ?? '' });
       })
       .catch(() => {
-        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: '' });
+        if (!isCancelled) setLoadedAssignedTeam({ id: assignedTeamId, name: '' });
       });
     return () => {
       isCancelled = true;
     };
-  }, [eventType, februtalisTeamId, getTeam]);
+  }, [eventType, assignedTeamId, getTeam]);
 
-  const februtalisTeamName = loadedFebrutalisTeam?.id === februtalisTeamId
-    ? loadedFebrutalisTeam?.name || t('profile.unknownTeam')
+  const assignedTeamName = loadedAssignedTeam?.id === assignedTeamId
+    ? loadedAssignedTeam?.name || t('profile.unknownTeam')
     : '…';
-  const teamLabel = eventType === 'februtalis'
-    ? februtalisTeamId ? februtalisTeamName : t('profile.noFebrutalisTeam')
+  const teamLabel = organizerAssignsTeams
+    ? assignedTeamId ? assignedTeamName : t('profile.noFebrutalisTeam')
     : profile?.team ?? '';
   const eventVerification = profile?.eventVerifications?.[eventType];
-  const hasIgazolas = Boolean(eventVerification?.imageUrl
-    || (eventType === 'diaknapok' && !eventVerification && profile?.igazolas));
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
 
   const handleSaveName = async (name: string) => {
     if (!user) return false;

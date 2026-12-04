@@ -2,6 +2,7 @@ import { t } from 'i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
+import { EVENT_CONFIG, type EventConfig } from '@/src/constants/event-config';
 import diaknapok2027 from '@/data/events/diaknapok-2027.json';
 import februtalis2027 from '@/data/events/februtalis-2027.json';
 import {
@@ -19,6 +20,7 @@ import type { EventEdition, EventTheme } from '@/src/types/event';
 type EventSeasonContextValue = {
   season: EventSeason;
   eventType: EventSeason;
+  eventConfig: EventConfig;
   setEventType: (event: EventSeason) => void;
   actualEventType: EventSeason;
   edition: EventEdition | null;
@@ -175,6 +177,7 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
   const value = useMemo(() => ({
     season: eventType,
     eventType,
+    eventConfig: EVENT_CONFIG[eventType],
     setEventType,
     actualEventType,
     edition,

@@ -7,6 +7,7 @@ import { useTeams } from '@/src/hooks/use-teams';
 import { useSponsors } from '@/src/hooks/use-sponsors';
 import { useAuth } from '@/src/context/AuthContext';
 import { canRole, getEventRole } from '@/src/constants/roles';
+import { getEventTeamId } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { UserRole } from '@/src/types/auth';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
@@ -17,9 +18,7 @@ export default function TeamsRoute() {
   const { sponsors, refreshSponsors } = useSponsors();
   const { profile } = useAuth();
   const { eventType } = useEventSeason();
-  const currentTeamId = eventType === 'februtalis'
-    ? profile?.eventMemberships?.februtalis?.teamId
-    : undefined;
+  const currentTeamId = getEventTeamId(profile, eventType);
   const currentRole = getEventRole(profile, eventType);
   const canManageTeam = canRole(currentRole, 'inviteMembers');
 

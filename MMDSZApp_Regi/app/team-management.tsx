@@ -13,6 +13,7 @@ import { useTeams } from '@/src/hooks/use-teams';
 import { canRole, getEventRole } from '@/src/constants/roles';
 
 import { UserRole } from '@/src/types/auth';
+import { getEventTeamId } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
 import { normalizeTeamName } from '@/src/utils/team-name';
@@ -26,20 +27,14 @@ export default function TeamManagementRoute() {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { profile, isLoading } = useAuth();
-  const { eventType } = useEventSeason();
+  const { eventType, eventConfig } = useEventSeason();
+  const organizerAssignsTeams = eventConfig.features.organizerAssignsTeams;
   const { getTeam, saveTeam } = useTeams();
   const { sponsors, refreshSponsors, addSponsor, updateSponsor, deleteSponsor } = useSponsors();
-  const membership = eventType === 'februtalis'
-    ? profile?.eventMemberships?.februtalis
-    : undefined;
   const activeRole = getEventRole(profile, eventType);
-  const teamId = membership?.teamId;
-  const teamName = eventType === 'februtalis'
-    ? teamId ?? ''
-    : normalizeTeamName(profile?.team ?? '');
-  // Diáknapok: jóváhagyott kapitány/alkapitány; FebruTális: a főszervező által kijelölt csapatkapitány.
+  const teamName = getEventTeamId(profile, eventType);
   const canManageTeam = canRole(activeRole, 'inviteMembers')
-    && (eventType === 'februtalis' ? Boolean(teamId) : profile?.isVerified === true);
+    && (organizerAssignsTeams ? Boolean(teamName) : profile?.isVerified === true);
   const [teamDisplayName, setTeamDisplayName] = useState(teamName);
   const [teamDescription, setTeamDescription] = useState('');
   const [teamVideoLink, setTeamVideoLink] = useState('');
@@ -234,8 +229,7 @@ export default function TeamManagementRoute() {
       Alert.alert(t('alerts.inviteNotAllowed'));
       return;
     }
-    if (eventType === 'februtalis') {
-      // FebruTális-csapatba a besorolást a főszervező végzi (joinFebrutalisTeam).
+    if (organizerAssignsTeams) {
       Alert.alert(t('alerts.inviteNotAllowed'));
       return;
     }
@@ -268,7 +262,7 @@ export default function TeamManagementRoute() {
       await saveTeam(teamName, {
         description: teamDescription,
         videoLink: teamVideoLink,
-        ...(teamDisplayName && eventType === 'februtalis' ? { name: teamDisplayName } : {}),
+        ...(teamDisplayName && organizerAssignsTeams ? { name: teamDisplayName } : {}),
       }, eventType);
       Alert.alert(t('alerts.teamSaved'));
     } catch (error) {

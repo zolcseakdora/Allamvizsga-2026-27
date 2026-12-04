@@ -11,19 +11,20 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 export default function PhotoHuntRoute() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { eventType } = useEventSeason();
+  const { eventConfig } = useEventSeason();
+  const isAvailable = eventConfig.features.photoHunt;
   const { progress, uploadingTaskId, refresh, upload } = usePhotoHunt();
 
   useEffect(() => {
-    if (eventType === 'februtalis') {
+    if (!isAvailable) {
       router.replace('/games');
       return;
     }
     void refresh();
-  }, [eventType, refresh, router]);
+  }, [isAvailable, refresh, router]);
 
   const handleUpload = async (taskId: number) => {
-    if (eventType === 'februtalis') {
+    if (!isAvailable) {
       router.replace('/games');
       return;
     }
@@ -43,7 +44,7 @@ export default function PhotoHuntRoute() {
     }
   };
 
-  if (eventType === 'februtalis') return null;
+  if (!isAvailable) return null;
 
   return (
     <PhotoHuntScreen

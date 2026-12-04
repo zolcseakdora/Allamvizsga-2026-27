@@ -7,9 +7,9 @@ import { ManagementCard } from '@/src/components/admin/management-card';
 import { NotificationCard } from '@/src/components/admin/notification-card';
 import { ProgramFormCard } from '@/src/components/admin/program-form-card';
 import { VerificationCard } from '@/src/components/admin/verification-card';
+import { useEventSeason } from '@/src/context/EventSeasonContext';
 
 type AdminDashboardScreenProps = {
-  isFebrutalis: boolean;
   isFebrutalisOrganizer: boolean;
   isHeadOrganizer: boolean;
   autoLoadVerifications: boolean;
@@ -19,7 +19,6 @@ type AdminDashboardScreenProps = {
 };
 
 export function AdminDashboardScreen({
-  isFebrutalis,
   isFebrutalisOrganizer,
   isHeadOrganizer,
   autoLoadVerifications,
@@ -28,6 +27,7 @@ export function AdminDashboardScreen({
   onBack,
 }: AdminDashboardScreenProps) {
   const { t } = useTranslation();
+  const { eventConfig } = useEventSeason();
   const { width } = useWindowDimensions();
 
   return (
@@ -43,7 +43,7 @@ export function AdminDashboardScreen({
         <Text style={styles.title}>⚙️ {t('admin.title')}</Text>
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-          {!isFebrutalis && !isFebrutalisOrganizer && <CaptainCodeCard isHeadOrganizer={isHeadOrganizer} />}
+          {eventConfig.features.captainCode && !isFebrutalisOrganizer && <CaptainCodeCard isHeadOrganizer={isHeadOrganizer} />}
           <ManagementCard isFebrutalisOrganizer={isFebrutalisOrganizer} />
           <ProgramFormCard programId={programId} dayId={dayId} canDeleteDays={isHeadOrganizer} />
           {!isFebrutalisOrganizer && <NotificationCard />}

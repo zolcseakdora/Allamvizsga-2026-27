@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { FilterChip } from '@/src/components/controls/filter-chip';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import { UserRole } from '@/src/types/auth';
 
 export type OrganizerInviteRole = UserRole.SZERVEZO | UserRole.ZSURI;
@@ -24,15 +25,15 @@ export function InviteManagementScreen({
   const { t } = useTranslation();
   // A főszervező mindkét eseményre szervezőt vagy zsűrit hívhat meg; a szerver is csak ezt engedi.
   const options: OrganizerInviteRole[] = [UserRole.SZERVEZO, UserRole.ZSURI];
-  const isFebrutalis = eventType === 'februtalis';
+  const { labels } = EVENT_CONFIG[eventType];
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <View style={styles.wrapper}>
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Text style={styles.backText}>← {t('common.back')}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>✉️ {t(isFebrutalis ? 'inviteManagement.februtalisTitle' : 'inviteManagement.title')}</Text>
-        <Text style={styles.description}>{t(isFebrutalis ? 'inviteManagement.februtalisDescription' : 'inviteManagement.description')}</Text>
+        <Text style={styles.title}>✉️ {t(labels.inviteTitle)}</Text>
+        <Text style={styles.description}>{t(labels.inviteDescription)}</Text>
         <ScrollView contentContainerStyle={styles.card}>
           <Text style={styles.label}>{t('common.email')}</Text>
           <TextInput

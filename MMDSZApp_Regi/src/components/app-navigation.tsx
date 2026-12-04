@@ -14,6 +14,7 @@ import { useNotifications } from '@/src/hooks/use-notifications';
 import { navigationItemsForRole, type NavigationItem } from '@/src/constants/roles';
 import { EventSelector } from '@/src/components/event-selector';
 import { UserRole } from '@/src/types/auth';
+import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 
 function translatedRole(role: UserRole, t: (key: string) => string) {
   switch (role) {
@@ -105,11 +106,11 @@ export function AppNavigationHeader({ role }: { role: UserRole }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { logout, profile } = useAuth();
-  const { eventType } = useEventSeason();
+  const { eventConfig } = useEventSeason();
   const { unreadCount } = useNotifications();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const brandLabel = eventType === 'februtalis' ? t('navigation.brandFebrutalis') : t('navigation.brandDiaknapok');
+  const brandLabel = t(eventConfig.labels.brand);
 
   return (
     <View
@@ -201,20 +202,11 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   const pendingApprovalsCount = showsPendingApprovals && pendingApprovals?.eventType === eventType
     ? pendingApprovals.count
     : 0;
-  const isFebrutalisOrganizer = eventType === 'februtalis'
-    && profile?.eventMemberships?.februtalis?.role === UserRole.SZERVEZO
-    && profile.role !== UserRole.FOSZERVEZO;
-  const eventScopedItems = (items: NavigationItem[]) => isFebrutalisOrganizer
-    ? items.filter((item) => item.key !== 'users' && item.key !== 'invites')
-    : items;
-  const tabItems = navigationItemsForRole(role, 'tab', { februtalisOrganizer: isFebrutalisOrganizer });
-  const mainItems = navigationItemsForRole(role, 'main', { februtalisOrganizer: isFebrutalisOrganizer });
-  const organizingItems = eventScopedItems(
-    navigationItemsForRole(role, 'organizing', { februtalisOrganizer: isFebrutalisOrganizer }),
-  );
-  const moreItems = eventScopedItems(
-    navigationItemsForRole(role, 'more', { februtalisOrganizer: isFebrutalisOrganizer }),
-  );
+  const navigationOptions = { eventOnlyOrganizer: isEventOnlyOrganizer(profile, eventType) };
+  const tabItems = navigationItemsForRole(role, 'tab', navigationOptions);
+  const mainItems = navigationItemsForRole(role, 'main', navigationOptions);
+  const organizingItems = navigationItemsForRole(role, 'organizing', navigationOptions);
+  const moreItems = navigationItemsForRole(role, 'more', navigationOptions);
 
   useEffect(() => {
     if (!showsPendingApprovals) return undefined;
@@ -320,12 +312,9 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
   const { eventType } = useEventSeason();
   const { pendingUsers, refreshPendingUsers } = usePendingUsers();
   const pendingApprovalsCount = pendingUsers.filter((user) => !user.isVerified).length;
-  const isFebrutalisOrganizer = eventType === 'februtalis'
-    && profile?.eventMemberships?.februtalis?.role === UserRole.SZERVEZO
-    && profile.role !== UserRole.FOSZERVEZO;
   const items = navigationItemsForRole(role, 'more', {
-    februtalisOrganizer: isFebrutalisOrganizer,
-  }).filter((item) => !isFebrutalisOrganizer || (item.key !== 'users' && item.key !== 'invites'));
+    eventOnlyOrganizer: isEventOnlyOrganizer(profile, eventType),
+  });
 
   useFocusEffect(useCallback(() => {
     if (role !== UserRole.FOSZERVEZO) return undefined;

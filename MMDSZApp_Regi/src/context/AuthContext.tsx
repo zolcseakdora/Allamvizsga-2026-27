@@ -8,6 +8,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import * as authService from '@/src/services/auth';
 import { createFebrutalisRegistration } from '@/src/services/event-registrations';
@@ -112,7 +113,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   };
 
   const registerForEvent = async (eventType: EventSeason, teamName: string) => {
-    if (eventType !== 'februtalis') {
+    if (!EVENT_CONFIG[eventType].features.inAppRegistration) {
       throw new Error(t('errors.unsupportedEventType'));
     }
 

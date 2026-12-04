@@ -9,15 +9,14 @@ import { useGalleryNavigation } from '@/src/context/GalleryNavigationContext';
 import { useGallery } from '@/src/hooks/use-gallery';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
-import { FEBRUTALIS_GALLERY_FOLDERS, GALLERY_FOLDERS } from '@/src/constants/gallery';
 
 export default function GalleryFolderRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const { folder } = useLocalSearchParams<{ folder: string }>();
   const { profile } = useAuth();
-  const { eventType } = useEventSeason();
-  const folders = eventType === 'februtalis' ? FEBRUTALIS_GALLERY_FOLDERS : GALLERY_FOLDERS;
+  const { eventType, eventConfig } = useEventSeason();
+  const folders = eventConfig.galleryFolders;
   const { setImageIds } = useGalleryNavigation();
   const {
     images,

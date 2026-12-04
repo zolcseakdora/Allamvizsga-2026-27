@@ -3,12 +3,13 @@ import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWind
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import type { GalleryFolder } from '@/src/constants/event-config';
 import { GALLERY_FOLDERS } from '@/src/constants/gallery';
 import type { GalleryImage } from '@/src/types/gallery';
 
 type GalleryScreenProps = {
   selectedFolder: string | null;
-  folders?: typeof GALLERY_FOLDERS;
+  folders?: GalleryFolder[];
   images: GalleryImage[];
   folderCounts: Record<string, number>;
   imageCount: number;

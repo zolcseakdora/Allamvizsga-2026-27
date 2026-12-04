@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/src/context/AuthContext';
-import { FEBRUTALIS_GAMES, GAMES } from '@/src/constants/games';
 import { GameDetailScreen } from '@/src/screens/game-detail-screen';
 import { UserRole } from '@/src/types/auth';
 import { goBackOrHome } from '@/src/utils/navigation';
@@ -9,8 +8,8 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 export default function GameDetailRoute() {
   const router = useRouter();
   const { profile } = useAuth();
-  const { eventType } = useEventSeason();
-  const games = eventType === 'februtalis' ? FEBRUTALIS_GAMES : GAMES;
+  const { eventConfig } = useEventSeason();
+  const games = eventConfig.games;
   const { folder, gameId } = useLocalSearchParams<{ folder: string; gameId: string }>();
 
   const game = folder === 'games'

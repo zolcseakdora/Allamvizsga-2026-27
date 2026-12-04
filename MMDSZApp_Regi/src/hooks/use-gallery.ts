@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
 
-import { FEBRUTALIS_GALLERY_FOLDERS, GALLERY_FOLDERS } from '@/src/constants/gallery';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { useAuth } from '@/src/context/AuthContext';
 import {
@@ -70,7 +70,7 @@ export function useGallery(eventType: EventSeason = 'diaknapok') {
   }, [eventType]);
 
   const getFolderCounts = useCallback(async () => {
-    const folders = eventType === 'februtalis' ? FEBRUTALIS_GALLERY_FOLDERS : GALLERY_FOLDERS;
+    const folders = EVENT_CONFIG[eventType].galleryFolders;
     const entries = await Promise.all(folders.map(async (folder) => (
       [folder.id, await getFolderImageCount(folder.id, eventType)] as const
     )));

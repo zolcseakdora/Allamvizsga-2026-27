@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { Sponsor } from '@/src/types/sponsor';
 import type { Team } from '@/src/types/team';
 import { normalizeTeamName, teamNameKey } from '@/src/utils/team-name';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 type TeamsScreenProps = {
@@ -40,6 +41,7 @@ export function TeamsScreen({
 }: TeamsScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
+  const { features, labels } = EVENT_CONFIG[eventType];
   const columns = width >= 1200 ? 4 : width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const uniqueTeams = new Map<string, Team>();
   const sponsorsByTeam = new Map<string, Sponsor[]>();
@@ -85,7 +87,7 @@ export function TeamsScreen({
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         >
-          {eventType === 'februtalis' && currentTeamId && (
+          {features.organizerAssignsTeams && currentTeamId && (
             <Text style={styles.registrationTitle}>
               {t('teams.yourFebrutalisTeam', {
                 team: teams.find((team) => team.id === currentTeamId)?.name ?? '',
@@ -95,7 +97,7 @@ export function TeamsScreen({
           <View style={styles.grid}>
             {visibleTeams.length === 0 ? (
               <Text style={styles.emptyState}>
-                {t(eventType === 'februtalis' ? 'admin.noRegisteredFebrutalisTeams' : 'teams.empty')}
+                {t(labels.teamsEmpty)}
               </Text>
             ) : (
               visibleTeams.map((team) => {

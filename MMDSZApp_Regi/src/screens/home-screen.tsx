@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FeaturedPrograms } from '@/src/components/featured-programs';
 import { FebrutalisRegistrationCard } from '@/src/components/februtalis-registration-card';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 type HomeScreenProps = {
@@ -66,7 +67,7 @@ export function HomeScreen({
             {statusLabel ? <Text style={styles.countdownStatus}>{statusLabel}</Text> : null}
           </View>
 
-          {eventType === 'februtalis' && <FebrutalisRegistrationCard />}
+          {EVENT_CONFIG[eventType].features.inAppRegistration && <FebrutalisRegistrationCard />}
 
           <FeaturedPrograms />
 

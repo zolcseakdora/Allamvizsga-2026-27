@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { UserRole } from '@/src/types/auth';
 import type { RegisteredUser } from '@/src/types/admin-user';
 import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrationRole } from '@/src/utils/registration-review';
+import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 
 type RegisteredUsersScreenProps = {
@@ -33,6 +34,7 @@ export function RegisteredUsersScreen({
 }: RegisteredUsersScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
+  const { features, labels } = EVENT_CONFIG[eventType];
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <View style={styles.wrapper}>
@@ -46,11 +48,10 @@ export function RegisteredUsersScreen({
             ? <Text style={styles.error}>{t('users.loadError', { message: error })}</Text>
             : isLoading
               ? <Text style={styles.emptyState}>{t('common.loading')}</Text>
-              : eventType === 'februtalis' && users.length === 0
-                ? <Text style={styles.emptyState}>{t('users.emptyFebrutalis')}</Text>
+              : labels.usersEmpty && users.length === 0
+                ? <Text style={styles.emptyState}>{t(labels.usersEmpty)}</Text>
                 : users.map((user) => {
-                  // A regisztrációs jóváhagyás csak a Diáknapokra vonatkozik.
-                  const pending = eventType === 'diaknapok' && isRegistrationReviewPending(user);
+                  const pending = features.registrationReview && isRegistrationReviewPending(user);
                   const requestedRole = requestedRegistrationRole(user) as UserRole | undefined;
                   const isBusy = reviewingUserId === user.id;
                   return (
@@ -59,11 +60,11 @@ export function RegisteredUsersScreen({
                       {user.email ? <Text style={styles.detail}>{user.email}</Text> : null}
                       <Text style={styles.detail}>{t('users.currentRole', { role: translateRole(user.role, t) })}</Text>
                       {pending && <Text style={styles.requested}>{t('users.requestedRole', { role: translateRole(requestedRole, t) })}</Text>}
-                      {eventType === 'diaknapok' && (
+                      {features.registrationReview && (
                         <Text style={styles.detail}>{t('users.registrationStatus', { status: t(registrationStatusKey(user)) })}</Text>
                       )}
                       {user.requestedTeamName ? <Text style={styles.detail}>{t('users.requestedTeam', { team: user.requestedTeamName })}</Text> : null}
-                      {eventType === 'februtalis' && user.teamName ? (
+                      {features.organizerAssignsTeams && user.teamName ? (
                         <Text style={styles.detail}>{t('users.eventTeam', { team: user.teamName })}</Text>
                       ) : null}
                       <Text style={[styles.document, { color: user.igazolas ? '#27AE60' : '#EC2127' }]}>
@@ -79,7 +80,7 @@ export function RegisteredUsersScreen({
                           </TouchableOpacity>
                         </View>
                       )}
-                      {eventType === 'februtalis' && user.teamKey ? (
+                      {features.organizerAssignsTeams && user.teamKey ? (
                         user.isVerified
                           ? (
                             <TouchableOpacity

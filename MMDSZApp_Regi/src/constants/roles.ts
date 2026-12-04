@@ -83,14 +83,17 @@ export function canRole(role: UserRole | undefined, permission: Permission) {
   return role !== undefined && can[permission].includes(role);
 }
 
+const HIDDEN_FOR_EVENT_ONLY_ORGANIZER = ['users', 'invites'];
+
 export function navigationItemsForRole(
   role: UserRole | undefined,
   group: NavigationItem['mobile'] | NavigationItem['desktop'],
-  options: { februtalisOrganizer?: boolean } = {},
+  options: { eventOnlyOrganizer?: boolean } = {},
 ) {
   return navigationItems.filter((item) => (
     item[group === 'tab' || group === 'more' ? 'mobile' : 'desktop'] === group
     && role !== undefined
-    && (item.roles.includes(role) || (item.key === 'admin' && options.februtalisOrganizer === true))
+    && (item.roles.includes(role) || (item.key === 'admin' && options.eventOnlyOrganizer === true))
+    && !(options.eventOnlyOrganizer && HIDDEN_FOR_EVENT_ONLY_ORGANIZER.includes(item.key))
   ));
 }

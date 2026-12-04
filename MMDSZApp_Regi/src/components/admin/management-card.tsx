@@ -9,8 +9,8 @@ import { useTeamManagement } from '@/src/hooks/admin/use-team-management';
 export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganizer: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { eventType } = useEventSeason();
-  const isFebrutalis = eventType === 'februtalis';
+  const { eventType, eventConfig } = useEventSeason();
+  const canEditTeams = !eventConfig.features.organizerAssignsTeams;
   const { teams, normalizeTeamNames, confirmDeleteTeam } = useTeamManagement(eventType);
 
   return (
@@ -32,7 +32,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           </TouchableOpacity>
         </>
       )}
-      {!isFebrutalis && (
+      {canEditTeams && (
         <TouchableOpacity style={adminCardStyles.outlineButton} onPress={() => void normalizeTeamNames()}>
           <Text style={adminCardStyles.outlineButtonText}>🧹 {t('admin.normalizeUserTeamNames')}</Text>
         </TouchableOpacity>
@@ -40,14 +40,14 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
       <Text style={adminCardStyles.sectionSubtitle}>{t('admin.manageTeams')}</Text>
       {teams.length === 0 ? (
         <Text style={adminCardStyles.emptyState}>
-          {t(isFebrutalis ? 'admin.noRegisteredFebrutalisTeams' : 'admin.noTeams')}
+          {t(eventConfig.labels.adminTeamsEmpty)}
         </Text>
       ) : (
         <View style={styles.teamList}>
           {teams.map((team) => (
             <View key={team.id} style={styles.teamRow}>
               <Text style={styles.teamName}>{team.name || team.id}</Text>
-              {!isFebrutalis && (
+              {canEditTeams && (
                 <TouchableOpacity style={styles.deleteButton} onPress={() => confirmDeleteTeam(team)}>
                   <Text style={styles.deleteButtonText}>{t('admin.deleteTeam')}</Text>
                 </TouchableOpacity>
@@ -62,7 +62,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           onPress={() => router.push('/invites')}
         >
           <Text style={adminCardStyles.outlineButtonText}>
-            ✉️ {t(isFebrutalis ? 'inviteManagement.februtalisTitle' : 'admin.invites')}
+            ✉️ {t(eventConfig.labels.adminInvitesButton)}
           </Text>
         </TouchableOpacity>
       )}

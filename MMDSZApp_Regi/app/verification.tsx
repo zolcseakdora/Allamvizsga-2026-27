@@ -9,6 +9,7 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
+import { getEventVerificationImage } from '@/src/utils/event-profile';
 
 export default function VerificationRoute() {
   const { t } = useTranslation();
@@ -20,9 +21,7 @@ export default function VerificationRoute() {
   const [isResendingEmail, setIsResendingEmail] = useState(false);
   const [isUploadingIgazolas, setIsUploadingIgazolas] = useState(false);
 
-  const eventVerification = profile?.eventVerifications?.[eventType];
-  const hasIgazolas = Boolean(eventVerification?.imageUrl
-    || (eventType === 'diaknapok' && !eventVerification && profile?.igazolas));
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
   const emailVerified = user?.emailVerified ?? false;
 
   const handleLogout = async () => {
