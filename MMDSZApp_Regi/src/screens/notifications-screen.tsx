@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Notification } from '@/src/hooks/use-notifications';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type NotificationsScreenProps = {
   notifications: Notification[];
@@ -38,7 +39,7 @@ export function NotificationsScreen({
       <View style={styles.webWrapper}>
         <View style={styles.headerRow}>
           {width < 900 && <TouchableOpacity onPress={onBack}>
-            <Text style={styles.backText}>← {t('common.back')}</Text>
+            <Text style={screenStyles.backText}>← {t('common.back')}</Text>
           </TouchableOpacity>}
         </View>
         <Text style={styles.title}>🔔 {t('notifications.title')}</Text>
@@ -87,7 +88,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 600, flex: 1, padding: 20 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
   title: { fontSize: 21, fontWeight: 'bold', color: colors.primary, marginVertical: 15, textAlign: 'center' },
   scroll: { width: '100%' },
   notificationCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 15, marginBottom: 12 },

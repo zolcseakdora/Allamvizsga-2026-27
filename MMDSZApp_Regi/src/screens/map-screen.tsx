@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { MapPoint } from '@/src/hooks/use-map-points';
 import { buildMapHtml } from '@/src/utils/map-html';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type MapScreenProps = {
   points: MapPoint[];
@@ -19,11 +20,11 @@ export function MapScreen({ points, onBack, onRefresh }: MapScreenProps) {
   const mapHtml = useMemo(() => buildMapHtml(points), [points]);
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={styles.webWrapper}>
-        <View style={styles.headerRow}>
-          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={styles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
-          <TouchableOpacity onPress={onRefresh}><Text style={styles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={screenStyles.webWrapper}>
+        <View style={screenStyles.headerRow}>
+          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={screenStyles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
+          <TouchableOpacity onPress={onRefresh}><Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
         </View>
         <Text style={styles.title}>🗺️ {t('map.title')}</Text>
         <View style={styles.mapCard}>
@@ -46,11 +47,6 @@ export function MapScreen({ points, onBack, onRefresh }: MapScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 10 },
   mapCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
   mapFrame: { borderWidth: 0, borderRadius: 10 },

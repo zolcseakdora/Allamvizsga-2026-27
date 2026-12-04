@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { UserRole } from '@/src/types/auth';
 import { roleLabel } from '@/src/utils/role-label';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type ProfileScreenProps = {
   name: string;
@@ -53,11 +54,11 @@ export function ProfileScreen({
   const translatedRole = roleLabel(role, t);
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
       <View style={styles.webWrapper}>
         {width < 900 && (
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <Text style={styles.backButtonText}>← {t('profile.back')}</Text>
+            <Text style={screenStyles.backText}>← {t('profile.back')}</Text>
           </TouchableOpacity>
         )}
         <Text style={styles.title}>👤 {t('profile.title')}</Text>
@@ -103,10 +104,8 @@ export function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1000, flex: 1, padding: 24, alignSelf: 'flex-start' },
   backButton: { marginBottom: 15 },
-  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
   scrollContent: { alignItems: 'center', paddingVertical: 10 },
   avatarContainer: { width: 90, height: 90, borderRadius: 45, backgroundColor: colors.surface, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.primary, overflow: 'hidden', marginBottom: 5 },

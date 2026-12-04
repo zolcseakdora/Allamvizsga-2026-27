@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/src/context/AuthContext';
 import { UserRole } from '@/src/types/auth';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type VerificationPendingScreenProps = {
   hasIgazolas: boolean;
@@ -37,7 +38,7 @@ export function VerificationPendingScreen({
   const requiresStudentId = !pendingStaff;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={screenStyles.container}>
       <View style={styles.webWrapper}>
         <View style={styles.card}>
           <Text style={styles.title}>⏳ {t('verification.title')}</Text>
@@ -91,7 +92,6 @@ export function VerificationPendingScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 450, flex: 1, padding: 20, justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15 },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.warning, marginBottom: 6, textAlign: 'center', letterSpacing: 1 },

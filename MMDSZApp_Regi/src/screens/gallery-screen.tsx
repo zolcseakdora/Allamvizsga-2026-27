@@ -7,6 +7,7 @@ import type { GalleryFolder } from '@/src/constants/event-config';
 import { GALLERY_FOLDERS } from '@/src/constants/gallery';
 import type { GalleryImage } from '@/src/types/gallery';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type GalleryScreenProps = {
   selectedFolder: string | null;
@@ -60,25 +61,25 @@ export function GalleryScreen({
   const folderCardWidth = `${100 / folderCardColumns - 1.5}%` as `${number}%`;
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={[styles.webWrapper, width < 900 && styles.mobileWebWrapper]}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={[screenStyles.webWrapper, width < 900 && screenStyles.mobileWebWrapper]}>
         <View style={styles.headerRow}>
           {selectedFolder ? (
             <TouchableOpacity onPress={onBack} accessibilityRole="button">
-              <Text style={styles.backButtonText}>← {t('common.back')}</Text>
+              <Text style={screenStyles.backText}>← {t('common.back')}</Text>
             </TouchableOpacity>
           ) : <View />}
           {selectedFolder ? (
             <TouchableOpacity onPress={() => onRefresh(selectedFolder)} accessibilityRole="button">
-              <Text style={styles.refreshButtonText}>🔄 {t('common.refresh')}</Text>
+              <Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
 
         {!selectedFolder ? (
           <>
-            <Text style={[styles.title, width < 900 && styles.mobileTitle]}>📸 {t('gallery.title')}</Text>
-            <Text style={styles.subtitle}>{t('gallery.chooseFolder')}</Text>
+            <Text style={[styles.title, width < 900 && screenStyles.mobileTitle]}>📸 {t('gallery.title')}</Text>
+            <Text style={screenStyles.subtitle}>{t('gallery.chooseFolder')}</Text>
             <ScrollView
               style={styles.folderList}
               contentContainerStyle={styles.folderGrid}
@@ -179,15 +180,8 @@ export function GalleryScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, minHeight: 22 },
-  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refreshButtonText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
-  mobileTitle: { marginTop: 0 },
-  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
   folderList: { flex: 1, width: '100%', marginTop: 10 },
   folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 16 },
   folderCard: { height: 160, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },

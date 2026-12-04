@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { GalleryImage } from '@/src/types/gallery';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type GalleryImageScreenProps = {
   image: GalleryImage | null;
@@ -91,7 +92,7 @@ export function GalleryImageScreen({
         <ScrollView style={styles.detailScroll} contentContainerStyle={styles.detailContent} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <TouchableOpacity onPress={onBack} accessibilityRole="button">
-              <Text style={styles.backButtonText}>← {t('galleryImage.back')}</Text>
+              <Text style={screenStyles.backText}>← {t('galleryImage.back')}</Text>
             </TouchableOpacity>
             {canManageGallery && (
               <TouchableOpacity onPress={onDeleteImage} accessibilityRole="button">
@@ -158,7 +159,6 @@ const styles = StyleSheet.create({
   detailScroll: { width: '100%' },
   detailContent: { alignItems: 'center', paddingBottom: 12 },
   header: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  backButtonText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
   deleteButtonText: { color: colors.dangerText, fontSize: 15, fontWeight: 'bold' },
   imageFrame: { width: '100%', maxHeight: '80%', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.backgroundDeep },
   fullScreenImage: { width: '100%', height: '100%' },

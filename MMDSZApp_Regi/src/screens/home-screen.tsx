@@ -7,6 +7,7 @@ import { FebrutalisRegistrationCard } from '@/src/components/februtalis-registra
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type HomeScreenProps = {
   eventType: EventSeason;
@@ -57,7 +58,7 @@ export function HomeScreen({
   const statusLabel = statusLabelKey ? t(statusLabelKey) : '';
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
       <View style={styles.webWrapper}>
         <ScrollView
           contentContainerStyle={[styles.scrollContainer, !isDesktop && styles.mobileScrollContainer]}
@@ -81,7 +82,7 @@ export function HomeScreen({
           {!emailVerified && (
             <View style={styles.emailWarningCard}>
               <Text style={styles.emailWarningTitle}>⚠️ {t('verification.emailWarning')}</Text>
-              <Text style={styles.cardText}>{t('verification.emailPending')}</Text>
+              <Text style={screenStyles.cardText}>{t('verification.emailPending')}</Text>
               <TouchableOpacity
                 style={styles.outlineButton}
                 onPress={onResendVerificationEmail}
@@ -105,7 +106,7 @@ export function HomeScreen({
 
           {showIgazolasUpload && (
             <View style={styles.studentCard}>
-              <Text style={styles.cardTitle}>🎓 {t('home.studentCard')}</Text>
+              <Text style={screenStyles.cardTitle}>🎓 {t('home.studentCard')}</Text>
               {hasIgazolas ? (
                 <>
                   <Text style={styles.eventName}>{eventName}</Text>
@@ -131,7 +132,6 @@ export function HomeScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1200, flex: 1, paddingHorizontal: 24, alignSelf: 'flex-start' },
   scrollContainer: { flexGrow: 1, paddingVertical: 24, paddingBottom: 36 },
   mobileScrollContainer: { paddingTop: 12, paddingBottom: 16 },
@@ -145,8 +145,6 @@ const styles = StyleSheet.create({
   timeBox: { backgroundColor: colors.background, borderRadius: 8, padding: 8, width: '30%', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   timeValue: { color: colors.primary, fontSize: 18, fontWeight: 'bold' },
   timeLabel: { color: colors.text, fontSize: 11 },
-  cardTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
-  cardText: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
   studentCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15, alignItems: 'center' },
   verificationStatus: { fontWeight: 'bold', marginTop: 5 },
   eventName: { color: colors.textMuted, fontSize: 12, marginBottom: 6 },

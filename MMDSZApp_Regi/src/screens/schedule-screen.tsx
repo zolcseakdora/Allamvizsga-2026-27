@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import { EVENT_DAYS, WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type ScheduleProgram = {
   id: string;
@@ -58,11 +59,11 @@ export function ScheduleScreen({
   ));
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={[styles.webWrapper, width < 900 && styles.mobileWebWrapper]}>
-        <View style={styles.headerRow}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={[screenStyles.webWrapper, width < 900 && screenStyles.mobileWebWrapper]}>
+        <View style={screenStyles.headerRow}>
           <TouchableOpacity onPress={onRefresh}>
-            <Text style={styles.refreshText}>🔄 {t('common.refresh')}</Text>
+            <Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text>
           </TouchableOpacity>
           {isAdmin && onCreateProgram && (
             <TouchableOpacity style={styles.createButton} onPress={onCreateProgram}>
@@ -70,7 +71,7 @@ export function ScheduleScreen({
             </TouchableOpacity>
           )}
         </View>
-        <Text style={[styles.title, width < 900 && styles.mobileTitle]}>📅 {t('programs.title')}</Text>
+        <Text style={[styles.title, width < 900 && screenStyles.mobileTitle]}>📅 {t('programs.title')}</Text>
 
         <View style={styles.filterContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterContent}>
@@ -124,16 +125,9 @@ export function ScheduleScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   createButton: { backgroundColor: colors.primary, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 13 },
   createButtonText: { color: colors.text, fontWeight: 'bold', fontSize: 13 },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'left', letterSpacing: 1, marginTop: 15 },
-  mobileTitle: { marginTop: 0 },
   filterContainer: { height: 45, marginVertical: 8, justifyContent: 'center' },
   filterContent: { paddingVertical: 4 },
   programList: { flex: 1, width: '100%', marginTop: 5 },

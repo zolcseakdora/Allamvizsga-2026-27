@@ -8,6 +8,7 @@ import { isRegistrationReviewPending, registrationStatusKey, requestedRegistrati
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type RegisteredUsersScreenProps = {
   users: RegisteredUser[];
@@ -52,8 +53,8 @@ export function RegisteredUsersScreen({
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
       <View style={styles.wrapper}>
         <View style={styles.header}>
-          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={styles.back}>← {t('common.back')}</Text></TouchableOpacity>}
-          <TouchableOpacity onPress={onRefresh}><Text style={styles.refresh}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
+          {width < 900 && <TouchableOpacity onPress={onBack}><Text style={screenStyles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
+          <TouchableOpacity onPress={onRefresh}><Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
         </View>
         <Text style={styles.title}>👥 {t('users.title')}</Text>
         <ScrollView style={styles.list}>
@@ -118,8 +119,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   wrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  back: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refresh: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginTop: 15 },
   list: { width: '100%', marginTop: 10 },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 14, marginBottom: 10 },

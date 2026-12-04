@@ -8,6 +8,7 @@ import { normalizeTeamName, teamNameKey } from '@/src/utils/team-name';
 import { EVENT_CONFIG } from '@/src/constants/event-config';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { colors, teamPlaceholderColors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type TeamsScreenProps = {
   teams: Team[];
@@ -72,13 +73,13 @@ export function TeamsScreen({
   const visibleTeams = [...uniqueTeams.values()];
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={[styles.webWrapper, width < 900 && styles.mobileWebWrapper]}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={onRefresh}><Text style={styles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={[screenStyles.webWrapper, width < 900 && screenStyles.mobileWebWrapper]}>
+        <View style={screenStyles.headerRow}>
+          <TouchableOpacity onPress={onRefresh}><Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
         </View>
-        <Text style={[styles.title, width < 900 && styles.mobileTitle]}>🛡️ {t('teams.title')}</Text>
-        <Text style={styles.subtitle}>{t('teams.instruction')}</Text>
+        <Text style={[styles.title, width < 900 && screenStyles.mobileTitle]}>🛡️ {t('teams.title')}</Text>
+        <Text style={screenStyles.subtitle}>{t('teams.instruction')}</Text>
         {canManageTeam && (
           <TouchableOpacity style={styles.manageButton} onPress={onOpenTeamManagement}>
             <Text style={styles.manageButtonText}>⚙️ {t('teams.manageTeam')}</Text>
@@ -153,15 +154,7 @@ export function TeamsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  mobileWebWrapper: { paddingTop: 12, paddingHorizontal: 12, paddingBottom: 0 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.primary, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
-  mobileTitle: { marginTop: 0 },
-  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
   manageButton: { backgroundColor: colors.primary, padding: 12, borderRadius: 8, alignItems: 'center' },
   registrationTitle: { color: colors.text, fontWeight: '700', textAlign: 'center', marginBottom: 10 },
   manageButtonText: { color: colors.text, fontWeight: 'bold' },

@@ -7,6 +7,7 @@ import { FilterChip } from '@/src/components/controls/filter-chip';
 import { UserRole } from '@/src/types/auth';
 import type { Sponsor } from '@/src/types/sponsor';
 import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type TeamManagementScreenProps = {
   teamName: string;
@@ -75,27 +76,27 @@ export function TeamManagementScreen({
   const isDesktop = width >= 900;
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
       <View style={styles.webWrapper}>
-        <View style={styles.headerRow}>
-          {!isDesktop && <TouchableOpacity onPress={onBack}><Text style={styles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
-          <TouchableOpacity onPress={onRefresh}><Text style={styles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
+        <View style={screenStyles.headerRow}>
+          {!isDesktop && <TouchableOpacity onPress={onBack}><Text style={screenStyles.backText}>← {t('common.back')}</Text></TouchableOpacity>}
+          <TouchableOpacity onPress={onRefresh}><Text style={screenStyles.refreshText}>🔄 {t('common.refresh')}</Text></TouchableOpacity>
         </View>
         <Text style={[styles.title, isDesktop && styles.desktopTitle]}>🛡️ {teamName ? t('teamManagement.title', { teamName: teamName.toUpperCase() }) : t('teamManagement.fallbackTitle')}</Text>
-        <Text style={styles.subtitle}>{t('teamManagement.subtitle')}</Text>
+        <Text style={screenStyles.subtitle}>{t('teamManagement.subtitle')}</Text>
 
         <ScrollView style={styles.scroll} contentContainerStyle={isDesktop ? styles.desktopColumns : undefined} showsVerticalScrollIndicator={false}>
           <View style={[styles.teamColumn, isDesktop && styles.desktopColumn]}>
             <View style={styles.imageRow}>
               <View style={styles.imageColumn}>
-                <Text style={styles.cardTitle}>{t('teamManagement.logo')}</Text>
+                <Text style={screenStyles.cardTitle}>{t('teamManagement.logo')}</Text>
                 <TouchableOpacity onPress={() => onUploadTeamImage('logo')} style={styles.logoPlaceholder} disabled={uploadingImage !== null}>
                   {teamLogo ? <Image source={{ uri: teamLogo }} style={styles.teamLogo} /> : <Text style={styles.placeholderText}>📷</Text>}
                 </TouchableOpacity>
                 {uploadingImage === 'logo' && <Text style={styles.placeholderText}>{t('common.uploading')}</Text>}
               </View>
               <View style={styles.imageColumn}>
-                <Text style={styles.cardTitle}>{t('teamManagement.flag')}</Text>
+                <Text style={screenStyles.cardTitle}>{t('teamManagement.flag')}</Text>
                 <TouchableOpacity onPress={() => onUploadTeamImage('flag')} style={styles.flagPlaceholder} disabled={uploadingImage !== null}>
                   {teamFlag ? <Image source={{ uri: teamFlag }} style={styles.teamFlag} /> : <Text style={styles.placeholderText}>🚩</Text>}
                 </TouchableOpacity>
@@ -104,7 +105,7 @@ export function TeamManagementScreen({
             </View>
 
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>{t('teamManagement.description')}</Text>
+              <Text style={screenStyles.cardTitle}>{t('teamManagement.description')}</Text>
               <TextInput style={styles.descriptionInput} placeholder={t('teamManagement.descriptionPlaceholder')} placeholderTextColor={colors.textSubtle} multiline value={teamDescription} onChangeText={onDescriptionChange} />
               <Text style={styles.videoLabel}>{t('teamManagement.videoLink')}</Text>
               <TextInput style={styles.input} placeholder="https://..." placeholderTextColor={colors.textSubtle} value={teamVideoLink} onChangeText={onVideoLinkChange} />
@@ -114,7 +115,7 @@ export function TeamManagementScreen({
 
           <View style={[styles.teamColumn, isDesktop && styles.desktopColumn]}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>🤝 {t('teamManagement.sponsors')}</Text>
+              <Text style={screenStyles.cardTitle}>🤝 {t('teamManagement.sponsors')}</Text>
               <TextInput
                 style={styles.input}
                 placeholder={t('teamManagement.sponsorNamePlaceholder')}
@@ -154,7 +155,7 @@ export function TeamManagementScreen({
                 </TouchableOpacity>
               )}
               {sponsors.length === 0 ? (
-                <Text style={styles.cardText}>{t('teamManagement.noSponsors')}</Text>
+                <Text style={screenStyles.cardText}>{t('teamManagement.noSponsors')}</Text>
               ) : (
                 <View style={styles.sponsorList}>
                   {sponsors.map((sponsor) => (
@@ -184,8 +185,8 @@ export function TeamManagementScreen({
             </View>
 
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>✉️ {t('teamManagement.inviteTitle')}</Text>
-              <Text style={styles.cardText}>{t('teamManagement.inviteDescription')}</Text>
+              <Text style={screenStyles.cardTitle}>✉️ {t('teamManagement.inviteTitle')}</Text>
+              <Text style={screenStyles.cardText}>{t('teamManagement.inviteDescription')}</Text>
               <TextInput
                 style={styles.inviteInput}
                 placeholder="tag@email.com"
@@ -222,14 +223,9 @@ export function TeamManagementScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', alignItems: 'center' },
   webWrapper: { width: '100%', maxWidth: 1000, flex: 1, padding: 24, alignSelf: 'flex-start' },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  backText: { color: colors.primary, fontSize: 16, fontWeight: 'bold' },
-  refreshText: { color: colors.success, fontSize: 15, fontWeight: 'bold' },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.primary, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   desktopTitle: { textAlign: 'left', fontWeight: '800', letterSpacing: 0.5 },
-  subtitle: { fontSize: 13, color: colors.textMuted, marginBottom: 20, textAlign: 'center' },
   scroll: { width: '100%' },
   desktopColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: 20, paddingBottom: 24 },
   teamColumn: { width: '100%' },
@@ -242,8 +238,6 @@ const styles = StyleSheet.create({
   teamFlag: { width: '100%', height: '100%', borderRadius: 8 },
   placeholderText: { color: colors.textMuted, fontSize: 24 },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15 },
-  cardTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
-  cardText: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
   descriptionInput: { height: 80, textAlignVertical: 'top', borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginBottom: 12, backgroundColor: colors.surface, color: colors.text },
   videoLabel: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6, marginTop: 10 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 12, marginBottom: 12, backgroundColor: colors.surface, color: colors.text },
