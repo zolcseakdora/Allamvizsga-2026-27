@@ -78,13 +78,14 @@ async function redeemPendingInvite(
   }
 
   const redeemInvite = httpsCallable<
-    { name: string },
+    { name?: string },
     { status: 'none' } | { status: 'accepted'; team: string; eventType?: 'februtalis' }
   >(functions, 'redeemInvite');
 
-  const result = await redeemInvite({
-    name: user.displayName ?? '',
-  });
+  // A szerver az üres nevet elutasítja ("Érvénytelen név"), a hiányzót viszont
+  // elfogadja, ezért nevet csak akkor küldünk, ha a fióknak van megjelenített neve.
+  const displayName = user.displayName?.trim();
+  const result = await redeemInvite(displayName ? { name: displayName } : {});
 
   if (result.data.status === 'none') {
     return 'none';
