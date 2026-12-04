@@ -12,7 +12,6 @@ import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
 import { saveLegacyProgram } from '@/src/services/programs';
-import { errorMessage } from '@/src/utils/error-message';
 import { isValidProgramTime, normalizeProgramTime, splitProgramTime } from '@/src/utils/program-time';
 
 type EditableProgram = {
@@ -42,7 +41,7 @@ function getWeekdayFromDate(value: string) {
 export function useProgramForm({ programId, dayId }: { programId?: string; dayId?: string }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { eventType, edition } = useEventSeason();
   const {
     days: eventDays,
@@ -82,10 +81,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   // A meglévő napok betöltése nélkül a mentés nem találja a kiválasztott dátum
   // napját, és minden új programhoz új nap-dokumentumot hozna létre.
   useEffect(() => {
-    void refreshEventDays().catch((error: unknown) => {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
-    });
-  }, [refreshEventDays, showToast, t]);
+    void refreshEventDays().catch(showError);
+  }, [refreshEventDays, showError]);
 
   useEffect(() => {
     if (!programId) return undefined;
@@ -125,13 +122,13 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     };
 
     loadProgram().catch((error: unknown) => {
-      if (isActive) showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      if (isActive) showError(error);
     });
 
     return () => {
       isActive = false;
     };
-  }, [dayId, eventDays, getLegacyProgram, getScheduleProgram, isFebrutalis, programId, showToast, t]);
+  }, [dayId, eventDays, getLegacyProgram, getScheduleProgram, isFebrutalis, programId, showError, showToast, t]);
 
   const selectWeekday = (nextWeekday: string) => {
     setWeekday(nextWeekday);
@@ -190,7 +187,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       setDate('');
       showToast(t('admin.dayAdded'));
     } catch (error) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 
@@ -204,7 +201,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       }
       showToast(t('admin.dayDeleted'));
     } catch (error) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 
@@ -231,11 +228,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       setImagePreview(thumb);
       setImagePayload({ image, thumb });
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 
@@ -322,7 +315,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       showToast(t(isEditing ? 'alerts.programUpdated' : 'alerts.programAdded', { day: weekday }), 'success');
       router.replace('/schedule');
     } catch (error) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     } finally {
       setIsSaving(false);
     }

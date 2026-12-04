@@ -1,12 +1,11 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { EventSeason } from '@/src/constants/event-schedule';
+import { useToast } from '@/src/context/ToastContext';
 import { useTeams } from '@/src/hooks/use-teams';
 import { processImage } from '@/src/services/images';
-import { errorMessage } from '@/src/utils/error-message';
 
 type TeamImageType = 'logo' | 'flag';
 
@@ -14,6 +13,7 @@ const IMAGE_MAX_SIDE: Record<TeamImageType, number> = { logo: 512, flag: 768 };
 
 export function useTeamProfileForm(teamId: string, eventType: EventSeason, canRename: boolean) {
   const { t } = useTranslation();
+  const { showToast, showError } = useToast();
   const { getTeam, saveTeam } = useTeams();
   const [displayName, setDisplayName] = useState(teamId);
   const [description, setDescription] = useState('');
@@ -36,7 +36,7 @@ export function useTeamProfileForm(teamId: string, eventType: EventSeason, canRe
     if (!teamId) return;
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert(t('alerts.permissionRequired'));
+      showToast(t('alerts.permissionRequired'), 'error');
       return;
     }
 
@@ -60,11 +60,7 @@ export function useTeamProfileForm(teamId: string, eventType: EventSeason, canRe
       if (type === 'logo') setLogo(dataUrl);
       else setFlag(dataUrl);
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        Alert.alert(t('alerts.imageTooLarge'));
-        return;
-      }
-      Alert.alert(t('alerts.generic', { message: errorMessage(error) }));
+      showError(error);
     } finally {
       setUploadingImage(null);
     }
@@ -72,7 +68,7 @@ export function useTeamProfileForm(teamId: string, eventType: EventSeason, canRe
 
   const save = async () => {
     if (!teamId) {
-      Alert.alert(t('alerts.teamNameRequired'));
+      showToast(t('alerts.teamNameRequired'), 'error');
       return;
     }
 
@@ -82,9 +78,9 @@ export function useTeamProfileForm(teamId: string, eventType: EventSeason, canRe
         videoLink,
         ...(displayName && canRename ? { name: displayName } : {}),
       }, eventType);
-      Alert.alert(t('alerts.teamSaved'));
+      showToast(t('alerts.teamSaved'), 'success');
     } catch (error) {
-      Alert.alert(t('alerts.generic', { message: errorMessage(error) }));
+      showError(error);
     }
   };
 

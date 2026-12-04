@@ -5,11 +5,10 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { useNotifications } from '@/src/hooks/use-notifications';
 import type { NotificationAudience } from '@/src/types/notification';
-import { errorMessage } from '@/src/utils/error-message';
 
 export function useNotificationComposer() {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { eventType } = useEventSeason();
   const { sendNotification } = useNotifications();
   const [title, setTitle] = useState('');
@@ -33,8 +32,7 @@ export function useNotificationComposer() {
       setIsConfirming(false);
       showToast(t('alerts.notificationSent'), 'success');
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 

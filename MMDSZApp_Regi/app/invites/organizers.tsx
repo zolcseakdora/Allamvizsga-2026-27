@@ -6,12 +6,11 @@ import { AuthScreen } from '@/src/screens/auth-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 import { AuthMode, UserRole } from '@/src/types/auth';
-import { errorMessage } from '@/src/utils/error-message';
 
 export default function OrganizerInviteRoute() {
   const { t } = useTranslation();
   const { register } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const router = useRouter();
 
   const [fullName, setFullName] = useState('');
@@ -35,7 +34,7 @@ export default function OrganizerInviteRoute() {
       
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 

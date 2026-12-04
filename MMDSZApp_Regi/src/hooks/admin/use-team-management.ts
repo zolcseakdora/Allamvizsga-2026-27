@@ -8,22 +8,20 @@ import { useTeams } from '@/src/hooks/use-teams';
 import { normalizeUserTeamNames } from '@/src/services/admin-users';
 import { deleteTeam } from '@/src/services/teams';
 import type { Team } from '@/src/types/team';
-import { confirmDestructive } from '@/src/utils/confirm';
+import { confirmAction } from '@/src/utils/confirm';
 import { requireHeadOrganizer } from '@/src/utils/head-organizer';
-import { errorMessage } from '@/src/utils/error-message';
 
 export function useTeamManagement(eventType: EventSeason) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { profile } = useAuth();
   const { teams, refresh: refreshTeams } = useTeams();
 
   useEffect(() => {
     refreshTeams(eventType).catch((error: unknown) => {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     });
-  }, [eventType, refreshTeams, showToast, t]);
+  }, [eventType, refreshTeams, showError]);
 
   const normalizeTeamNames = async () => {
     try {
@@ -31,8 +29,7 @@ export function useTeamManagement(eventType: EventSeason) {
       const count = await normalizeUserTeamNames();
       showToast(t('admin.userTeamNamesNormalized', { count }));
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 
@@ -44,12 +41,11 @@ export function useTeamManagement(eventType: EventSeason) {
         await refreshTeams(eventType);
         showToast(t('admin.teamDeleted', { team: team.name || team.id }));
       } catch (error) {
-        const message = errorMessage(error);
-        showToast(t('alerts.generic', { message }), 'error');
+        showError(error);
       }
     };
 
-    confirmDestructive({
+    confirmAction({
       title: t('admin.deleteTeam'),
       message: t('admin.confirmDeleteTeam', { team: team.name || team.id }),
       confirmLabel: t('admin.deleteTeam'),

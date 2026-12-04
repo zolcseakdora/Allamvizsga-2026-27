@@ -10,13 +10,12 @@ import { useToast } from '@/src/context/ToastContext';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { getEventVerificationImage } from '@/src/utils/event-profile';
-import { errorMessage } from '@/src/utils/error-message';
 
 export default function VerificationRoute() {
   const { t } = useTranslation();
   const { profile, user, logout, resendVerificationEmail, confirmEmailAndRedeem } = useAuth();
   const { eventType } = useEventSeason();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const router = useRouter();
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [isResendingEmail, setIsResendingEmail] = useState(false);
@@ -55,12 +54,7 @@ export default function VerificationRoute() {
         setIsUploadingIgazolas(false);
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 
@@ -70,8 +64,7 @@ export default function VerificationRoute() {
       await resendVerificationEmail();
       showToast(t('alerts.verificationEmailSent'), 'success');
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsResendingEmail(false);
     }
@@ -91,8 +84,7 @@ export default function VerificationRoute() {
           : t('alerts.inviteAccepted', { team: result.team }), 'success');
       }
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsCheckingEmail(false);
     }

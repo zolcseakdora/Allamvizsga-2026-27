@@ -21,7 +21,7 @@ export default function AuthRoute() {
   }
   const { t } = useTranslation();
   const { login, register } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const router = useRouter();
 
   const [fullName, setFullName] = useState('');
@@ -70,7 +70,7 @@ export default function AuthRoute() {
       });
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 

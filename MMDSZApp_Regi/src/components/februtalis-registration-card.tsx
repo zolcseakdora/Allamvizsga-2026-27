@@ -6,7 +6,6 @@ import { useToast } from '@/src/context/ToastContext';
 import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
 import { EventRegistrationExistsError, getFebrutalisRegistration } from '@/src/services/event-registrations';
-import { errorMessage } from '@/src/utils/error-message';
 
 // Csak csapatszerepkörrel lehet csapatként jelentkezni (a Firestore-szabály is ezt írja elő).
 const TEAM_ROLES: UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
@@ -23,7 +22,7 @@ type RegistrationStatus =
 export function FebrutalisRegistrationCard() {
   const { t } = useTranslation();
   const { profile, user, registerForEvent } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const [status, setStatus] = useState<RegistrationStatus>({ kind: 'loading' });
   const [teamName, setTeamName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,8 +69,7 @@ export function FebrutalisRegistrationCard() {
       if (error instanceof EventRegistrationExistsError) {
         showToast(t('februtalisRegistration.alreadyRegistered'), 'error');
       } else {
-        const message = errorMessage(error);
-        showToast(t('alerts.generic', { message }), 'error');
+        showError(error);
       }
     } finally {
       setIsSubmitting(false);

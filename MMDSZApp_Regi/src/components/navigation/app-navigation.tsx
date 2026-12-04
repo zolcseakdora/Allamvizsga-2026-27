@@ -14,7 +14,6 @@ import { subscribeToPendingVerificationCount } from '@/src/services/student-veri
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
-import { errorMessage } from '@/src/utils/error-message';
 
 export function AppNavigation({ role, sidebar = false }: { role: UserRole; sidebar?: boolean }) {
   const router = useRouter();
@@ -23,7 +22,7 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
   const { t } = useTranslation();
   const { logout, profile } = useAuth();
   const { eventType } = useEventSeason();
-  const { showToast } = useToast();
+  const { showError } = useToast();
   const { unreadCount } = useNotifications();
   const [pendingApprovals, setPendingApprovals] = useState<{ eventType: string; count: number } | null>(null);
   const showsPendingApprovals = role === UserRole.FOSZERVEZO && sidebar;
@@ -43,10 +42,10 @@ export function AppNavigation({ role, sidebar = false }: { role: UserRole; sideb
       eventType,
       (count) => setPendingApprovals({ eventType, count }),
       (error) => {
-        showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+        showError(error);
       },
     );
-  }, [eventType, showToast, showsPendingApprovals, t]);
+  }, [eventType, showError, showsPendingApprovals, t]);
 
   const isActive = (item: NavigationItem) => Boolean(
     item.route && (

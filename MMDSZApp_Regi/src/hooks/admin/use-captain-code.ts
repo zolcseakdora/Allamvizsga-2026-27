@@ -10,6 +10,7 @@ import {
   type CaptainCodeStatus,
 } from '@/src/services/captain-code';
 import { errorMessage } from '@/src/utils/error-message';
+import { confirmAction } from '@/src/utils/confirm';
 
 export function useCaptainCode(isHeadOrganizer: boolean) {
   const { t } = useTranslation();
@@ -52,9 +53,7 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
     }
   };
 
-  const revoke = async () => {
-    if (!isHeadOrganizer || isLoading || !isActive) return;
-    if (Platform.OS === 'web' && !window.confirm(t('captainCode.confirmRevoke'))) return;
+  const performRevoke = async () => {
     setIsLoading(true);
     try {
       await revokeCaptainCode();
@@ -68,6 +67,17 @@ export function useCaptainCode(isHeadOrganizer: boolean) {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const revoke = () => {
+    if (!isHeadOrganizer || isLoading || !isActive) return;
+    confirmAction({
+      title: t('captainCode.revoke'),
+      message: t('captainCode.confirmRevoke'),
+      confirmLabel: t('captainCode.revoke'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void performRevoke(),
+    });
   };
 
   const copy = async () => {

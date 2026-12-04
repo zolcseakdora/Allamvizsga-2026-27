@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
-import { errorMessage } from '@/src/utils/error-message';
+import { useToast } from '@/src/context/ToastContext';
 
 type ProgramDetails = Awaited<ReturnType<ReturnType<typeof useSchedulePrograms>['getProgram']>>;
 
@@ -22,6 +22,7 @@ type ProgramLoadState = {
 export default function ProgramDetailsRoute() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { showError } = useToast();
   const { programId, dayId } = useLocalSearchParams<{ programId: string; dayId?: string }>();
   const { profile } = useAuth();
   const { getProgram, getProgramImage, deleteProgram } = useSchedulePrograms();
@@ -54,21 +55,19 @@ export default function ProgramDetailsRoute() {
         } catch (error) {
           if (!isActive) return;
           setLoadState({ key: requestKey, program: nextProgram, image: fallbackImage, isImageLoading: false });
-          const message = errorMessage(error);
-          Alert.alert(t('alerts.generic', { message }));
+          showError(error);
         }
       })
       .catch((error: unknown) => {
         if (!isActive) return;
         setLoadState({ key: requestKey, program: null, isImageLoading: false });
-        const message = errorMessage(error);
-        Alert.alert(t('alerts.generic', { message }));
+        showError(error);
       });
 
     return () => {
       isActive = false;
     };
-  }, [dayId, getProgram, getProgramImage, programId, requestKey, t]);
+  }, [dayId, getProgram, getProgramImage, programId, requestKey, showError]);
 
   const isAdmin = canRole(profile?.role, 'manageAdmin');
 
@@ -97,8 +96,7 @@ export default function ProgramDetailsRoute() {
         void deleteProgram(id, dayId || undefined)
           .then(() => goBackOrHome(router))
           .catch((error: unknown) => {
-            const message = errorMessage(error);
-            Alert.alert(t('alerts.generic', { message }));
+            showError(error);
           });
       }}
     />

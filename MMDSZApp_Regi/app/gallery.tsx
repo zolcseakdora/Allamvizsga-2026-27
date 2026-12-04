@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
 import { GalleryScreen } from '@/src/screens/gallery-screen';
 import { useGallery } from '@/src/hooks/use-gallery';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { goBackOrHome } from '@/src/utils/navigation';
-import { errorMessage } from '@/src/utils/error-message';
+import { useToast } from '@/src/context/ToastContext';
 
 export default function GalleryRoute() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { showError } = useToast();
   const { eventType, eventConfig } = useEventSeason();
   const { getFolderCounts } = useGallery(eventType);
   const [folderCounts, setFolderCounts] = useState<Record<string, number>>({});
@@ -19,10 +17,9 @@ export default function GalleryRoute() {
 
   useEffect(() => {
     void getFolderCounts().then(setFolderCounts).catch((error: unknown) => {
-      const message = errorMessage(error);
-      Alert.alert(t('alerts.generic', { message }));
+      showError(error);
     });
-  }, [getFolderCounts, t]);
+  }, [getFolderCounts, showError]);
 
   return (
     <GalleryScreen

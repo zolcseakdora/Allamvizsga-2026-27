@@ -11,14 +11,13 @@ import {
   type OrganizerInviteRole,
 } from '@/src/screens/invite-management-screen';
 import { UserRole } from '@/src/types/auth';
-import { errorMessage } from '@/src/utils/error-message';
 
 export default function AdminInvitesRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const { profile, isLoading } = useAuth();
   const { eventType } = useEventSeason();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<OrganizerInviteRole>(UserRole.SZERVEZO);
   const [isSending, setIsSending] = useState(false);
@@ -43,8 +42,7 @@ export default function AdminInvitesRoute() {
       showToast(t('inviteManagement.queued'), 'success');
       setEmail('');
     } catch (error: unknown) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsSending(false);
     }

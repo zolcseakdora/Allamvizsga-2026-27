@@ -14,7 +14,6 @@ import { getEventTeamId, getEventVerificationImage } from '@/src/utils/event-pro
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
 import { updateUserName, updateUserProfileImage } from '@/src/services/user-profile';
-import { errorMessage } from '@/src/utils/error-message';
 
 const MAX_NAME_LENGTH = 120;
 
@@ -24,7 +23,7 @@ export default function ProfileRoute() {
   const { user, profile } = useAuth();
   const { eventType, eventConfig } = useEventSeason();
   const eventRole = useEventRole();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { getTeam } = useTeams();
   const [isUploading, setIsUploading] = useState(false);
   
@@ -72,8 +71,7 @@ export default function ProfileRoute() {
       showToast(t('alerts.nameUpdated'), 'success');
       return true;
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
       return false;
     }
   };
@@ -107,12 +105,7 @@ export default function ProfileRoute() {
         setIsUploading(false);
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 

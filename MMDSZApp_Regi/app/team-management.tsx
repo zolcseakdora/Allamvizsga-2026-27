@@ -1,6 +1,5 @@
 import { useCallback, useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
 import { canRole, getEventRole } from '@/src/constants/roles';
 import { useAuth } from '@/src/context/AuthContext';
@@ -10,14 +9,12 @@ import { useSponsorForm } from '@/src/hooks/team/use-sponsor-form';
 import { useTeamInvite } from '@/src/hooks/team/use-team-invite';
 import { useTeamProfileForm } from '@/src/hooks/team/use-team-profile-form';
 import { TeamManagementScreen } from '@/src/screens/team-management-screen';
-import { errorMessage } from '@/src/utils/error-message';
 import { getEventTeamId } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 
 export default function TeamManagementRoute() {
   const router = useRouter();
-  const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showError } = useToast();
   const { profile, isLoading } = useAuth();
   const { eventType, eventConfig } = useEventSeason();
   const { organizerAssignsTeams } = eventConfig.features;
@@ -38,9 +35,9 @@ export default function TeamManagementRoute() {
   const refresh = useCallback(() => {
     if (!canManageTeam) return;
     Promise.all([loadTeam(), refreshSponsors()]).catch((error: unknown) => {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     });
-  }, [canManageTeam, loadTeam, refreshSponsors, showToast, t]);
+  }, [canManageTeam, loadTeam, refreshSponsors, showError]);
 
   useEffect(() => {
     const timer = setTimeout(refresh, 0);

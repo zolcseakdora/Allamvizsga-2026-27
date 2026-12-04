@@ -6,19 +6,13 @@ import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
 import type { PendingUser } from '@/src/types/admin-user';
-import { errorMessage } from '@/src/utils/error-message';
 
 export function usePendingVerifications({ autoLoad, canApprove }: { autoLoad: boolean; canApprove: boolean }) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { eventType } = useEventSeason();
   const { pendingUsers, refreshPendingUsers, approveUser } = usePendingUsers();
   const [loadedFor, setLoadedFor] = useState<EventSeason | null>(null);
-
-  const showError = useCallback((error: unknown) => {
-    const message = errorMessage(error);
-    showToast(t('alerts.generic', { message }), 'error');
-  }, [showToast, t]);
 
   const load = useCallback(async () => {
     await refreshPendingUsers(eventType);

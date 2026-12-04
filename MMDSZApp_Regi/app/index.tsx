@@ -13,10 +13,9 @@ import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { eventDisplayTitle, formatEventDateRange } from '@/src/utils/event-labels';
 import { getEventVerificationImage } from '@/src/utils/event-profile';
-import { errorMessage } from '@/src/utils/error-message';
 
 export default function App() {
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { t, i18n } = useTranslation();
   const {
     profile,
@@ -55,8 +54,7 @@ export default function App() {
       await resendVerificationEmail();
       showToast(t('alerts.verificationEmailSent'), 'success');
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsResendingEmail(false);
     }
@@ -76,8 +74,7 @@ export default function App() {
           : t('alerts.inviteAccepted', { team: result.team }), 'success');
       }
     } catch (error) {
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsCheckingEmail(false);
     }
@@ -102,12 +99,7 @@ export default function App() {
         showToast(t('alerts.idUploaded'), 'success');
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsUploadingIgazolas(false);
     }

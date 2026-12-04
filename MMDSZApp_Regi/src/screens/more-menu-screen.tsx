@@ -12,13 +12,12 @@ import { usePendingUsers } from '@/src/hooks/admin/use-pending-users';
 import { UserRole } from '@/src/types/auth';
 import { isEventOnlyOrganizer } from '@/src/utils/event-profile';
 import { openNavigationItem } from '@/src/utils/navigation';
-import { errorMessage } from '@/src/utils/error-message';
 
 export function MoreMenuScreen({ role }: { role: UserRole }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { logout, profile } = useAuth();
-  const { showToast } = useToast();
+  const { showError } = useToast();
   const { eventType } = useEventSeason();
   const { pendingUsers, refreshPendingUsers } = usePendingUsers();
   const pendingApprovalsCount = pendingUsers.filter((user) => !user.isVerified).length;
@@ -32,13 +31,12 @@ export function MoreMenuScreen({ role }: { role: UserRole }) {
     let isFocused = true;
     void refreshPendingUsers(eventType).catch((error: unknown) => {
       if (!isFocused) return;
-      const message = errorMessage(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     });
     return () => {
       isFocused = false;
     };
-  }, [eventType, refreshPendingUsers, role, showToast, t]));
+  }, [eventType, refreshPendingUsers, role, showError]));
 
   return (
     <View style={styles.moreScreen}>

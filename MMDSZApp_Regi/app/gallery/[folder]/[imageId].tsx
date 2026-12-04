@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -12,10 +12,13 @@ import { canRole } from '@/src/constants/roles';
 import type { GalleryImage } from '@/src/types/gallery';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { errorMessage } from '@/src/utils/error-message';
+import { confirmAction } from '@/src/utils/confirm';
+import { useToast } from '@/src/context/ToastContext';
 
 export default function GalleryImageRoute() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const { folder, imageId } = useLocalSearchParams<{
     folder: string;
     imageId: string;
@@ -118,15 +121,13 @@ export default function GalleryImageRoute() {
   }, [canManageGallery, deleteImage, folder, image, imageId, router]);
 
   const confirmDelete = () => {
-    if (Platform.OS === 'web') {
-      if (window.confirm(t('galleryImage.confirmDelete'))) void handleDelete();
-      return;
-    }
-
-    Alert.alert(t('galleryImage.delete'), t('galleryImage.confirmDelete'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('galleryImage.delete'), style: 'destructive', onPress: () => { void handleDelete(); } },
-    ]);
+    confirmAction({
+      title: t('galleryImage.delete'),
+      message: t('galleryImage.confirmDelete'),
+      confirmLabel: t('galleryImage.delete'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void handleDelete(),
+    });
   };
 
   const handleDownload = (imageBase64: string) => {
@@ -140,7 +141,7 @@ export default function GalleryImageRoute() {
       return;
     }
 
-    Linking.openURL(imageBase64).catch(() => Alert.alert(t('alerts.downloadFailed')));
+    Linking.openURL(imageBase64).catch(() => showToast(t('alerts.downloadFailed'), 'error'));
   };
 
   return (

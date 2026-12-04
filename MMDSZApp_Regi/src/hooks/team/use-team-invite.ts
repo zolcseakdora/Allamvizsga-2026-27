@@ -1,27 +1,25 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useToast } from '@/src/context/ToastContext';
 import { createInvite } from '@/src/services/invites';
 import { UserRole } from '@/src/types/auth';
-import { errorMessage } from '@/src/utils/error-message';
 
 export type TeamInviteRole = UserRole.CSAPATTAG | UserRole.ALCSAPATKAPITANY;
 
 export function useTeamInvite(teamId: string, canInvite: boolean) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<TeamInviteRole>(UserRole.CSAPATTAG);
 
   const send = async () => {
     if (!canInvite) {
-      Alert.alert(t('alerts.inviteNotAllowed'));
+      showToast(t('alerts.inviteNotAllowed'), 'error');
       return;
     }
     if (!email.trim() || !teamId) {
-      Alert.alert(t('alerts.inviteEmailRequired'));
+      showToast(t('alerts.inviteEmailRequired'), 'error');
       return;
     }
 
@@ -30,7 +28,7 @@ export function useTeamInvite(teamId: string, canInvite: boolean) {
       setEmail('');
       showToast(t('teamManagement.inviteQueued'), 'success');
     } catch (error) {
-      showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+      showError(error);
     }
   };
 

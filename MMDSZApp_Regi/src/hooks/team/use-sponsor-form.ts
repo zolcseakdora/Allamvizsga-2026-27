@@ -7,21 +7,16 @@ import { useToast } from '@/src/context/ToastContext';
 import { useSponsors } from '@/src/hooks/use-sponsors';
 import { processImage } from '@/src/services/images';
 import type { Sponsor } from '@/src/types/sponsor';
-import { confirmDestructive } from '@/src/utils/confirm';
-import { errorMessage } from '@/src/utils/error-message';
+import { confirmAction } from '@/src/utils/confirm';
 
 export function useSponsorForm(teamId: string) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { sponsors, refreshSponsors, addSponsor, updateSponsor, deleteSponsor } = useSponsors();
   const [name, setName] = useState('');
   const [logo, setLogo] = useState<string>();
   const [editingSponsorId, setEditingSponsorId] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
-
-  const showError = (error: unknown) => {
-    showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
-  };
 
   const clear = () => {
     setName('');
@@ -51,10 +46,6 @@ export function useSponsorForm(teamId: string) {
       const { dataUrl } = await processImage(uri, { maxSide: 256, quality: 0.7, maxBytes: 200000 });
       setLogo(dataUrl);
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
       showError(error);
     } finally {
       setIsBusy(false);
@@ -104,7 +95,7 @@ export function useSponsorForm(teamId: string) {
   };
 
   const confirmRemove = (sponsor: Sponsor) => {
-    confirmDestructive({
+    confirmAction({
       title: t('teamManagement.deleteSponsor'),
       message: t('teamManagement.confirmDeleteSponsor', { name: sponsor.name }),
       confirmLabel: t('teamManagement.deleteSponsor'),
