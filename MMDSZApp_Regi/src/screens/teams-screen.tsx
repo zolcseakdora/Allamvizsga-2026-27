@@ -87,13 +87,13 @@ export function TeamsScreen({
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         >
-          {features.organizerAssignsTeams && currentTeamId && (
+          {features.organizerAssignsTeams && currentTeamId ? (
             <Text style={styles.registrationTitle}>
               {t('teams.yourFebrutalisTeam', {
                 team: teams.find((team) => team.id === currentTeamId)?.name ?? '',
               })}
             </Text>
-          )}
+          ) : null}
           <View style={styles.grid}>
             {visibleTeams.length === 0 ? (
               <Text style={styles.emptyState}>
