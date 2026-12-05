@@ -265,8 +265,13 @@ service cloud.firestore {
 
     // ---------- Eseményregisztrációk ----------
     match /event_registrations/{registrationId} {
+      // A saját jelentkezés azonosítója ismert (uid + '_februtalis'), így a még nem létező
+      // dokumentum lekérése is engedélyezett: az "nincs jelentkezés" választ ad, nem hibát.
       allow get: if isAdmin()
-        || (signedIn() && request.auth.uid == resource.data.uid);
+        || (signedIn() && (
+          registrationId == request.auth.uid + '_februtalis'
+          || request.auth.uid == resource.data.uid
+        ));
       allow list: if isAdmin();
       allow create: if signedIn()
         && registrationId == request.auth.uid + '_februtalis'
