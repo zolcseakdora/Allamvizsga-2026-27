@@ -14,6 +14,7 @@ type LoginFormProps = {
   onPasswordChange: (value: string) => void;
   onTogglePassword: () => void;
   onSubmit: () => void;
+  onForgotPassword?: () => void;
   onSetMode: (mode: AuthMode) => void;
 };
 
@@ -25,6 +26,7 @@ export function LoginForm({
   onPasswordChange,
   onTogglePassword,
   onSubmit,
+  onForgotPassword,
   onSetMode,
 }: LoginFormProps) {
   const { t } = useTranslation();
@@ -49,6 +51,12 @@ export function LoginForm({
       <TouchableOpacity style={styles.solidButton} onPress={onSubmit}>
         <Text style={styles.solidButtonText}>{t('auth.login')}</Text>
       </TouchableOpacity>
+
+      {onForgotPassword && (
+        <TouchableOpacity onPress={onForgotPassword} style={styles.forgotPassword} accessibilityRole="link">
+          <Text style={styles.forgotPasswordText}>{t('auth.forgotPassword')}</Text>
+        </TouchableOpacity>
+      )}
 
       <View style={styles.toggleMode}>
         <TouchableOpacity onPress={() => onSetMode(AuthMode.REGISTER_CAPTAIN)}>

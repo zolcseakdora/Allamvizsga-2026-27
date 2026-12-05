@@ -20,7 +20,7 @@ export default function AuthRoute() {
     if (invite === '1') setMode(AuthMode.REGISTER_INVITED);
   }
   const { t } = useTranslation();
-  const { login, register } = useAuth();
+  const { login, register, resetPassword } = useAuth();
   const { showToast, showError } = useToast();
   const router = useRouter();
 
@@ -46,6 +46,23 @@ export default function AuthRoute() {
       await login(email, password);
       router.replace('/');
     } catch (error) {
+      showToast(errorMessage(error), 'error');
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return showToast(t('alerts.resetEmailRequired'), 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) return showToast(t('errors.invalidEmail'), 'error');
+    try {
+      await resetPassword(trimmedEmail);
+      showToast(t('alerts.resetEmailSent'), 'success');
+    } catch (error) {
+      // Nem áruljuk el, hogy létezik-e fiók az adott címmel.
+      if ((error as { code?: string } | null)?.code === 'auth/user-not-found') {
+        showToast(t('alerts.resetEmailSent'), 'success');
+        return;
+      }
       showToast(errorMessage(error), 'error');
     }
   };
@@ -90,6 +107,7 @@ export default function AuthRoute() {
       onPasswordChange={setPassword}
       onTogglePassword={() => setSecurePassword(!securePassword)}
       onSubmit={mode === AuthMode.LOGIN ? handleLogin : handleRegister}
+      onForgotPassword={() => void handleForgotPassword()}
       onSetMode={(nextMode) => { setMode(nextMode); resetForm(); }}
     />
   );

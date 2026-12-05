@@ -123,4 +123,6 @@ export const authStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
+  forgotPassword: { alignSelf: 'center', marginTop: 14 },
+  forgotPasswordText: { color: colors.textMuted, fontSize: 13, textDecorationLine: 'underline' },
 });
