@@ -19,7 +19,7 @@ import { colors } from '@/src/theme/colors';
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
-  const { isLoggedIn, profile, isLoading } = useAuth(); 
+  const { isLoggedIn, profile, isLoading, isRegistering } = useAuth(); 
   const { eventType } = useEventSeason();
   const segments = useSegments();
   const router = useRouter();
@@ -56,7 +56,7 @@ function RootLayoutNav() {
   }, []);
 
   useEffect(() => {
-    if (!isReady || isLoading) return; 
+    if (!isReady || isLoading || isRegistering) return; 
 
     const checkRouteAndRedirect = async () => {
       const savedLang = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
@@ -77,7 +77,7 @@ function RootLayoutNav() {
     };
 
     checkRouteAndRedirect();
-  }, [isLoggedIn, profile, hasApprovedAccess, isReady, isLoading, router, segments]);
+  }, [isLoggedIn, profile, hasApprovedAccess, isReady, isLoading, isRegistering, router, segments]);
 
   if (!isReady || isLoading) return null; 
 

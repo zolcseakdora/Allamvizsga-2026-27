@@ -26,6 +26,8 @@ export type { InviteRedemptionResult };
 type AuthContextValue = AuthState & {
   isLoggedIn: boolean;
   isLoading: boolean;
+  /** Regisztráció folyamatban: a fiók már létrejöhetett, de a kérés eredménye még nem ismert. */
+  isRegistering: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegistrationInput) => Promise<void>;
   registerForEvent: (eventType: EventSeason, teamName: string) => Promise<void>;
@@ -47,6 +49,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [authState, setAuthState] = useState<AuthState>(initialAuthState);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   useEffect(() => {
     let unsubscribeProfile: (() => void) | undefined;
@@ -101,14 +104,21 @@ export function AuthProvider({ children }: PropsWithChildren) {
       throw new Error(t('errors.teamNameRequired'));
     }
 
-    await authService.registerAccount({
-      name: normalizedName,
-      email: normalizedEmail,
-      password,
-      teamName,
-      registrationCode: code,
-      invited: invited === true,
-    });
+    // A fiók létrehozása és (elutasított kérésnél) törlése között a gyökér-layout ne
+    // irányítson át, különben a regisztrációs űrlap újracsatolódik és a beírt adatok elvesznek.
+    setIsRegistering(true);
+    try {
+      await authService.registerAccount({
+        name: normalizedName,
+        email: normalizedEmail,
+        password,
+        teamName,
+        registrationCode: code,
+        invited: invited === true,
+      });
+    } finally {
+      setIsRegistering(false);
+    }
   };
 
   const registerForEvent = async (eventType: EventSeason, teamName: string) => {
@@ -160,6 +170,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     ...authState,
     isLoggedIn: authState.status === 'authenticated',
     isLoading: authState.status === 'loading',
+    isRegistering,
     login,
     register,
     registerForEvent,
