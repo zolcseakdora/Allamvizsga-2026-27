@@ -63,7 +63,7 @@ export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramForm
                   style={adminCardStyles.dayChip}
                 />
                 {canDeleteDays && (
-                  <TouchableOpacity style={styles.deleteDayButton} onPress={() => void form.removeDay(day.id)}>
+                  <TouchableOpacity style={styles.deleteDayButton} onPress={() => form.removeDay(day.id)}>
                     <Text style={styles.deleteDayText}>{t('admin.deleteDay')}</Text>
                   </TouchableOpacity>
                 )}

@@ -12,6 +12,7 @@ import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
 import { saveLegacyProgram } from '@/src/services/programs';
+import { confirmAction } from '@/src/utils/confirm';
 import { isValidProgramTime, normalizeProgramTime, splitProgramTime } from '@/src/utils/program-time';
 
 type EditableProgram = {
@@ -191,18 +192,32 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     }
   };
 
-  const removeDay = async (removedDayId: string) => {
+  const removeDay = (removedDayId: string) => {
     if (!isFebrutalis) return;
 
-    try {
-      await deleteDay(removedDayId);
-      if (selectedDayId === removedDayId) {
-        setChosenDayId(eventDays.find((day) => day.id !== removedDayId)?.id ?? null);
+    const remove = async () => {
+      try {
+        await deleteDay(removedDayId);
+        if (selectedDayId === removedDayId) {
+          setChosenDayId(eventDays.find((day) => day.id !== removedDayId)?.id ?? null);
+        }
+        showToast(t('admin.dayDeleted'));
+      } catch (error) {
+        showError(error);
       }
-      showToast(t('admin.dayDeleted'));
-    } catch (error) {
-      showError(error);
-    }
+    };
+
+    // A nap törlése nem vonható vissza, ezért előbb megerősítést kérünk.
+    const removedDay = eventDays.find((day) => day.id === removedDayId);
+    confirmAction({
+      title: t('admin.deleteDay'),
+      message: t('admin.confirmDeleteDay', {
+        day: removedDay ? `${removedDay.weekday} (${removedDay.date})` : removedDayId,
+      }),
+      confirmLabel: t('admin.deleteDay'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void remove(),
+    });
   };
 
   const pickImage = async () => {

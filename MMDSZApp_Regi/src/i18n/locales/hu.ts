@@ -343,6 +343,7 @@ const hu = {
     deleteDay: 'Törlés',
     dayAdded: 'A nap hozzáadva.',
     dayDeleted: 'A nap törölve.',
+    confirmDeleteDay: 'Biztosan törlöd ezt a napot: {{day}}? A művelet nem vonható vissza.',
     programDatePlaceholder: 'Program dátuma (ÉÉÉÉ-HH-NN)',
     programTitlePlaceholder: 'Program neve (pl. Koncert)',
     timePlaceholder: 'Időpont (ÓÓ:PP, pl. 20:00)',

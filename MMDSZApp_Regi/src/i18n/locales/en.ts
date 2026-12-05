@@ -352,6 +352,7 @@ const en: TranslationShape<typeof hu> = {
     deleteDay: 'Delete',
     dayAdded: 'Day added.',
     dayDeleted: 'Day deleted.',
+    confirmDeleteDay: 'Are you sure you want to delete this day: {{day}}? This cannot be undone.',
     programDatePlaceholder: 'Program date (YYYY-MM-DD)',
     programTitlePlaceholder: 'Event name (e.g. concert)',
     timePlaceholder: 'Time (HH:MM, e.g. 20:00)',
