@@ -71,6 +71,7 @@ jobs:
           src/constants/event-programs.test.mjs
           src/constants/event-schedule.test.mjs
           src/utils/event-data.test.mjs
+          src/utils/error-message.test.mjs
 
       - name: Firebase CLI telepitese
         run: npm install --global firebase-tools@14

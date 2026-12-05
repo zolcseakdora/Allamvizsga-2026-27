@@ -372,4 +372,18 @@ describe('Összefésült funkciók (FebruTális / Storage-galéria)', () => {
       'eventVerifications.februtalis.status': 'approved',
     }));
   });
+
+  it('a saját, még nem létező FebruTális-jelentkezés lekérhető, a másé nem', async () => {
+    const firestore = userContext('member');
+    const own = await assertSucceeds(getDoc(doc(firestore, 'event_registrations/member_februtalis')));
+    assert.equal(own.exists(), false);
+    await assertFails(getDoc(doc(firestore, 'event_registrations/captain-alfa_februtalis')));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'event_registrations/captain-alfa_februtalis'), {
+        uid: 'captain-alfa', eventType: 'februtalis', teamName: 'Alfa', teamKey: 'alfa',
+      });
+    });
+    await assertFails(getDoc(doc(firestore, 'event_registrations/captain-alfa_februtalis')));
+    await assertSucceeds(getDoc(doc(userContext('captain-alfa'), 'event_registrations/captain-alfa_februtalis')));
+  });
 });
