@@ -45,23 +45,53 @@ npm run test:rules
 cd functions
 firebase --config ../../firebase.json emulators:exec --only firestore,storage --project demo-event-admin-validation "node --test test/*.test.js"
 cd ../../functions
-firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs"
+firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs && node tests/delete-team.test.cjs"
 cd ..
 ```
 
 Ugyanezt a GitHub Actions is lefuttatja minden `release/**` és `fix/**` ágra való push után – ha ott zöld, mehet.
 
-## 5. Backend kitelepítése
+## 5. Backend kitelepítése – kötött sorrendben
+
+A lépéseket **ebben a sorrendben** futtasd: Firestore-index → Cloud Functions → Firestore-szabályok → webes alkalmazás.
+
+**Miért ez a sorrend?** Az új szabály (`canReadNotification`) a nem főszervezőknek csak a saját célcsoportjuk
+értesítéseit engedi olvasni, a régi webes kliens viszont szűrés nélkül kéri le az összes értesítést.
+Ha a szabály a webes kliens előtt kerül ki, a régi kliens értesítés-lekérdezése a nem főszervezőknél
+**jogosultsági hibát** ad. Az új kliens lekérdezéséhez viszont kész index kell, ezért az index megy legelőször.
+A 3. és a 4. lépést közvetlenül egymás után végezd, hogy a két kitelepítés közötti idő minél rövidebb legyen.
+
+### 5.1 Firestore-index
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+firebase deploy --only firestore:indexes
 ```
 
-Ez telepíti a Firestore- és Storage-szabályokat, az indexeket, és mindkét függvénycsomagot
-(`default` = regisztráció/meghívók, `events` = FebruTális/események), mindkettőt `europe-west1` régióba.
-Ha a CLI régi (`us-central1`) függvények törlését kérdezi, válaszolj **igen**-nel.
+Új összetett index: `notifications` – `eventType` + `audience` + `createdAt`.
+Várd meg, amíg a Firebase Console-ban (Firestore → Indexek) az állapota **Enabled** lesz (néhány perc);
+csak utána lépj tovább.
 
-## 6. Webes alkalmazás kitelepítése (EAS Hosting)
+### 5.2 Cloud Functions
+
+```bash
+firebase deploy --only functions
+```
+
+Mindkét függvénycsomag kimegy (`default` = regisztráció/meghívók, `events` = FebruTális/események),
+`europe-west1` régióba, köztük az új `deleteTeam` és `backfillNotificationDefaults` függvény.
+Ha a CLI régi (`us-central1`) függvények törlését kérdezi, válaszolj **igen**-nel.
+A régi, célcsoport nélküli értesítéseket a főszervező első belépésekor a `backfillNotificationDefaults`
+automatikusan „Diáknapok / mindenki” értékkel pótolja.
+
+### 5.3 Firestore- és Storage-szabályok
+
+```bash
+firebase deploy --only firestore:rules,storage
+```
+
+Ezután azonnal folytasd a 6. ponttal (webes alkalmazás).
+
+## 6. Webes alkalmazás kitelepítése (EAS Hosting) – az 5.3 után azonnal
 
 ```bash
 cd MMDSZApp_Regi
@@ -82,4 +112,6 @@ npx eas-cli@latest deploy --prod
 ## Megjegyzés: események adatai
 
 Az alkalmazás a 2027-es Diáknapok és FebruTális kiírást a beépített JSON-ból (`MMDSZApp_Regi/data/events`) is betölti,
-a napokat és programokat pedig a főszervező az Admin felületen tudja szerkeszteni. Kitelepítéshez nincs szükség adatimportra.
+a napokat és programokat pedig a főszervező az Admin felületen tudja szerkeszteni. Kitelepítéshez nincs szükség adatimportra:
+ha az esemény Firestore-dokumentuma (`events/<azonosító>`) még nem létezik, a főszervező első nap- vagy programmentése
+a beépített adatokból létrehozza.

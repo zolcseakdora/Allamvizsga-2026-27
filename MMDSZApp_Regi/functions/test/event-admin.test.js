@@ -572,6 +572,33 @@ test('notification publication is callable-only and validates the organizer, eve
   }));
 });
 
+test('legacy notifications get default event and audience from the head organizer backfill', async () => {
+  await adminDb.doc('notifications/legacy-1').set({ title: 'Régi', body: 'x', createdAt: new Date() });
+  await adminDb.doc('notifications/legacy-2').set({ title: 'Régi FebruTális', body: 'x', eventType: 'februtalis' });
+  await adminDb.doc('notifications/current-1').set({ title: 'Új', body: 'x', eventType: 'februtalis', audience: 'captains' });
+
+  await assert.rejects(
+    eventAdmin.backfillNotificationDefaultsHandler({ auth: { uid: 'member' }, data: {} }),
+    { code: 'permission-denied' },
+  );
+  const result = await eventAdmin.backfillNotificationDefaultsHandler({ auth: { uid: 'admin' }, data: {} });
+  assert.equal(result.updated, 2);
+
+  const legacy = (await adminDb.doc('notifications/legacy-1').get()).data();
+  assert.equal(legacy.eventType, 'diaknapok');
+  assert.equal(legacy.audience, 'everyone');
+  const legacyFebrutalis = (await adminDb.doc('notifications/legacy-2').get()).data();
+  assert.equal(legacyFebrutalis.eventType, 'februtalis');
+  assert.equal(legacyFebrutalis.audience, 'everyone');
+  const current = (await adminDb.doc('notifications/current-1').get()).data();
+  assert.equal(current.audience, 'captains');
+
+  assert.deepEqual(
+    await eventAdmin.backfillNotificationDefaultsHandler({ auth: { uid: 'admin' }, data: {} }),
+    { updated: 0 },
+  );
+});
+
 test('verification uploads require owner-scoped JPEGs and are saved with event metadata', async () => {
   const memberStorage = environment.authenticatedContext('member')
     .storage(`gs://${projectId}.appspot.com`);

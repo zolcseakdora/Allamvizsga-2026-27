@@ -23,6 +23,10 @@ const INTERNAL_ERROR_KEYS: Record<string, string> = {
   'image-too-large': 'alerts.imageTooLarge',
 };
 
+export function stripHttpStatusSuffix(message: string) {
+  return message.replace(/\s*\[\d{3}\]\s*$/, '');
+}
+
 function errorCode(error: unknown) {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' ? code : undefined;
@@ -38,5 +42,8 @@ export function errorMessage(error: unknown) {
     console.error(error);
     return t('errors.unknown');
   }
-  return error instanceof Error ? error.message : String(error);
+  const message = error instanceof Error ? error.message : String(error);
+  // A Firebase Functions SDK a szerver üzenete után a HTTP-státuszt is odaírja
+  // (pl. „… [400]”); ez a felhasználónak nem mond semmit, ezért levágjuk.
+  return code?.startsWith('functions/') ? stripHttpStatusSuffix(message) : message;
 }

@@ -1,4 +1,5 @@
 import { EVENT_CONFIG } from '@/src/constants/event-config';
+import { canRole } from '@/src/constants/roles';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { UserRole, type UserProfile } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
@@ -17,6 +18,11 @@ export function getEventVerificationImage(profile: EventProfile | null | undefin
   const verification = profile?.eventVerifications?.[eventType];
   if (verification) return verification.imageUrl;
   return EVENT_CONFIG[eventType].features.legacyVerification ? profile?.igazolas : undefined;
+}
+
+/** Programot a főszervező, FebruTálison az arra kijelölt szervező is kezelhet (a Firestore-szabállyal egyezően). */
+export function canManagePrograms(profile: EventProfile | null | undefined, eventType: EventSeason) {
+  return canRole(profile?.role, 'managePrograms') || isEventOnlyOrganizer(profile, eventType);
 }
 
 export function isEventOnlyOrganizer(profile: EventProfile | null | undefined, eventType: EventSeason) {

@@ -712,3 +712,77 @@ export const reviewPendingMembership = onCall(async (request) => {
 
   return { status: approved ? 'approved' : 'rejected' };
 });
+
+// Csapat törlése (csak főszervező). A csapat dokumentuma mellett rendbe teszi a hivatkozásokat is,
+// hogy ne maradjon „árva” kapitány vagy tag, és a csapatba szóló meghívó se legyen beváltható:
+// - Diáknapok: a tagok csapata törlődik, a (al)kapitányok csapattaggá válnak; a csapat szponzorai
+//   törlődnek; a még be nem váltott meghívók visszavonásra kerülnek.
+// - FebruTális: a tagoktól lekerül a FebruTális-csapattagság (a jelentkezésük megmarad,
+//   így újra csapatba sorolhatók).
+export const deleteTeam = onCall(async (request) => {
+  const uid = requireUid(request);
+  const teamId = requiredString((request.data as { teamId?: unknown } | null)?.teamId, 'csapatazonosító');
+  const profileSnapshot = await db.collection('users').doc(uid).get();
+  assertHeadOrganizer(profileSnapshot.exists ? profileSnapshot.data() as Profile : undefined);
+
+  const teamRef = db.collection('teams').doc(teamId);
+  const teamSnapshot = await teamRef.get();
+  if (!teamSnapshot.exists) throw new HttpsError('not-found', 'A csapat már nem létezik.');
+  const isFebrutalis = teamSnapshot.get('eventType') === 'februtalis';
+  const teamName = typeof teamSnapshot.get('name') === 'string' ? teamSnapshot.get('name') as string : teamId;
+
+  const writes: ((batch: FirebaseFirestore.WriteBatch) => void)[] = [];
+  let members = 0;
+  let sponsors = 0;
+  let invites = 0;
+
+  if (isFebrutalis) {
+    const memberSnapshots = await db.collection('users')
+      .where('eventMemberships.februtalis.teamId', '==', teamId).get();
+    memberSnapshots.docs.forEach((member) => {
+      members += 1;
+      writes.push((batch) => batch.update(member.ref, { 'eventMemberships.februtalis': FieldValue.delete() }));
+    });
+  } else {
+    const teamKeys = [...new Set([teamId, teamName])];
+    const [memberSnapshots, sponsorSnapshots, inviteSnapshots] = await Promise.all([
+      Promise.all(teamKeys.map((key) => db.collection('users').where('team', '==', key).get())),
+      Promise.all(teamKeys.map((key) => db.collection('sponsors').where('team', '==', key).get())),
+      Promise.all(teamKeys.map((key) => db.collection('invites').where('team', '==', key).get())),
+    ]);
+    const unique = <T extends { ref: FirebaseFirestore.DocumentReference }>(snapshots: { docs: T[] }[]) => [
+      ...new Map(snapshots.flatMap((snapshot) => snapshot.docs).map((item) => [item.ref.path, item])).values(),
+    ];
+    unique(memberSnapshots).forEach((member) => {
+      members += 1;
+      const role = member.get('role');
+      writes.push((batch) => batch.update(member.ref, {
+        team: '',
+        ...(role === CAPTAIN || role === DEPUTY_CAPTAIN ? { role: TEAM_MEMBER } : {}),
+      }));
+    });
+    unique(sponsorSnapshots).forEach((sponsor) => {
+      sponsors += 1;
+      writes.push((batch) => batch.delete(sponsor.ref));
+    });
+    unique(inviteSnapshots)
+      .filter((invite) => invite.get('status') === 'Függőben')
+      .forEach((invite) => {
+        invites += 1;
+        writes.push((batch) => batch.update(invite.ref, {
+          status: 'Visszavonva',
+          revokedBy: uid,
+          revokedAt: FieldValue.serverTimestamp(),
+        }));
+      });
+  }
+  writes.push((batch) => batch.delete(teamRef));
+
+  for (let offset = 0; offset < writes.length; offset += 400) {
+    const batch = db.batch();
+    writes.slice(offset, offset + 400).forEach((write) => write(batch));
+    await batch.commit();
+  }
+
+  return { status: 'deleted', members, sponsors, invites };
+});

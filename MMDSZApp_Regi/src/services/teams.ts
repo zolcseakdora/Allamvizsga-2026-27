@@ -1,6 +1,7 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 
-import { db } from '@/src/config/firebase';
+import { db, functions } from '@/src/config/firebase';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { Team } from '@/src/types/team';
 import { optionalString } from '@/src/utils/optional-value';
@@ -46,6 +47,13 @@ export async function saveTeam(teamId: string, data: Partial<Team>, eventType: E
     : { ...data, name: teamId }, { merge: true });
 }
 
+// A törlést a backend végzi, mert a tagok csapat-hivatkozását, a szponzorokat és a
+// függő meghívókat is rendbe kell tenni (ezekhez a kliensnek nincs jogosultsága).
 export async function deleteTeam(teamId: string) {
-  await deleteDoc(doc(db, 'teams', teamId));
+  const removeTeam = httpsCallable<
+    { teamId: string },
+    { status: 'deleted'; members: number; sponsors: number; invites: number }
+  >(functions, 'deleteTeam');
+  const result = await removeTeam({ teamId });
+  return result.data;
 }

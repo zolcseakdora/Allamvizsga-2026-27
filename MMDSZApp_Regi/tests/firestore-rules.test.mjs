@@ -7,12 +7,18 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 
@@ -371,5 +377,107 @@ describe('Összefésült funkciók (FebruTális / Storage-galéria)', () => {
       isVerified: true,
       'eventVerifications.februtalis.status': 'approved',
     }));
+  });
+
+  it('a saját, még nem létező FebruTális-jelentkezés lekérhető, a másé nem', async () => {
+    const firestore = userContext('member');
+    const own = await assertSucceeds(getDoc(doc(firestore, 'event_registrations/member_februtalis')));
+    assert.equal(own.exists(), false);
+    await assertFails(getDoc(doc(firestore, 'event_registrations/captain-alfa_februtalis')));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'event_registrations/captain-alfa_februtalis'), {
+        uid: 'captain-alfa', eventType: 'februtalis', teamName: 'Alfa', teamKey: 'alfa',
+      });
+    });
+    await assertFails(getDoc(doc(firestore, 'event_registrations/captain-alfa_februtalis')));
+    await assertSucceeds(getDoc(doc(userContext('captain-alfa'), 'event_registrations/captain-alfa_februtalis')));
+  });
+
+  it('a főszervező egy lépésben létrehozhatja a hiányzó esemény-dokumentumot és az első napot', async () => {
+    const edition = {
+      type: 'diaknapok', editionYear: 2027, title: 'Diáknapok 2027',
+      startDate: '2027-05-19', endDate: '2027-05-22', published: true,
+      theme: { primary: '#EC2127', background: '#121212', surface: '#1E1E1E', border: '#333333', activeSurface: '#321719' },
+    };
+    const day = { date: '2027-05-19', weekday: 'Szerda', order: 0, eventType: 'diaknapok', editionYear: 2027 };
+
+    const admin = userContext('admin');
+    await assertFails(setDoc(doc(admin, 'events/new-edition/days/2027-05-19'), day));
+    const batch = writeBatch(admin);
+    batch.set(doc(admin, 'events/new-edition'), edition);
+    batch.set(doc(admin, 'events/new-edition/days/2027-05-19'), day);
+    await assertSucceeds(batch.commit());
+
+    const organizer = userContext('organizer');
+    const organizerBatch = writeBatch(organizer);
+    organizerBatch.set(doc(organizer, 'events/other-edition'), edition);
+    organizerBatch.set(doc(organizer, 'events/other-edition/days/2027-05-19'), day);
+    await assertFails(organizerBatch.commit());
+  });
+
+  describe('értesítések célcsoport szerint', () => {
+    const notification = (eventType, audience) => ({
+      title: `${eventType}-${audience}`, body: 'x', eventType, audience,
+      createdAt: new Date('2026-12-01T10:00:00Z'), createdBy: 'admin', createdByName: 'Admin',
+    });
+    const latest = (firestore, eventType, audience) => getDocs(query(
+      collection(firestore, 'notifications'),
+      where('eventType', '==', eventType),
+      where('audience', '==', audience),
+      orderBy('createdAt', 'desc'),
+      limit(50),
+    ));
+
+    beforeEach(async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const firestore = context.firestore();
+        await Promise.all([
+          setDoc(doc(firestore, 'users/feb-captain'), {
+            name: 'feb', email: 'feb-captain@example.test', role: 'Csapattag', team: 'Alfa', isVerified: true,
+            eventMemberships: { februtalis: { teamId: 'feb-team', role: 'Csapatkapitány' } },
+          }),
+          setDoc(doc(firestore, 'notifications/dn-everyone'), notification('diaknapok', 'everyone')),
+          setDoc(doc(firestore, 'notifications/dn-captains'), notification('diaknapok', 'captains')),
+          setDoc(doc(firestore, 'notifications/dn-organizers'), notification('diaknapok', 'organizers')),
+          setDoc(doc(firestore, 'notifications/feb-captains'), notification('februtalis', 'captains')),
+        ]);
+      });
+    });
+
+    it('a mindenkinek szóló értesítést minden jóváhagyott felhasználó olvashatja', async () => {
+      for (const uid of ['member', 'jury', 'organizer', 'captain-alfa']) {
+        const result = await assertSucceeds(latest(userContext(uid), 'diaknapok', 'everyone'));
+        assert.deepEqual(result.docs.map((item) => item.id), ['dn-everyone']);
+      }
+      await assertFails(latest(userContext('unapproved'), 'diaknapok', 'everyone'));
+    });
+
+    it('a kapitányoknak és szervezőknek szóló értesítést csak a célcsoport olvashatja', async () => {
+      await assertSucceeds(latest(userContext('captain-alfa'), 'diaknapok', 'captains'));
+      await assertSucceeds(latest(userContext('deputy-alfa'), 'diaknapok', 'captains'));
+      await assertSucceeds(latest(userContext('organizer'), 'diaknapok', 'organizers'));
+      for (const uid of ['member', 'jury', 'organizer']) {
+        await assertFails(latest(userContext(uid), 'diaknapok', 'captains'));
+        await assertFails(getDoc(doc(userContext(uid), 'notifications/dn-captains')));
+      }
+      for (const uid of ['member', 'jury', 'captain-alfa']) {
+        await assertFails(latest(userContext(uid), 'diaknapok', 'organizers'));
+        await assertFails(getDoc(doc(userContext(uid), 'notifications/dn-organizers')));
+      }
+    });
+
+    it('a FebruTális-célcsoportot a FebruTális-szerepkör dönti el', async () => {
+      await assertSucceeds(latest(userContext('feb-captain'), 'februtalis', 'captains'));
+      await assertFails(latest(userContext('feb-captain'), 'diaknapok', 'captains'));
+      await assertFails(latest(userContext('captain-alfa'), 'februtalis', 'captains'));
+    });
+
+    it('szűrés nélküli lekérdezés csak a főszervezőnek engedélyezett', async () => {
+      const unfiltered = (firestore) => getDocs(query(collection(firestore, 'notifications'), orderBy('createdAt', 'desc'), limit(50)));
+      await assertFails(unfiltered(userContext('member')));
+      await assertFails(unfiltered(userContext('organizer')));
+      const all = await assertSucceeds(unfiltered(userContext('admin')));
+      assert.equal(all.size, 4);
+    });
   });
 });

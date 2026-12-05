@@ -12,6 +12,11 @@ export const WEEKDAY_LABEL_KEYS = {
   Vasárnap: 'days.sunday',
 } as const;
 
+/** A magyar napnév (pl. „Péntek”) fordítási kulcsa; ismeretlen napnévnél magát a nevet adja vissza. */
+export function weekdayLabelKey(weekday: string) {
+  return WEEKDAY_LABEL_KEYS[weekday as keyof typeof WEEKDAY_LABEL_KEYS] ?? weekday;
+}
+
 export const FEBRUTALIS_PREVIEW_DAYS = [
   { id: '2027-02-26', date: '2027-02-26', weekday: 'Péntek', order: 0 },
   { id: '2027-02-27', date: '2027-02-27', weekday: 'Szombat', order: 1 },

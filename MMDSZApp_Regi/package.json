@@ -52,6 +52,7 @@
     "eslint": "^9.25.0",
     "eslint-config-expo": "~57.0.2",
     "firebase-tools": "^15.34.1",
+    "globals": "^14.0.0",
     "typescript": "~6.0.3"
   },
   "private": true,

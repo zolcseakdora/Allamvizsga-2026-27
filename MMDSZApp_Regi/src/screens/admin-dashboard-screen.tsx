@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ type AdminDashboardScreenProps = {
   isFebrutalisOrganizer: boolean;
   isHeadOrganizer: boolean;
   autoLoadVerifications: boolean;
+  verificationScrollKey?: string;
   programId?: string;
   dayId?: string;
   onBack: () => void;
@@ -24,6 +26,7 @@ export function AdminDashboardScreen({
   isFebrutalisOrganizer,
   isHeadOrganizer,
   autoLoadVerifications,
+  verificationScrollKey,
   programId,
   dayId,
   onBack,
@@ -31,6 +34,20 @@ export function AdminDashboardScreen({
   const { t } = useTranslation();
   const { eventConfig } = useEventSeason();
   const { width } = useWindowDimensions();
+  const scrollRef = useRef<ScrollView>(null);
+  const [verificationCardY, setVerificationCardY] = useState<number | null>(null);
+  const scrollTargetRef = useRef<{ key: string; until: number } | null>(null);
+
+  // Az „Igazolások” gomb a lista aljához görget; a felette lévő kártyák betöltése még
+  // eltolhatja a listát, ezért rövid ideig a helyzetváltozást is követjük.
+  useEffect(() => {
+    if (!verificationScrollKey) return;
+    if (scrollTargetRef.current?.key !== verificationScrollKey) {
+      scrollTargetRef.current = { key: verificationScrollKey, until: Date.now() + 2000 };
+    }
+    if (verificationCardY === null || Date.now() > scrollTargetRef.current.until) return;
+    scrollRef.current?.scrollTo({ y: verificationCardY, animated: true });
+  }, [verificationCardY, verificationScrollKey]);
 
   return (
     <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
@@ -44,13 +61,16 @@ export function AdminDashboardScreen({
         </View>
         <Text style={styles.title}>⚙️ {t('admin.title')}</Text>
 
-        <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
           {eventConfig.features.captainCode && !isFebrutalisOrganizer && <CaptainCodeCard isHeadOrganizer={isHeadOrganizer} />}
           <ManagementCard isFebrutalisOrganizer={isFebrutalisOrganizer} />
-          <ProgramFormCard programId={programId} dayId={dayId} canDeleteDays={isHeadOrganizer} />
+          {/* Másik programra vagy eseményre váltáskor tiszta űrlappal indulunk (key). */}
+          <ProgramFormCard key={`${programId ?? 'uj'}:${dayId ?? ''}`} programId={programId} dayId={dayId} canDeleteDays={isHeadOrganizer} />
           {!isFebrutalisOrganizer && <NotificationCard />}
           {!isFebrutalisOrganizer && (
-            <VerificationCard autoLoad={autoLoadVerifications} canApprove={isHeadOrganizer} />
+            <View onLayout={(event) => setVerificationCardY(event.nativeEvent.layout.y)}>
+              <VerificationCard autoLoad={autoLoadVerifications} canApprove={isHeadOrganizer} />
+            </View>
           )}
         </ScrollView>
       </View>

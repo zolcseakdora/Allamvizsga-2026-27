@@ -94,9 +94,11 @@ function createPreviewEdition(eventType: EventSeason, todayKey: string): EventEd
 }
 
 export function EventSeasonProvider({ children }: PropsWithChildren) {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const [now, setNow] = useState(() => new Date());
-  const [selectedEventType, setSelectedEventType] = useState<EventSeason>('diaknapok');
+  // Mentett választás híján az aktuális szezon eseménye az alapértelmezett
+  // (dec. 1. – márc. 15. Februtális, egyébként Diáknapok).
+  const [selectedEventType, setSelectedEventType] = useState<EventSeason>(() => getActiveEvent(new Date()));
   const hasUserSelectedEventRef = useRef(false);
   const [previewEvent, setPreviewEventState] = useState<EventSeason | null>(null);
   const [editions, setEditions] = useState<EventEdition[]>([]);
@@ -155,6 +157,22 @@ export function EventSeasonProvider({ children }: PropsWithChildren) {
       isCancelled = true;
     };
   }, []);
+
+  // Kijelentkezéskor az előző felhasználó eseményválasztása nem öröklődhet a következőre:
+  // visszaállunk a szezon szerinti alapértékre, és töröljük a mentett választást.
+  const previousUidRef = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = user?.uid ?? null;
+    if (previousUidRef.current && !uid) {
+      hasUserSelectedEventRef.current = false;
+      setSelectedEventType(getActiveEvent(new Date()));
+      setPreviewEventState(null);
+      void AsyncStorage.removeItem(SELECTED_EVENT_STORAGE_KEY).catch(() => {
+        // A törlés hibája csak a következő indításkor számít.
+      });
+    }
+    previousUidRef.current = uid;
+  }, [user?.uid]);
 
   const setEventType = useCallback((event: EventSeason) => {
     hasUserSelectedEventRef.current = true;

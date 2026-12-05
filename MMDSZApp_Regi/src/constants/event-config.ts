@@ -78,7 +78,7 @@ export const EVENT_CONFIG: Record<EventSeason, EventConfig> = {
       teamsEmpty: 'admin.noRegisteredFebrutalisTeams',
       adminTeamsEmpty: 'admin.noRegisteredFebrutalisTeams',
       usersEmpty: 'users.emptyFebrutalis',
-      adminInvitesButton: 'inviteManagement.februtalisTitle',
+      adminInvitesButton: 'admin.invites',
       inviteTitle: 'inviteManagement.februtalisTitle',
       inviteDescription: 'inviteManagement.februtalisDescription',
     },

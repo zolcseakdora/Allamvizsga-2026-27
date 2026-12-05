@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
-import { canAccessEventContent, canRole } from '@/src/constants/roles';
+import { canAccessEventContent, canRole, getEventRole } from '@/src/constants/roles';
 import {
   createNotification,
   deleteNotification as deleteNotificationById,
@@ -22,6 +22,7 @@ import {
   subscribeToNotificationsSeenAt,
 } from '@/src/services/notifications';
 import { errorMessage } from '@/src/utils/error-message';
+import { notificationAudiencesForRole } from '@/src/utils/notification-audience';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import type { EventSeason } from '@/src/constants/event-schedule';
 import type { Notification, NotificationAudience } from '@/src/types/notification';
@@ -61,6 +62,12 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     && canAccessEventContent(profile),
   );
   const canSend = canRole(profile?.role, 'sendNotifications');
+  // Az adott eseményen betöltött szerepkör szerinti célcsoportok (a Firestore-szabállyal egyezően).
+  const notificationAudiencesKey = notificationAudiencesForRole(getEventRole(profile, eventType)).join(',');
+  const notificationAudiences = useMemo(
+    () => notificationAudiencesKey.split(',') as NotificationAudience[],
+    [notificationAudiencesKey],
+  );
   const [notificationData, setNotificationData] = useState<{
     uid: string;
     eventType: EventSeason;
@@ -99,6 +106,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     seenNotificationIds.current = null;
     hasServerBaseline.current = false;
     return subscribeToLatestNotifications(
+      canSend ? 'all' : { eventType, audiences: notificationAudiences },
       (latestNotifications, isFromServer) => {
         const nextNotifications = latestNotifications
           .filter((notification) => notification.eventType === eventType);
@@ -125,7 +133,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
         setErrorData({ uid: user.uid, error: errorMessage(snapshotError) });
       },
     );
-  }, [canRead, eventType, showToast, t, user]);
+  }, [canRead, canSend, eventType, notificationAudiences, showToast, t, user]);
 
   const markAllSeen = useCallback(async () => {
     if (!user || !canRead) return;

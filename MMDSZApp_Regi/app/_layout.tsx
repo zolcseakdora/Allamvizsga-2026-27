@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
-import i18n from '@/src/i18n';
+import i18n, { APP_LANGUAGE_STORAGE_KEY } from '@/src/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -16,10 +16,13 @@ import { canAccessEventContent, getEventRole } from '@/src/constants/roles';
 import { AppNavigationHeader } from '@/src/components/navigation/app-header';
 import { AppNavigation } from '@/src/components/navigation/app-navigation';
 import { colors } from '@/src/theme/colors';
+import { installWebStyleOverrides } from '@/src/utils/web-styles';
+
+installWebStyleOverrides();
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
-  const { isLoggedIn, profile, isLoading } = useAuth(); 
+  const { isLoggedIn, profile, isLoading, isRegistering } = useAuth(); 
   const { eventType } = useEventSeason();
   const segments = useSegments();
   const router = useRouter();
@@ -42,7 +45,7 @@ function RootLayoutNav() {
   useEffect(() => {
     const initLang = async () => {
       try {
-        const savedLang = await AsyncStorage.getItem('appLanguage');
+        const savedLang = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
         if (savedLang) {
           await i18n.changeLanguage(savedLang);
         }
@@ -56,10 +59,10 @@ function RootLayoutNav() {
   }, []);
 
   useEffect(() => {
-    if (!isReady || isLoading) return; 
+    if (!isReady || isLoading || isRegistering) return; 
 
     const checkRouteAndRedirect = async () => {
-      const savedLang = await AsyncStorage.getItem('appLanguage');
+      const savedLang = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
       const hasLang = !!savedLang;
       
       const currentGroup = segments[0]; 
@@ -77,7 +80,7 @@ function RootLayoutNav() {
     };
 
     checkRouteAndRedirect();
-  }, [isLoggedIn, profile, hasApprovedAccess, isReady, isLoading, router, segments]);
+  }, [isLoggedIn, profile, hasApprovedAccess, isReady, isLoading, isRegistering, router, segments]);
 
   if (!isReady || isLoading) return null; 
 

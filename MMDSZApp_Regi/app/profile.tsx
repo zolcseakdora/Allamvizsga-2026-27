@@ -13,13 +13,14 @@ import { UserRole } from '@/src/types/auth';
 import { getEventTeamId, getEventVerificationImage } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
+import { setAppLanguage, type AppLanguage } from '@/src/i18n';
 import { updateUserName, updateUserProfileImage } from '@/src/services/user-profile';
 
 const MAX_NAME_LENGTH = 120;
 
 export default function ProfileRoute() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
   const { eventType, eventConfig } = useEventSeason();
   const eventRole = useEventRole();
@@ -124,6 +125,10 @@ export default function ProfileRoute() {
       onBack={() => goBackOrHome(router)}
       onUploadProfileImage={handleUploadProfileImage}
       onSaveName={handleSaveName}
+      language={i18n.language === 'en' ? 'en' : 'hu'}
+      onChangeLanguage={(language: AppLanguage) => {
+        void setAppLanguage(language).catch(showError);
+      }}
     />
   );
 }

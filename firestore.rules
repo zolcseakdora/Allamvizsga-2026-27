@@ -65,6 +65,29 @@ service cloud.firestore {
     }
 
 
+    // Az esemény szerinti szerepkör (a kliens getEventRole függvényével egyezően): Diáknapokon a
+    // profil szerepköre; FebruTálison a FebruTális-tagság szerepköre, ennek híján a csapatszerepkörök
+    // csapattagnak számítanak, a többi a profil szerepköre.
+    function eventRoleFor(eventType) {
+      let februtalisRole = me().get('eventMemberships', {}).get('februtalis', {}).get('role', null);
+      return eventType == 'diaknapok'
+        ? me().role
+        : (februtalisRole != null
+          ? februtalisRole
+          : (me().role in ['Csapattag', 'Csapatkapitány', 'Alcsapatkapitány'] ? 'Csapattag' : me().role));
+    }
+
+    function canReadNotification(data) {
+      return isApproved()
+        && data.eventType in ['diaknapok', 'februtalis']
+        && (
+          data.audience == 'everyone'
+          || (data.audience == 'captains'
+            && eventRoleFor(data.eventType) in ['Csapatkapitány', 'Alcsapatkapitány'])
+          || (data.audience == 'organizers' && eventRoleFor(data.eventType) == 'Szervező')
+        );
+    }
+
     function isFebrutalisOrganizer() {
       return isApproved()
         && me().keys().hasAny(['eventMemberships'])
@@ -265,8 +288,13 @@ service cloud.firestore {
 
     // ---------- Eseményregisztrációk ----------
     match /event_registrations/{registrationId} {
+      // A saját jelentkezés azonosítója ismert (uid + '_februtalis'), így a még nem létező
+      // dokumentum lekérése is engedélyezett: az "nincs jelentkezés" választ ad, nem hibát.
       allow get: if isAdmin()
-        || (signedIn() && request.auth.uid == resource.data.uid);
+        || (signedIn() && (
+          registrationId == request.auth.uid + '_februtalis'
+          || request.auth.uid == resource.data.uid
+        ));
       allow list: if isAdmin();
       allow create: if signedIn()
         && registrationId == request.auth.uid + '_februtalis'
@@ -333,8 +361,10 @@ service cloud.firestore {
 
     match /events/{eventId}/days/{dayId} {
       allow read: if isApproved();
+      // existsAfter: az esemény-dokumentum ugyanabban a tranzakcióban is létrejöhet
+      // (beépített kiadás első mentése), a validEventDay is a művelet utáni állapotot nézi.
       allow create, update: if (isAdmin() || isFebrutalisOrganizerForEvent(eventId))
-        && exists(/databases/$(database)/documents/events/$(eventId))
+        && existsAfter(/databases/$(database)/documents/events/$(eventId))
         && validEventDay(eventId, request.resource.data);
       allow delete: if false;
     }
@@ -356,7 +386,10 @@ service cloud.firestore {
 
     // ---------- Értesítések (üzenőfal) ----------
     match /notifications/{notifId} {
-      allow read: if isApproved();
+      // Csak a célcsoportnak szóló értesítés olvasható; a főszervező mindet látja.
+      // A lekérdezéseknek ezért eventType + audience feltétellel kell futniuk (lásd
+      // subscribeToLatestNotifications), különben a Firestore elutasítja őket.
+      allow get, list: if isAdmin() || canReadNotification(resource.data);
       allow create, update: if false;
       allow delete: if isAdmin();
     }
