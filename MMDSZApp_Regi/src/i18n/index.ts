@@ -19,7 +19,7 @@ void i18n.use(initReactI18next).init({
 export type AppLanguage = 'hu' | 'en';
 export const APP_LANGUAGE_STORAGE_KEY = 'appLanguage';
 
-/** Nyelv váltása és megjegyzése; a kijelentkezés nem törli, így nem kell újra választani. */
+/** Nyelv váltása és megjegyzése. */
 export async function setAppLanguage(language: AppLanguage) {
   await i18n.changeLanguage(language);
   await AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, language);

@@ -212,9 +212,8 @@ export async function saveProgramItem(edition: EventEdition, program: EventProgr
   const programRef = program.id ? doc(programCollection, program.id) : doc(programCollection);
   const fields = programItemFields(edition, program);
 
-  // Szerkesztéskor más napra tett program: egy tranzakcióban átköltözik (a régi nap alól
-  // törlődik), és megtartja a régi dokumentum minden mezőjét (pl. a képet), különben a
-  // program mindkét napon megjelenne.
+  // Más napra tett program: egy tranzakcióban átköltözik, és megtartja a régi dokumentum
+  // minden mezőjét (pl. a képet).
   if (program.id && program.previousDayId && program.previousDayId !== program.dayId) {
     const previousRef = doc(programItemsCollection(edition.id, program.previousDayId), program.id);
     await runTransaction(db, async (transaction) => {

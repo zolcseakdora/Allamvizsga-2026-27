@@ -340,8 +340,6 @@ const hu = {
     addProgram: 'Új program hozzáadása',
     editProgram: 'Esemény szerkesztése',
     chooseDay: 'Válassz napot:',
-    chooseWeekday: 'Válassz a hét napjai közül:',
-    addDay: 'Nap hozzáadása',
     deleteDay: 'Törlés',
     dayAdded: 'A nap hozzáadva.',
     dayDeleted: 'A nap törölve.',

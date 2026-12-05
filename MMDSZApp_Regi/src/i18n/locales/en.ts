@@ -349,8 +349,6 @@ const en: TranslationShape<typeof hu> = {
     addProgram: 'Add a new event',
     editProgram: 'Edit event',
     chooseDay: 'Choose a day:',
-    chooseWeekday: 'Choose a weekday:',
-    addDay: 'Add day',
     deleteDay: 'Delete',
     dayAdded: 'Day added.',
     dayDeleted: 'Day deleted.',

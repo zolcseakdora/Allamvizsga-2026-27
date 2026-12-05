@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { adminCardStyles } from '@/src/components/admin/admin-card-styles';
 import { FilterChip } from '@/src/components/controls/filter-chip';
-import { WEEKDAYS, WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { WEEKDAYS, weekdayLabelKey } from '@/src/constants/event-days';
 import { useProgramForm } from '@/src/hooks/admin/use-program-form';
 import { colors } from '@/src/theme/colors';
 
@@ -12,10 +12,6 @@ type ProgramFormCardProps = {
   dayId?: string;
   canDeleteDays: boolean;
 };
-
-function weekdayLabelKey(weekday: string) {
-  return WEEKDAY_LABEL_KEYS[weekday as keyof typeof WEEKDAY_LABEL_KEYS] ?? weekday;
-}
 
 export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramFormCardProps) {
   const { t } = useTranslation();
@@ -51,7 +47,7 @@ export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramForm
     <View style={adminCardStyles.card}>
       <Text style={adminCardStyles.cardTitle}>📅 {t(form.isEditing ? 'admin.editProgram' : 'admin.addProgram')}</Text>
       <Text style={adminCardStyles.profileLabel}>{t('admin.chooseDay')}</Text>
-      {/* Mindkét eseményen ugyanaz az űrlap: napválasztó + dátum (új dátumnál a nap mentéskor jön létre). */}
+      {/* Új dátumnál a nap mentéskor jön létre. */}
       {weekdayChips}
       {dateInput}
       <TextInput style={adminCardStyles.input} placeholder={t('admin.programTitlePlaceholder')} placeholderTextColor={colors.textSubtle} value={form.title} onChangeText={form.setTitle} />

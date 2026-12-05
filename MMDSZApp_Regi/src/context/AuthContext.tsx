@@ -160,8 +160,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return redeemPendingInvite(user);
   };
 
-  // A nyelvválasztás eszközszintű beállítás, ezért kijelentkezéskor megmarad;
-  // az eseményválasztást az EventSeasonProvider állítja vissza a kijelentkezéskor.
   const logout = async () => {
     await authService.signOutUser();
   };

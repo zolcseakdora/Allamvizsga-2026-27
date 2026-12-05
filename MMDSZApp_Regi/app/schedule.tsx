@@ -14,8 +14,7 @@ export default function ScheduleRoute() {
   const { days, programs, refresh } = useSchedulePrograms();
   const [requestedCategory, setRequestedCategory] = useState('');
 
-  // Fókuszba kerüléskor frissítünk: a részletoldalon törölt vagy az admin felületen
-  // mentett program így visszalépés után azonnal (Frissítés gomb nélkül) látszik.
+  // Fókuszba kerüléskor frissítünk, hogy a máshol mentett vagy törölt program azonnal látsszon.
   useFocusEffect(useCallback(() => {
     void refresh();
   }, [refresh]));

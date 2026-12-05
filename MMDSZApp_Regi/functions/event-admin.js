@@ -196,9 +196,8 @@ async function publishNotificationHandler(request) {
   return { notificationId };
 }
 
-// A 2026. november előtti értesítésekből hiányozhat az eventType és az audience mező. A
-// Firestore-szabály csak célcsoportos lekérdezést enged, így ezek a nem főszervezőknek nem
-// látszanának: a kliens eddigi alapértékeivel (Diáknapok, mindenki) pótoljuk őket.
+// Az eventType és audience mező nélküli értesítéseket a célcsoportos lekérdezés nem találja meg,
+// ezért alapértékkel (Diáknapok, mindenki) pótoljuk őket.
 async function backfillNotificationDefaultsHandler(request) {
   await requireHeadOrganizer(request);
   const snapshot = await db.collection('notifications').get();

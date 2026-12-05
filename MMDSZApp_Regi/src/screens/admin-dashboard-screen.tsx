@@ -38,9 +38,8 @@ export function AdminDashboardScreen({
   const [verificationCardY, setVerificationCardY] = useState<number | null>(null);
   const scrollTargetRef = useRef<{ key: string; until: number } | null>(null);
 
-  // Az „Igazolások” gomb a lap alján lévő listához görget, különben úgy tűnne, nem történt semmi.
-  // A felette lévő kártyák betöltése még lejjebb tolhatja a listát, ezért rövid ideig
-  // a helyzetváltozást is követjük.
+  // Az „Igazolások” gomb a lista aljához görget; a felette lévő kártyák betöltése még
+  // eltolhatja a listát, ezért rövid ideig a helyzetváltozást is követjük.
   useEffect(() => {
     if (!verificationScrollKey) return;
     if (scrollTargetRef.current?.key !== verificationScrollKey) {

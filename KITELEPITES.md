@@ -51,22 +51,47 @@ cd ..
 
 Ugyanezt a GitHub Actions is lefuttatja minden `release/**` és `fix/**` ágra való push után – ha ott zöld, mehet.
 
-## 5. Backend kitelepítése
+## 5. Backend kitelepítése – kötött sorrendben
+
+A lépéseket **ebben a sorrendben** futtasd: Firestore-index → Cloud Functions → Firestore-szabályok → webes alkalmazás.
+
+**Miért ez a sorrend?** Az új szabály (`canReadNotification`) a nem főszervezőknek csak a saját célcsoportjuk
+értesítéseit engedi olvasni, a régi webes kliens viszont szűrés nélkül kéri le az összes értesítést.
+Ha a szabály a webes kliens előtt kerül ki, a régi kliens értesítés-lekérdezése a nem főszervezőknél
+**jogosultsági hibát** ad. Az új kliens lekérdezéséhez viszont kész index kell, ezért az index megy legelőször.
+A 3. és a 4. lépést közvetlenül egymás után végezd, hogy a két kitelepítés közötti idő minél rövidebb legyen.
+
+### 5.1 Firestore-index
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+firebase deploy --only firestore:indexes
 ```
 
-Ez telepíti a Firestore- és Storage-szabályokat, az indexeket, és mindkét függvénycsomagot
-(`default` = regisztráció/meghívók, `events` = FebruTális/események), mindkettőt `europe-west1` régióba.
+Új összetett index: `notifications` – `eventType` + `audience` + `createdAt`.
+Várd meg, amíg a Firebase Console-ban (Firestore → Indexek) az állapota **Enabled** lesz (néhány perc);
+csak utána lépj tovább.
+
+### 5.2 Cloud Functions
+
+```bash
+firebase deploy --only functions
+```
+
+Mindkét függvénycsomag kimegy (`default` = regisztráció/meghívók, `events` = FebruTális/események),
+`europe-west1` régióba, köztük az új `deleteTeam` és `backfillNotificationDefaults` függvény.
 Ha a CLI régi (`us-central1`) függvények törlését kérdezi, válaszolj **igen**-nel.
+A régi, célcsoport nélküli értesítéseket a főszervező első belépésekor a `backfillNotificationDefaults`
+automatikusan „Diáknapok / mindenki” értékkel pótolja.
 
-Az értesítések célcsoport szerinti olvasásához új összetett index kell (`notifications`: eventType + audience + createdAt).
-Az index felépülése a Firebase Console-ban néhány percig tarthat; addig a nem főszervezők értesítéslistája hibát jelezhet,
-ezért a backendet a webes alkalmazás előtt telepítsd. A régi, célcsoport nélküli értesítéseket a főszervező első
-belépésekor a `backfillNotificationDefaults` függvény automatikusan „Diáknapok / mindenki” értékkel pótolja.
+### 5.3 Firestore- és Storage-szabályok
 
-## 6. Webes alkalmazás kitelepítése (EAS Hosting)
+```bash
+firebase deploy --only firestore:rules,storage
+```
+
+Ezután azonnal folytasd a 6. ponttal (webes alkalmazás).
+
+## 6. Webes alkalmazás kitelepítése (EAS Hosting) – az 5.3 után azonnal
 
 ```bash
 cd MMDSZApp_Regi

@@ -48,14 +48,12 @@ function lacksTargetingFields(data: Record<string, unknown>) {
     || !['everyone', 'captains', 'organizers'].includes(data.audience as string);
 }
 
-// A régi (célcsoport nélküli) értesítések a nem főszervezőknek nem látszanának; a főszervező
-// kliense ezért munkamenetenként egyszer kéri a hiányzó mezők pótlását.
+// A célcsoport nélküli értesítések pótlását a főszervező kliense kéri.
 function requestNotificationBackfill() {
   if (hasRequestedNotificationBackfill) return;
   hasRequestedNotificationBackfill = true;
   const backfill = httpsCallable<void, { updated: number }>(functions, 'backfillNotificationDefaults');
-  // Munkamenetenként egyszer próbáljuk. Hiba (pl. a függvény még nincs kitelepítve) esetén csak
-  // naplózunk, felugró hibajelzés nélkül: a régi értesítéseket ilyenkor csak a főszervező látja.
+  // Munkamenetenként egyszer; hiba (pl. a függvény még nincs kitelepítve) esetén csak naplózunk.
   void backfill().catch((error: unknown) => {
     console.log('A régi értesítések célcsoportjának pótlása most nem sikerült:', error);
   });

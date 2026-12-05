@@ -67,7 +67,6 @@ export function NotificationCard() {
   );
 }
 
-// A megerősítő gombok egyforma szélesek és magasak, egymás mellett.
 const confirmStyles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, marginTop: 5, marginBottom: 10 },
   button: { flex: 1, justifyContent: 'center', paddingHorizontal: 15 },

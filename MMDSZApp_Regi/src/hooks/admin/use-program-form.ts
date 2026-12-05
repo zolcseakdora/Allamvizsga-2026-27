@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { WEEKDAYS } from '@/src/constants/event-days';
+import { WEEKDAYS, weekdayLabelKey } from '@/src/constants/event-days';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -69,8 +69,6 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const [imagePayload, setImagePayload] = useState<{ image: string; thumb: string }>();
   const [date, setDate] = useState('');
   const [chosenDayId, setChosenDayId] = useState<string | null>(null);
-  const [newDayName, setNewDayName] = useState('');
-  const [newDayDate, setNewDayDate] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   // A szerkesztett program jelenlegi napja: napváltáskor innen költözik át.
   const [loadedDayId, setLoadedDayId] = useState<string>();
@@ -95,10 +93,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
 
     let isActive = true;
     const loadProgram = async () => {
-      // Mindkét eseménynél a kiadás (events/…/programItems) programját töltjük be, ahová a
-      // mentés is ír; Diáknapokon ez szükség esetén a régi programlistára is visszanyúl.
-      // (Korábban Diáknapokon csak a régi listából olvasott, így az űrlap üresen nyílt,
-      // és a mentés törölte a helyszínt, a leírást és a kiemelést.)
+      // A kiadás (events/…/programItems) programját töltjük be, ahová a mentés is ír;
+      // Diáknapokon szükség esetén a régi programlistára is visszanyúl.
       const program: EditableProgram | null = await getScheduleProgram(programId, dayId);
 
       if (!isActive) return;
@@ -117,9 +113,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       setEndTime(end);
       setLocation(program.helyszín ?? '');
       setWeekday(programWeekday);
-      setNewDayName(programWeekday);
       setDate(programDay?.date ?? '');
-      setNewDayDate(programDay?.date ?? '');
       if (program.day && eventDays.some((day) => day.weekday === program.day)) {
         setChosenDayId(eventDays.find((day) => day.weekday === program.day)?.id ?? null);
       } else if (dayId) {
@@ -142,10 +136,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
 
   const selectWeekday = (nextWeekday: string) => {
     setWeekday(nextWeekday);
-    setNewDayName(nextWeekday);
     const existingDay = eventDays.find((day) => day.weekday === nextWeekday);
     setChosenDayId(existingDay?.id ?? null);
-    setNewDayDate(existingDay?.date ?? '');
     setDate(existingDay?.date ?? '');
   };
 
@@ -154,51 +146,11 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     const day = eventDays.find((item) => item.id === nextDayId);
     if (!day) return;
     setWeekday(day.weekday);
-    setNewDayName(day.weekday);
-    setNewDayDate(day.date);
     setDate(day.date);
   };
 
   const changeDate = (nextDate: string) => {
     setDate(nextDate);
-    setNewDayDate(nextDate);
-  };
-
-  const addDay = async () => {
-    if (!isFebrutalis || !edition) return;
-
-    const dayWeekday = newDayName.trim();
-    const dayDate = newDayDate.trim();
-    if (!dayWeekday || !dayDate) {
-      showToast(t('alerts.requiredFields'), 'error');
-      return;
-    }
-    if (getWeekdayFromDate(dayDate) !== dayWeekday) {
-      showToast(t('alerts.invalidProgramDate'), 'error');
-      return;
-    }
-
-    try {
-      const existingDay = eventDays.find((day) => day.date === dayDate);
-      if (existingDay && existingDay.weekday !== dayWeekday) {
-        showToast(t('alerts.invalidProgramDate'), 'error');
-        return;
-      }
-      const savedDayId = await saveDay({
-        ...(existingDay ? { id: existingDay.id } : {}),
-        date: dayDate,
-        weekday: dayWeekday,
-        order: eventDays.length,
-        isProgramDayOnly: dayDate < edition.startDate || dayDate > edition.endDate,
-      });
-      setChosenDayId(savedDayId);
-      setNewDayName('');
-      setNewDayDate('');
-      setDate('');
-      showToast(t('admin.dayAdded'));
-    } catch (error) {
-      showError(error);
-    }
   };
 
   const removeDay = (removedDayId: string) => {
@@ -216,12 +168,11 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       }
     };
 
-    // A nap törlése nem vonható vissza, ezért előbb megerősítést kérünk.
     const removedDay = eventDays.find((day) => day.id === removedDayId);
     confirmAction({
       title: t('admin.deleteDay'),
       message: t('admin.confirmDeleteDay', {
-        day: removedDay ? `${removedDay.weekday} (${removedDay.date})` : removedDayId,
+        day: removedDay ? `${t(weekdayLabelKey(removedDay.weekday))} (${removedDay.date})` : removedDayId,
       }),
       confirmLabel: t('admin.deleteDay'),
       cancelLabel: t('common.cancel'),
@@ -257,8 +208,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   };
 
   const save = async () => {
-    // Szerkesztésnél csak a betöltött program menthető, és csak abba a kiadásba, ahonnan jött:
-    // különben (nem talált program vagy közben eseményváltás) új másolat jönne létre.
+    // Szerkesztésnél csak a betöltött program menthető, és csak abba a kiadásba, ahonnan jött,
+    // különben új másolat jönne létre.
     if (programId && (!isEditing || loadedEditionId !== edition?.id)) {
       showToast(t('programs.editUnavailable'), 'error');
       return;
@@ -341,7 +292,6 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       setIsHeadline(false);
       setImagePreview(undefined);
       setDate('');
-      setNewDayDate('');
       setImagePayload(undefined);
       showToast(t(isEditing ? 'alerts.programUpdated' : 'alerts.programAdded', { day: weekday }), 'success');
       router.replace('/schedule');
@@ -374,7 +324,6 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     selectWeekday,
     selectDay,
     changeDate,
-    addDay,
     removeDay,
     pickImage,
     save,
