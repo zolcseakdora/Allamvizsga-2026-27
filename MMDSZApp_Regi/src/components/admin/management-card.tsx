@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -9,8 +9,10 @@ import { useTeamManagement } from '@/src/hooks/admin/use-team-management';
 export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganizer: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { eventType } = useEventSeason();
-  const isFebrutalis = eventType === 'februtalis';
+  const { eventType, eventConfig } = useEventSeason();
+  const canEditTeams = !eventConfig.features.organizerAssignsTeams;
+  // Csapatot mindkét eseményen a főszervező törölhet (a deleteTeam függvény a FebruTális-csapatot is kezeli).
+  const canDeleteTeams = !isFebrutalisOrganizer;
   const { teams, normalizeTeamNames, confirmDeleteTeam } = useTeamManagement(eventType);
 
   return (
@@ -23,7 +25,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
         <>
           <TouchableOpacity
             style={adminCardStyles.outlineButton}
-            onPress={() => router.replace({ pathname: '/admin', params: { section: 'verifications' } })}
+            onPress={() => router.replace({ pathname: '/admin', params: { section: 'verifications', at: String(Date.now()) } })}
           >
             <Text style={adminCardStyles.outlineButtonText}>🎓 {t('more.verification')}</Text>
           </TouchableOpacity>
@@ -32,24 +34,24 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           </TouchableOpacity>
         </>
       )}
-      {!isFebrutalis && (
+      {canEditTeams && (
         <TouchableOpacity style={adminCardStyles.outlineButton} onPress={() => void normalizeTeamNames()}>
           <Text style={adminCardStyles.outlineButtonText}>🧹 {t('admin.normalizeUserTeamNames')}</Text>
         </TouchableOpacity>
       )}
       <Text style={adminCardStyles.sectionSubtitle}>{t('admin.manageTeams')}</Text>
       {teams.length === 0 ? (
-        <Text style={adminCardStyles.emptyState}>
-          {t(isFebrutalis ? 'admin.noRegisteredFebrutalisTeams' : 'admin.noTeams')}
+        <Text style={[adminCardStyles.emptyState, adminCardStyles.managedList]}>
+          {t(eventConfig.labels.adminTeamsEmpty)}
         </Text>
       ) : (
-        <View style={styles.teamList}>
+        <View style={adminCardStyles.managedList}>
           {teams.map((team) => (
-            <View key={team.id} style={styles.teamRow}>
-              <Text style={styles.teamName}>{team.name || team.id}</Text>
-              {!isFebrutalis && (
-                <TouchableOpacity style={styles.deleteButton} onPress={() => confirmDeleteTeam(team)}>
-                  <Text style={styles.deleteButtonText}>{t('admin.deleteTeam')}</Text>
+            <View key={team.id} style={adminCardStyles.managedRow}>
+              <Text style={adminCardStyles.managedName}>{team.name || team.id}</Text>
+              {canDeleteTeams && (
+                <TouchableOpacity style={adminCardStyles.managedDeleteButton} onPress={() => confirmDeleteTeam(team)}>
+                  <Text style={adminCardStyles.managedDeleteText}>{t('admin.deleteTeam')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -62,18 +64,10 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
           onPress={() => router.push('/invites')}
         >
           <Text style={adminCardStyles.outlineButtonText}>
-            ✉️ {t(isFebrutalis ? 'inviteManagement.februtalisTitle' : 'admin.invites')}
+            ✉️ {t(eventConfig.labels.adminInvitesButton)}
           </Text>
         </TouchableOpacity>
       )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  teamList: { marginBottom: 12 },
-  teamRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#333', paddingVertical: 6 },
-  teamName: { color: '#aaa', fontSize: 12, marginBottom: 5 },
-  deleteButton: { paddingVertical: 8, paddingHorizontal: 10 },
-  deleteButtonText: { color: '#EC2127', fontWeight: 'bold' },
-});

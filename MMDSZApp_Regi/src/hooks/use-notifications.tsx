@@ -8,40 +8,26 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  limit,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  Timestamp,
-  updateDoc,
-} from 'firebase/firestore';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
-import { canRole } from '@/src/constants/roles';
-import { db } from '@/src/config/firebase';
-import { createNotification, isLocallyCreatedNotification } from '@/src/services/notifications';
-import { UserRole } from '@/src/types/auth';
+import { canAccessEventContent, canRole, getEventRole } from '@/src/constants/roles';
+import {
+  createNotification,
+  deleteNotification as deleteNotificationById,
+  isLocallyCreatedNotification,
+  markNotificationsSeen,
+  subscribeToLatestNotifications,
+  subscribeToNotificationsSeenAt,
+} from '@/src/services/notifications';
+import { errorMessage } from '@/src/utils/error-message';
+import { notificationAudiencesForRole } from '@/src/utils/notification-audience';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import type { EventSeason } from '@/src/constants/event-schedule';
-import type { NotificationAudience } from '@/src/services/notifications';
+import type { Notification, NotificationAudience } from '@/src/types/notification';
 
-export type Notification = {
-  id: string;
-  title: string;
-  body: string;
-  createdAt: Timestamp | null;
-  createdBy: string;
-  createdByName: string;
-  eventType: EventSeason;
-  audience: NotificationAudience;
-};
+export type { Notification };
 
 type NotificationsContextValue = {
   notifications: Notification[];
@@ -73,9 +59,15 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     user
     && profile
     && canRole(profile.role, 'readNotifications')
-    && (profile.isVerified || profile.role === UserRole.FOSZERVEZO),
+    && canAccessEventContent(profile),
   );
   const canSend = canRole(profile?.role, 'sendNotifications');
+  // Az adott eseményen betöltött szerepkör szerinti célcsoportok (a Firestore-szabállyal egyezően).
+  const notificationAudiencesKey = notificationAudiencesForRole(getEventRole(profile, eventType)).join(',');
+  const notificationAudiences = useMemo(
+    () => notificationAudiencesKey.split(',') as NotificationAudience[],
+    [notificationAudiencesKey],
+  );
   const [notificationData, setNotificationData] = useState<{
     uid: string;
     eventType: EventSeason;
@@ -93,17 +85,13 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       return;
     }
 
-    return onSnapshot(
-      doc(db, 'users', user.uid),
-      (snapshot) => {
-        const value: unknown = snapshot.data()?.notificationsSeenAt;
-        setSeenAtData({
-          uid: user.uid,
-          seenAt: value instanceof Timestamp ? value.toMillis() : null,
-        });
+    return subscribeToNotificationsSeenAt(
+      user.uid,
+      (seenAt) => {
+        setSeenAtData({ uid: user.uid, seenAt });
       },
       (snapshotError) => {
-        setErrorData({ uid: user.uid, error: snapshotError.message });
+        setErrorData({ uid: user.uid, error: errorMessage(snapshotError) });
       },
     );
   }, [user]);
@@ -117,31 +105,11 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
 
     seenNotificationIds.current = null;
     hasServerBaseline.current = false;
-    const notificationQuery = query(
-      collection(db, 'notifications'),
-      orderBy('createdAt', 'desc'),
-      limit(50),
-    );
-
-    return onSnapshot(
-      notificationQuery,
-      { includeMetadataChanges: true },
-      (snapshot) => {
-        const nextNotifications = snapshot.docs.map((item) => {
-          const data = item.data();
-          return {
-            id: item.id,
-            title: typeof data.title === 'string' ? data.title : '',
-            body: typeof data.body === 'string' ? data.body : '',
-            createdAt: data.createdAt instanceof Timestamp ? data.createdAt : null,
-            createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
-            createdByName: typeof data.createdByName === 'string' ? data.createdByName : '',
-            eventType: (data.eventType === 'februtalis' ? 'februtalis' : 'diaknapok') as EventSeason,
-            audience: data.audience === 'captains' || data.audience === 'organizers'
-              ? data.audience
-              : 'everyone',
-          };
-        }).filter((notification) => notification.eventType === eventType);
+    return subscribeToLatestNotifications(
+      canSend ? 'all' : { eventType, audiences: notificationAudiences },
+      (latestNotifications, isFromServer) => {
+        const nextNotifications = latestNotifications
+          .filter((notification) => notification.eventType === eventType);
 
         const nextIds = new Set(nextNotifications.map((item) => item.id));
         if (hasServerBaseline.current && seenNotificationIds.current) {
@@ -156,16 +124,16 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
           }
         }
         seenNotificationIds.current = nextIds;
-        if (!snapshot.metadata.fromCache) hasServerBaseline.current = true;
+        if (isFromServer) hasServerBaseline.current = true;
         setNotificationData({ uid: user.uid, eventType, notifications: nextNotifications });
         setErrorData(null);
       },
       (snapshotError) => {
         setNotificationData({ uid: user.uid, eventType, notifications: [] });
-        setErrorData({ uid: user.uid, error: snapshotError.message });
+        setErrorData({ uid: user.uid, error: errorMessage(snapshotError) });
       },
     );
-  }, [canRead, eventType, showToast, t, user]);
+  }, [canRead, canSend, eventType, notificationAudiences, showToast, t, user]);
 
   const markAllSeen = useCallback(async () => {
     if (!user || !canRead) return;
@@ -176,9 +144,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     localSeenAtRef.current = nextLocalSeenAt;
     setLocalSeenAtData(nextLocalSeenAt);
     try {
-      await updateDoc(doc(db, 'users', user.uid), {
-        notificationsSeenAt: serverTimestamp(),
-      });
+      await markNotificationsSeen(user.uid);
     } catch (snapshotError) {
       localSeenAtRef.current = previousLocalSeenAt;
       setLocalSeenAtData(previousLocalSeenAt);
@@ -202,7 +168,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     if (!canSend) {
       throw new Error(t('notifications.notAllowedToDelete'));
     }
-    await deleteDoc(doc(db, 'notifications', notificationId));
+    await deleteNotificationById(notificationId);
   }, [canSend, t]);
 
   const notifications = useMemo(
@@ -227,13 +193,13 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       .filter((notification) => (
         !notification.createdAt
         || effectiveSeenAt === null
-        || notification.createdAt.toMillis() > effectiveSeenAt
+        || notification.createdAt.getTime() > effectiveSeenAt
       ))
       .map((notification) => notification.id),
   ), [effectiveSeenAt, notifications]);
   const unreadCount = useMemo(() => notifications.reduce((count, notification) => {
     if (!notification.createdAt) return count + 1;
-    return effectiveSeenAt === null || notification.createdAt.toMillis() > effectiveSeenAt
+    return effectiveSeenAt === null || notification.createdAt.getTime() > effectiveSeenAt
       ? count + 1
       : count;
   }, 0), [effectiveSeenAt, notifications]);

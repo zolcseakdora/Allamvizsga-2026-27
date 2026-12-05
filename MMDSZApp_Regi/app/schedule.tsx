@@ -1,31 +1,30 @@
-import { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { ScheduleScreen } from '@/src/screens/schedule-screen';
 import { useAuth } from '@/src/context/AuthContext';
-import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
-import { canRole } from '@/src/constants/roles';
+import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { canManagePrograms } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 
 export default function ScheduleRoute() {
   const router = useRouter();
   const { profile } = useAuth();
-  const { eventType, edition } = useEventSeason();
   const { days, programs, refresh } = useSchedulePrograms();
-  const [selectedCategory, setSelectedCategory] = useState('Szerda');
+  const [requestedCategory, setRequestedCategory] = useState('');
 
-  useEffect(() => {
+  // Fókuszba kerüléskor frissítünk, hogy a máshol mentett vagy törölt program azonnal látsszon.
+  useFocusEffect(useCallback(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh]));
 
-  useEffect(() => {
-    if (!days.length) return;
-    const currentDay = days.find((day) => day.id === selectedCategory) ?? days[0];
-    if (currentDay) setSelectedCategory(currentDay.id);
-  }, [days, selectedCategory]);
+  const selectedCategory = days.some((day) => day.id === requestedCategory)
+    ? requestedCategory
+    : days[0]?.id ?? '';
 
-  const isAdmin = canRole(profile?.role, 'manageAdmin');
+  const { eventType } = useEventSeason();
+  const isAdmin = canManagePrograms(profile, eventType);
 
   return (
     <ScheduleScreen
@@ -35,11 +34,11 @@ export default function ScheduleRoute() {
       isAdmin={isAdmin}
       onBack={() => goBackOrHome(router)}
       onRefresh={() => void refresh()}
-      onSelectCategory={setSelectedCategory}
+      onSelectCategory={setRequestedCategory}
       onSelectProgram={(program) => {
         router.push({
           pathname: '/schedule/[programId]',
-          params: { programId: program.id, dayId: program.dayId ?? '' },
+          params: { programId: program.id, dayId: program.dayId ?? '', eventType },
         });
       }}
       onCreateProgram={() => router.push('/admin')}

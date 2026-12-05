@@ -4,26 +4,24 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { VerificationPendingScreen } from '@/src/screens/verification-pending-screen';
-import { auth } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
-import { useEventSeason } from '@/src/context/EventSeasonContext';
+import type { EventSeason } from '@/src/constants/event-schedule';
 import { useToast } from '@/src/context/ToastContext';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
+import { getEventVerificationImage } from '@/src/utils/event-profile';
 
 export default function VerificationRoute() {
   const { t } = useTranslation();
   const { profile, user, logout, resendVerificationEmail, confirmEmailAndRedeem } = useAuth();
-  const { eventType } = useEventSeason();
-  const { showToast } = useToast();
+  const eventType: EventSeason = 'diaknapok';
+  const { showToast, showError } = useToast();
   const router = useRouter();
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [isResendingEmail, setIsResendingEmail] = useState(false);
   const [isUploadingIgazolas, setIsUploadingIgazolas] = useState(false);
 
-  const eventVerification = profile?.eventVerifications?.[eventType];
-  const hasIgazolas = Boolean(eventVerification?.imageUrl
-    || (eventType === 'diaknapok' && !eventVerification && profile?.igazolas));
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
   const emailVerified = user?.emailVerified ?? false;
 
   const handleLogout = async () => {
@@ -44,7 +42,7 @@ export default function VerificationRoute() {
       });
 
       const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      const uid = auth.currentUser?.uid;
+      const uid = user?.uid;
       if (!uri || !uid) return;
 
       setIsUploadingIgazolas(true);
@@ -56,12 +54,7 @@ export default function VerificationRoute() {
         setIsUploadingIgazolas(false);
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 
@@ -71,8 +64,7 @@ export default function VerificationRoute() {
       await resendVerificationEmail();
       showToast(t('alerts.verificationEmailSent'), 'success');
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsResendingEmail(false);
     }
@@ -92,8 +84,7 @@ export default function VerificationRoute() {
           : t('alerts.inviteAccepted', { team: result.team }), 'success');
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsCheckingEmail(false);
     }

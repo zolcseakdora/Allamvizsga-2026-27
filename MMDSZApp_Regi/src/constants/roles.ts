@@ -10,6 +10,10 @@ export type Permission =
   | 'manageGallery'
   | 'managePrograms'
   | 'manageUsers'
+  | 'manageSponsors'
+  | 'previewEvents'
+  | 'reviewRegistrations'
+  | 'scoreGames'
   | 'uploadIgazolas';
 
 export type NavigationItem = {
@@ -45,7 +49,7 @@ export const navigationItems: readonly NavigationItem[] = [
   { key: 'profile', labelKey: 'home.profile', route: '/profile', icon: '👤', roles: allRoles, mobile: 'more', desktop: 'hidden' },
   { key: 'teamManagement', labelKey: 'home.menuTeamManagement', route: '/team-management', icon: '⚙️', roles: captains, mobile: 'more', desktop: 'organizing' },
   { key: 'admin', labelKey: 'more.admin', route: '/admin', icon: '🛠️', roles: headOrganizer, mobile: 'more', desktop: 'organizing', modal: true },
-  { key: 'users', labelKey: 'more.users', route: '/users', icon: '👥', roles: organizers, mobile: 'more', desktop: 'organizing' },
+  { key: 'users', labelKey: 'more.users', route: '/users', icon: '👥', roles: headOrganizer, mobile: 'more', desktop: 'organizing' },
   { key: 'invites', labelKey: 'more.invites', route: '/invites', icon: '✉️', roles: headOrganizer, mobile: 'more', desktop: 'organizing' },
   { key: 'logout', labelKey: 'common.logout', route: null, icon: '🚪', roles: allRoles, mobile: 'more', desktop: 'hidden', action: 'logout' },
 ];
@@ -57,8 +61,15 @@ export const can: Record<Permission, readonly UserRole[]> = {
   sendNotifications: [UserRole.FOSZERVEZO],
   manageAdmin: [UserRole.FOSZERVEZO],
   manageGallery: [UserRole.FOSZERVEZO],
-  managePrograms: [...organizers],
-  manageUsers: [...organizers],
+  // A Firestore-szabály szerint programot a főszervező kezel; FebruTálison ezen felül a
+  // csak arra az eseményre kijelölt szervező is (lásd canManagePrograms).
+  managePrograms: [UserRole.FOSZERVEZO],
+  // A regisztráltak listáját a Firestore-szabály és a listázó függvény is csak a főszervezőnek engedi.
+  manageUsers: [UserRole.FOSZERVEZO],
+  manageSponsors: [...captains],
+  previewEvents: [UserRole.FOSZERVEZO],
+  reviewRegistrations: [UserRole.FOSZERVEZO],
+  scoreGames: [...organizers],
   uploadIgazolas: [...captains, UserRole.CSAPATTAG],
 };
 
@@ -83,14 +94,24 @@ export function canRole(role: UserRole | undefined, permission: Permission) {
   return role !== undefined && can[permission].includes(role);
 }
 
+/** Az esemény tartalmához a jóváhagyott fiókok és a főszervező férnek hozzá. */
+export function canAccessEventContent(
+  profile: Pick<UserProfile, 'role' | 'isVerified'> | null | undefined,
+) {
+  return Boolean(profile?.isVerified || canRole(profile?.role, 'previewEvents'));
+}
+
+const HIDDEN_FOR_EVENT_ONLY_ORGANIZER = ['users', 'invites'];
+
 export function navigationItemsForRole(
   role: UserRole | undefined,
   group: NavigationItem['mobile'] | NavigationItem['desktop'],
-  options: { februtalisOrganizer?: boolean } = {},
+  options: { eventOnlyOrganizer?: boolean } = {},
 ) {
   return navigationItems.filter((item) => (
     item[group === 'tab' || group === 'more' ? 'mobile' : 'desktop'] === group
     && role !== undefined
-    && (item.roles.includes(role) || (item.key === 'admin' && options.februtalisOrganizer === true))
+    && (item.roles.includes(role) || (item.key === 'admin' && options.eventOnlyOrganizer === true))
+    && !(options.eventOnlyOrganizer && HIDDEN_FOR_EVENT_ONLY_ORGANIZER.includes(item.key))
   ));
 }

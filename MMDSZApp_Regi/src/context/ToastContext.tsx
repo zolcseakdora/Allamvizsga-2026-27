@@ -1,10 +1,14 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import { t } from 'i18next';
+
 import { Toast } from '@/src/components/feedback/toast';
+import { errorMessage } from '@/src/utils/error-message';
 
 type ToastType = 'success' | 'error' | 'info';
 
 type ToastContextType = {
   showToast: (message: string, type?: ToastType) => void;
+  showError: (error: unknown) => void;
 };
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -22,12 +26,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setIsToastVisible(true);
   }, []);
 
+  const showError = useCallback((error: unknown) => {
+    showToast(t('alerts.generic', { message: errorMessage(error) }), 'error');
+  }, [showToast]);
+
   const handleHide = useCallback(() => {
     setIsToastVisible(false);
   }, []);
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={{ showToast, showError }}>
       {children}
       <Toast
         key={toastId} 

@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
-import { useAdmin } from '@/src/hooks/use-admin';
-import type { NotificationAudience } from '@/src/services/notifications';
+import { useNotifications } from '@/src/hooks/use-notifications';
+import type { NotificationAudience } from '@/src/types/notification';
 
 export function useNotificationComposer() {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { eventType } = useEventSeason();
-  const { sendNotification } = useAdmin();
+  const { sendNotification } = useNotifications();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [audience, setAudience] = useState<NotificationAudience>('everyone');
@@ -32,8 +32,7 @@ export function useNotificationComposer() {
       setIsConfirming(false);
       showToast(t('alerts.notificationSent'), 'success');
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 

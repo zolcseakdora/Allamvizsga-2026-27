@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { doc, getDoc, FirestoreError } from 'firebase/firestore';
-
-import { db } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 import { UserRole } from '@/src/types/auth';
 import { normalizeTeamName } from '@/src/utils/team-name';
+import { EventRegistrationExistsError, getFebrutalisRegistration } from '@/src/services/event-registrations';
+import { colors } from '@/src/theme/colors';
 
 // Csak csapatszerepkörrel lehet csapatként jelentkezni (a Firestore-szabály is ezt írja elő).
 const TEAM_ROLES: UserRole[] = [UserRole.CSAPATTAG, UserRole.CSAPATKAPITANY, UserRole.ALCSAPATKAPITANY];
@@ -17,10 +16,6 @@ type RegistrationStatus =
   | { kind: 'not-registered' }
   | { kind: 'registered'; teamName: string };
 
-function isPermissionDenied(error: unknown) {
-  return error instanceof FirestoreError && error.code === 'permission-denied';
-}
-
 /**
  * Februtális-jelentkezés a már bejelentkezett felhasználónak, a Februtális nézetben.
  * Nem jelenik meg, ha a felhasználó már Februtális-csapatban van, vagy nem csapatszerepkörű.
@@ -28,7 +23,7 @@ function isPermissionDenied(error: unknown) {
 export function FebrutalisRegistrationCard() {
   const { t } = useTranslation();
   const { profile, user, registerForEvent } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const [status, setStatus] = useState<RegistrationStatus>({ kind: 'loading' });
   const [teamName, setTeamName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,21 +36,16 @@ export function FebrutalisRegistrationCard() {
   useEffect(() => {
     if (!uid || !isVisible) return undefined;
     let isCancelled = false;
-    getDoc(doc(db, 'event_registrations', `${uid}_februtalis`))
-      .then((snapshot) => {
+    getFebrutalisRegistration(uid)
+      .then((registration) => {
         if (isCancelled) return;
-        const savedTeamName = snapshot.get('teamName');
-        setStatus(snapshot.exists() && typeof savedTeamName === 'string'
-          ? { kind: 'registered', teamName: savedTeamName }
+        setStatus(registration
+          ? { kind: 'registered', teamName: registration.teamName }
           : { kind: 'not-registered' });
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
-        // A szabály a saját jelentkezés olvasását csak létező dokumentumra engedi,
-        // ezért a nem létező jelentkezés olvasása permission-denied hibát ad: ez "még nem jelentkezett".
-        if (!isPermissionDenied(error)) {
-          console.warn('A Februtális-jelentkezés állapota nem olvasható:', error);
-        }
+        console.warn('A Februtális-jelentkezés állapota nem olvasható:', error);
         setStatus({ kind: 'not-registered' });
       });
     return () => {
@@ -77,12 +67,10 @@ export function FebrutalisRegistrationCard() {
       setStatus({ kind: 'registered', teamName: normalizedTeamName });
       showToast(t('februtalisRegistration.success'), 'success');
     } catch (error) {
-      if (isPermissionDenied(error)) {
-        // A jelentkezés csak egyszer hozható létre; az ismételt írást a szabály elutasítja.
+      if (error instanceof EventRegistrationExistsError) {
         showToast(t('februtalisRegistration.alreadyRegistered'), 'error');
       } else {
-        const message = error instanceof Error ? error.message : String(error);
-        showToast(t('alerts.generic', { message }), 'error');
+        showError(error);
       }
     } finally {
       setIsSubmitting(false);
@@ -107,7 +95,7 @@ export function FebrutalisRegistrationCard() {
       <TextInput
         style={styles.input}
         placeholder={t('februtalisRegistration.teamNamePlaceholder')}
-        placeholderTextColor="#888"
+        placeholderTextColor={colors.textSubtle}
         value={teamName}
         onChangeText={setTeamName}
         maxLength={60}
@@ -126,11 +114,11 @@ export function FebrutalisRegistrationCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#EC2127', borderRadius: 10, padding: 16, marginBottom: 15 },
-  title: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
-  text: { fontSize: 14, color: '#aaa', lineHeight: 20, marginBottom: 12 },
-  input: { backgroundColor: '#121212', borderWidth: 1, borderColor: '#333', borderRadius: 8, color: '#FFF', paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
-  button: { backgroundColor: '#EC2127', borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary, borderRadius: 10, padding: 16, marginBottom: 15 },
+  title: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
+  text: { fontSize: 14, color: colors.textMuted, lineHeight: 20, marginBottom: 12 },
+  input: { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 8, color: colors.text, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
+  button: { backgroundColor: colors.primary, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
   buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: '#FFF', fontWeight: 'bold' },
+  buttonText: { color: colors.text, fontWeight: 'bold' },
 });

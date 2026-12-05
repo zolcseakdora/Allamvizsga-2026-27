@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import { ImageAspectFrame } from '@/src/components/image-aspect-frame';
 import { WEEKDAY_LABEL_KEYS } from '@/src/constants/event-days';
+import { colors } from '@/src/theme/colors';
+import { screenStyles } from '@/src/theme/screen-styles';
 
 type ProgramDetails = {
   id?: string; // Hozzáadtuk az ID-t a törléshez
@@ -50,11 +52,11 @@ export function ProgramDetailsScreen({
   };
 
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      <View style={styles.webWrapper}>
+    <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
+      <View style={screenStyles.webWrapper}>
         <View style={styles.headerRow}>
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <Text style={styles.backButtonText}>← {t('programs.backToSchedule')}</Text>
+            <Text style={screenStyles.backText}>← {t('programs.backToSchedule')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -64,14 +66,14 @@ export function ProgramDetailsScreen({
           <Text style={styles.programDetail}>📍 {program.helyszín || t('programs.locationComing')}</Text>
 
           {isImageLoading ? (
-            <View style={styles.imageLoading}><ActivityIndicator color="#EC2127" /></View>
+            <View style={styles.imageLoading}><ActivityIndicator color={colors.primary} /></View>
           ) : (image ?? program.image) ? (
             <ImageAspectFrame source={{ uri: (image ?? program.image)! }} style={styles.programImageFrame} />
           ) : null}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('programs.details')}</Text>
-            <Text style={styles.cardText}>{program.description || t('programs.noDetails')}</Text>
+            <Text style={screenStyles.cardTitle}>{t('programs.details')}</Text>
+            <Text style={screenStyles.cardText}>{program.description || t('programs.noDetails')}</Text>
           </View>
 
           {isAdmin && (
@@ -115,33 +117,28 @@ export function ProgramDetailsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#121212', justifyContent: 'center', alignItems: 'center' },
-  webWrapper: { width: '100%', maxWidth: 1200, flex: 1, padding: 24, alignSelf: 'flex-start' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
   backButton: { paddingVertical: 5 },
-  backButtonText: { color: '#EC2127', fontSize: 16, fontWeight: 'bold' },
   scrollContent: { paddingBottom: 20 },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 10, textAlign: 'left', letterSpacing: 1 },
-  programDetail: { fontSize: 14, color: '#aaa', marginBottom: 6 },
+  title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 10, textAlign: 'left', letterSpacing: 1 },
+  programDetail: { fontSize: 14, color: colors.textMuted, marginBottom: 6 },
   programImageFrame: { borderRadius: 10, marginVertical: 15 },
   imageLoading: { height: 180, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 10, padding: 16, marginBottom: 15 },
-  cardTitle: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 6 },
-  cardText: { fontSize: 14, color: '#aaa', lineHeight: 20 },
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15 },
   
   adminActions: { flexDirection: 'row', gap: 10, marginTop: 10 },
-  editButton: { flex: 1, backgroundColor: '#1A2A3A', borderWidth: 1, borderColor: '#2980B9', borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
-  editButtonText: { color: '#5DADE2', fontWeight: 'bold' },
-  deleteButton: { flex: 1, backgroundColor: 'rgba(236, 33, 39, 0.1)', borderWidth: 1, borderColor: '#EC2127', borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
-  deleteButtonText: { color: '#EC2127', fontWeight: 'bold', letterSpacing: 1 },
+  editButton: { flex: 1, backgroundColor: colors.infoSurface, borderWidth: 1, borderColor: colors.info, borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
+  editButtonText: { color: colors.infoLight, fontWeight: 'bold' },
+  deleteButton: { flex: 1, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.primary, borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
+  deleteButtonText: { color: colors.primary, fontWeight: 'bold', letterSpacing: 1 },
   
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalContent: { backgroundColor: '#1E1E1E', width: '100%', maxWidth: 350, borderRadius: 12, padding: 24, borderWidth: 1, borderColor: '#333' },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#FFF', marginBottom: 10, textAlign: 'center' },
-  modalText: { fontSize: 14, color: '#aaa', textAlign: 'center', marginBottom: 20, lineHeight: 20 },
+  modalOverlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalContent: { backgroundColor: colors.surface, width: '100%', maxWidth: 350, borderRadius: 12, padding: 24, borderWidth: 1, borderColor: colors.border },
+  modalTitle: { fontSize: 18, fontWeight: 'bold', color: colors.text, marginBottom: 10, textAlign: 'center' },
+  modalText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 20, lineHeight: 20 },
   modalActions: { flexDirection: 'row', justifyContent: 'space-between' },
-  modalCancelButton: { flex: 1, backgroundColor: '#333', paddingVertical: 12, borderRadius: 8, marginRight: 8, alignItems: 'center' },
-  modalCancelText: { color: '#FFF', fontWeight: 'bold' },
-  modalDeleteButton: { flex: 1, backgroundColor: '#EC2127', paddingVertical: 12, borderRadius: 8, marginLeft: 8, alignItems: 'center' },
-  modalDeleteText: { color: '#FFF', fontWeight: 'bold' },
+  modalCancelButton: { flex: 1, backgroundColor: colors.border, paddingVertical: 12, borderRadius: 8, marginRight: 8, alignItems: 'center' },
+  modalCancelText: { color: colors.text, fontWeight: 'bold' },
+  modalDeleteButton: { flex: 1, backgroundColor: colors.primary, paddingVertical: 12, borderRadius: 8, marginLeft: 8, alignItems: 'center' },
+  modalDeleteText: { color: colors.text, fontWeight: 'bold' },
 });

@@ -1,9 +1,10 @@
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { adminCardStyles as styles } from '@/src/components/admin/admin-card-styles';
 import { FilterChip } from '@/src/components/controls/filter-chip';
 import { useNotificationComposer } from '@/src/hooks/admin/use-notification-composer';
+import { colors } from '@/src/theme/colors';
 
 const AUDIENCES = ['everyone', 'captains', 'organizers'] as const;
 
@@ -38,8 +39,8 @@ export function NotificationCard() {
           />
         ))}
       </View>
-      <TextInput style={styles.input} placeholder={t('admin.notificationTitlePlaceholder')} placeholderTextColor="#888" value={title} onChangeText={setTitle} />
-      <TextInput style={styles.notificationBody} placeholder={t('admin.notificationBodyPlaceholder')} placeholderTextColor="#888" multiline value={body} onChangeText={setBody} />
+      <TextInput style={styles.input} placeholder={t('admin.notificationTitlePlaceholder')} placeholderTextColor={colors.textSubtle} value={title} onChangeText={setTitle} />
+      <TextInput style={styles.notificationBody} placeholder={t('admin.notificationBodyPlaceholder')} placeholderTextColor={colors.textSubtle} multiline value={body} onChangeText={setBody} />
       {isConfirming ? (
         <>
           <Text style={styles.emptyState}>
@@ -48,11 +49,11 @@ export function NotificationCard() {
               audience: t(`notificationAudiences.${audience}`),
             })}
           </Text>
-          <View style={styles.dayList}>
-            <TouchableOpacity style={styles.solidButton} onPress={() => void confirmSend()}>
+          <View style={confirmStyles.row}>
+            <TouchableOpacity style={[styles.solidButton, confirmStyles.button]} onPress={() => void confirmSend()}>
               <Text style={styles.solidButtonText}>{t('notifications.send')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.outlineButton} onPress={cancelSend}>
+            <TouchableOpacity style={[styles.outlineButton, confirmStyles.button, confirmStyles.outline]} onPress={cancelSend}>
               <Text style={styles.outlineButtonText}>{t('common.cancel')}</Text>
             </TouchableOpacity>
           </View>
@@ -65,3 +66,9 @@ export function NotificationCard() {
     </View>
   );
 }
+
+const confirmStyles = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 10, marginTop: 5, marginBottom: 10 },
+  button: { flex: 1, justifyContent: 'center', paddingHorizontal: 15 },
+  outline: { marginBottom: 0 },
+});

@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { HomeScreen } from '@/src/screens/home-screen';
-import { auth } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
@@ -13,9 +12,11 @@ import { useCountdown } from '@/src/hooks/use-countdown';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
 import { eventDisplayTitle, formatEventDateRange } from '@/src/utils/event-labels';
+import { getEventVerificationImage } from '@/src/utils/event-profile';
+import { colors } from '@/src/theme/colors';
 
 export default function App() {
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { t, i18n } = useTranslation();
   const {
     profile,
@@ -31,10 +32,7 @@ export default function App() {
 
   const userRole = profile?.role ?? UserRole.CSAPATTAG;
   const eventVerification = profile?.eventVerifications?.[eventType];
-  const legacyDiaknapokVerification = eventType === 'diaknapok' && !eventVerification
-    ? profile?.igazolas
-    : undefined;
-  const hasIgazolas = Boolean(eventVerification?.imageUrl || legacyDiaknapokVerification);
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
   const isVerified = eventVerification?.status === 'approved'
     || (!eventVerification && (profile?.isVerified ?? false));
   
@@ -57,8 +55,7 @@ export default function App() {
       await resendVerificationEmail();
       showToast(t('alerts.verificationEmailSent'), 'success');
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsResendingEmail(false);
     }
@@ -78,8 +75,7 @@ export default function App() {
           : t('alerts.inviteAccepted', { team: result.team }), 'success');
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsCheckingEmail(false);
     }
@@ -96,7 +92,7 @@ export default function App() {
         base64: false,
       });
       const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      const uid = auth.currentUser?.uid;
+      const uid = user?.uid;
       if (uri && uid) {
         setIsUploadingIgazolas(true);
         const { uri: processedUri } = await processImage(uri, { maxSide: 1600, quality: 0.7, maxBytes: 700000 });
@@ -104,19 +100,14 @@ export default function App() {
         showToast(t('alerts.idUploaded'), 'success');
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     } finally {
       setIsUploadingIgazolas(false);
     }
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#121212' }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <HomeScreen
         eventType={eventType}
         emailVerified={user?.emailVerified ?? false}

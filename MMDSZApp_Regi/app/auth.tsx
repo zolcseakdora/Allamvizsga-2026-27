@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -7,18 +7,21 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useToast } from '@/src/context/ToastContext';
 
 import { AuthMode } from '@/src/types/auth';
+import { errorMessage } from '@/src/utils/error-message';
 
 export default function AuthRoute() {
   const { invite } = useLocalSearchParams<{ invite?: string }>();
   const [mode, setMode] = useState<AuthMode>(
     invite === '1' ? AuthMode.REGISTER_INVITED : AuthMode.LOGIN
   );
-  useEffect(() => {
+  const [previousInvite, setPreviousInvite] = useState(invite);
+  if (invite !== previousInvite) {
+    setPreviousInvite(invite);
     if (invite === '1') setMode(AuthMode.REGISTER_INVITED);
-  }, [invite]);
+  }
   const { t } = useTranslation();
-  const { login, register } = useAuth();
-  const { showToast } = useToast();
+  const { login, register, resetPassword } = useAuth();
+  const { showToast, showError } = useToast();
   const router = useRouter();
 
   const [fullName, setFullName] = useState('');
@@ -42,8 +45,25 @@ export default function AuthRoute() {
     try {
       await login(email, password);
       router.replace('/');
-    } catch {
-      showToast(t('alerts.wrongCredentials'), 'error');
+    } catch (error) {
+      showToast(errorMessage(error), 'error');
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return showToast(t('alerts.resetEmailRequired'), 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) return showToast(t('errors.invalidEmail'), 'error');
+    try {
+      await resetPassword(trimmedEmail);
+      showToast(t('alerts.resetEmailSent'), 'success');
+    } catch (error) {
+      // Nem áruljuk el, hogy létezik-e fiók az adott címmel.
+      if ((error as { code?: string } | null)?.code === 'auth/user-not-found') {
+        showToast(t('alerts.resetEmailSent'), 'success');
+        return;
+      }
+      showToast(errorMessage(error), 'error');
     }
   };
 
@@ -67,7 +87,7 @@ export default function AuthRoute() {
       });
       router.replace('/');
     } catch (error: any) {
-      showToast(t('alerts.generic', { message: error.message }), 'error');
+      showError(error);
     }
   };
 
@@ -87,6 +107,7 @@ export default function AuthRoute() {
       onPasswordChange={setPassword}
       onTogglePassword={() => setSecurePassword(!securePassword)}
       onSubmit={mode === AuthMode.LOGIN ? handleLogin : handleRegister}
+      onForgotPassword={() => void handleForgotPassword()}
       onSetMode={(nextMode) => { setMode(nextMode); resetForm(); }}
     />
   );

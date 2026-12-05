@@ -1,54 +1,57 @@
 import { useEffect } from 'react';
-import { Alert, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { EventSeason } from '@/src/constants/event-schedule';
 import { useToast } from '@/src/context/ToastContext';
-import { useAdmin } from '@/src/hooks/use-admin';
+import { useAuth } from '@/src/context/AuthContext';
+import { useTeams } from '@/src/hooks/use-teams';
+import { normalizeUserTeamNames } from '@/src/services/admin-users';
+import { deleteTeam } from '@/src/services/teams';
 import type { Team } from '@/src/types/team';
+import { confirmAction } from '@/src/utils/confirm';
+import { requireHeadOrganizer } from '@/src/utils/head-organizer';
 
 export function useTeamManagement(eventType: EventSeason) {
   const { t } = useTranslation();
-  const { showToast } = useToast();
-  const { teams, refreshTeams, deleteTeam, normalizeUserTeamNames } = useAdmin();
+  const { showToast, showError } = useToast();
+  const { profile } = useAuth();
+  const { teams, refresh: refreshTeams } = useTeams();
 
   useEffect(() => {
     refreshTeams(eventType).catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     });
-  }, [eventType, refreshTeams, showToast, t]);
+  }, [eventType, refreshTeams, showError]);
 
   const normalizeTeamNames = async () => {
     try {
+      requireHeadOrganizer(profile?.role);
       const count = await normalizeUserTeamNames();
       showToast(t('admin.userTeamNamesNormalized', { count }));
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 
   const confirmDeleteTeam = (team: Team) => {
-    const remove = () => {
-      deleteTeam(team.id, eventType)
-        .then(() => showToast(t('admin.teamDeleted', { team: team.name || team.id })))
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error);
-          showToast(t('alerts.generic', { message }), 'error');
-        });
+    const remove = async () => {
+      try {
+        requireHeadOrganizer(profile?.role);
+        await deleteTeam(team.id);
+        await refreshTeams(eventType);
+        showToast(t('admin.teamDeleted', { team: team.name || team.id }));
+      } catch (error) {
+        showError(error);
+      }
     };
 
-    const title = t('admin.deleteTeam');
-    const message = t('admin.confirmDeleteTeam', { team: team.name || team.id });
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${message}`)) remove();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('admin.deleteTeam'), style: 'destructive', onPress: remove },
-    ]);
+    confirmAction({
+      title: t('admin.deleteTeam'),
+      message: t('admin.confirmDeleteTeam', { team: team.name || team.id }),
+      confirmLabel: t('admin.deleteTeam'),
+      cancelLabel: t('common.cancel'),
+      onConfirm: () => void remove(),
+    });
   };
 
   return { teams, normalizeTeamNames, confirmDeleteTeam };

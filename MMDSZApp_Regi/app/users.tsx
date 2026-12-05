@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { RegisteredUsersScreen } from '@/src/screens/registered-users-screen';
-import { useAdmin } from '@/src/hooks/use-admin';
+import { useRegisteredUsers } from '@/src/hooks/admin/use-registered-users';
 import { useAuth } from '@/src/context/AuthContext';
-import { UserRole } from '@/src/types/auth';
 import { canRole } from '@/src/constants/roles';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
+import { errorMessage } from '@/src/utils/error-message';
+import { confirmAction } from '@/src/utils/confirm';
 
 export default function RegisteredUsersRoute() {
   const { t } = useTranslation();
@@ -21,12 +21,12 @@ export default function RegisteredUsersRoute() {
     refreshRegisteredUsers,
     reviewRegistration,
     assignFebrutalisTeamCaptain,
-  } = useAdmin();
+  } = useRegisteredUsers();
   const { eventType } = useEventSeason();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const [reviewingUserId, setReviewingUserId] = useState<string>();
   const canView = canRole(profile?.role, 'manageUsers');
-  const canReview = profile?.role === UserRole.FOSZERVEZO && profile?.accountStatus !== 'disabled';
+  const canReview = canRole(profile?.role, 'reviewRegistrations') && profile?.accountStatus !== 'disabled';
   const [loadState, setLoadState] = useState<{
     eventType: typeof eventType | null;
     status: 'loading' | 'loaded' | 'error';
@@ -43,7 +43,7 @@ export default function RegisteredUsersRoute() {
       await refreshRegisteredUsers(targetEventType);
       setLoadState({ eventType: targetEventType, status: 'loaded' });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       setLoadState({ eventType: targetEventType, status: 'error', error: message });
     }
   }, [refreshRegisteredUsers]);
@@ -57,7 +57,7 @@ export default function RegisteredUsersRoute() {
       })
       .catch((error: unknown) => {
         if (!isCurrent) return;
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         setLoadState({ eventType, status: 'error', error: message });
       });
 
@@ -66,11 +66,6 @@ export default function RegisteredUsersRoute() {
     };
   }, [canView, eventType, isLoading, refreshRegisteredUsers]);
 
-  const showMessage = (title: string, message: string) => {
-    if (Platform.OS === 'web') window.alert(`${title}\n${message}`);
-    else Alert.alert(title, message);
-  };
-
   const handleReview = (userId: string, approved: boolean) => {
     if (!canReview || reviewingUserId) return;
     const perform = async () => {
@@ -78,22 +73,21 @@ export default function RegisteredUsersRoute() {
       try {
         await reviewRegistration(userId, approved);
         await loadUsers(eventType);
-        showMessage(t('users.reviewResultTitle'), t(approved ? 'users.approved' : 'users.rejected'));
+        showToast(t(approved ? 'users.approved' : 'users.rejected'), 'success');
       } catch (error) {
-        showMessage(t('common.error'), error instanceof Error ? error.message : String(error));
+        showError(error);
       } finally {
         setReviewingUserId(undefined);
       }
     };
-    const confirmation = t(approved ? 'users.confirmApprove' : 'users.confirmReject');
-    if (Platform.OS === 'web') {
-      if (window.confirm(confirmation)) void perform();
-      return;
-    }
-    Alert.alert(t('users.reviewTitle'), confirmation, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t(approved ? 'users.approve' : 'users.reject'), style: approved ? 'default' : 'destructive', onPress: () => void perform() },
-    ]);
+    confirmAction({
+      title: t('users.reviewTitle'),
+      message: t(approved ? 'users.confirmApprove' : 'users.confirmReject'),
+      confirmLabel: t(approved ? 'users.approve' : 'users.reject'),
+      cancelLabel: t('common.cancel'),
+      destructive: !approved,
+      onConfirm: () => void perform(),
+    });
   };
 
   const handleAssignCaptain = (teamKey: string, captainUid: string, captainName: string) => {
@@ -103,19 +97,17 @@ export default function RegisteredUsersRoute() {
         showToast(t('admin.februtalisCaptainAssigned'), 'success');
         await loadUsers(eventType);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        showToast(t('alerts.generic', { message }), 'error');
+        showError(error);
       }
     };
-    const confirmation = t('admin.confirmFebrutalisCaptain', { name: captainName });
-    if (Platform.OS === 'web') {
-      if (window.confirm(confirmation)) void assign();
-      return;
-    }
-    Alert.alert(confirmation, '', [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('admin.assignFebrutalisCaptain'), onPress: () => void assign() },
-    ]);
+    confirmAction({
+      title: t('admin.confirmFebrutalisCaptain', { name: captainName }),
+      message: '',
+      confirmLabel: t('admin.assignFebrutalisCaptain'),
+      cancelLabel: t('common.cancel'),
+      destructive: false,
+      onConfirm: () => void assign(),
+    });
   };
 
   const hasCurrentEventState = loadState.eventType === eventType;

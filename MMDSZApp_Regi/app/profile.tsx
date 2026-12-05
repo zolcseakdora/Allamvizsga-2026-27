@@ -1,62 +1,63 @@
 import * as ImagePicker from 'expo-image-picker';
-import { doc, updateDoc } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 
 import { ProfileScreen } from '@/src/screens/profile-screen';
-import { auth, db } from '@/src/config/firebase';
 import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { useEventRole } from '@/src/hooks/use-event-role';
 import { useTeams } from '@/src/hooks/use-teams';
 import { UserRole } from '@/src/types/auth';
+import { getEventTeamId, getEventVerificationImage } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { processImage } from '@/src/services/images';
+import { setAppLanguage, type AppLanguage } from '@/src/i18n';
+import { updateUserName, updateUserProfileImage } from '@/src/services/user-profile';
 
 const MAX_NAME_LENGTH = 120;
 
 export default function ProfileRoute() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
-  const { eventType } = useEventSeason();
+  const { eventType, eventConfig } = useEventSeason();
   const eventRole = useEventRole();
-  const { showToast } = useToast();
+  const { showToast, showError } = useToast();
   const { getTeam } = useTeams();
   const [isUploading, setIsUploading] = useState(false);
   
-  const februtalisTeamId = profile?.eventMemberships?.februtalis?.teamId;
-  const [loadedFebrutalisTeam, setLoadedFebrutalisTeam] = useState<{ id: string; name: string } | null>(null);
+  const { organizerAssignsTeams } = eventConfig.features;
+  const assignedTeamId = organizerAssignsTeams ? getEventTeamId(profile, eventType) : '';
+  const [loadedAssignedTeam, setLoadedAssignedTeam] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
-    if (eventType !== 'februtalis' || !februtalisTeamId) return undefined;
+    if (!assignedTeamId) return undefined;
     let isCancelled = false;
-    getTeam(februtalisTeamId, 'februtalis')
+    getTeam(assignedTeamId, eventType)
       .then((team) => {
-        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: team?.name ?? '' });
+        if (!isCancelled) setLoadedAssignedTeam({ id: assignedTeamId, name: team?.name ?? '' });
       })
       .catch(() => {
-        if (!isCancelled) setLoadedFebrutalisTeam({ id: februtalisTeamId, name: '' });
+        if (!isCancelled) setLoadedAssignedTeam({ id: assignedTeamId, name: '' });
       });
     return () => {
       isCancelled = true;
     };
-  }, [eventType, februtalisTeamId, getTeam]);
+  }, [eventType, assignedTeamId, getTeam]);
 
-  const februtalisTeamName = loadedFebrutalisTeam?.id === februtalisTeamId
-    ? loadedFebrutalisTeam?.name || t('profile.unknownTeam')
+  const assignedTeamName = loadedAssignedTeam?.id === assignedTeamId
+    ? loadedAssignedTeam?.name || t('profile.unknownTeam')
     : '…';
-  const teamLabel = eventType === 'februtalis'
-    ? februtalisTeamId ? februtalisTeamName : t('profile.noFebrutalisTeam')
+  const teamLabel = organizerAssignsTeams
+    ? assignedTeamId ? assignedTeamName : t('profile.noFebrutalisTeam')
     : profile?.team ?? '';
   const eventVerification = profile?.eventVerifications?.[eventType];
-  const hasIgazolas = Boolean(eventVerification?.imageUrl
-    || (eventType === 'diaknapok' && !eventVerification && profile?.igazolas));
+  const hasIgazolas = Boolean(getEventVerificationImage(profile, eventType));
 
   const handleSaveName = async (name: string) => {
-    if (!auth.currentUser) return false;
+    if (!user) return false;
     const trimmedName = name.trim().replace(/\s+/g, ' ');
     if (!trimmedName) {
       showToast(t('alerts.nameRequired'), 'error');
@@ -67,12 +68,11 @@ export default function ProfileRoute() {
       return false;
     }
     try {
-      await updateDoc(doc(db, 'users', auth.currentUser.uid), { name: trimmedName });
+      await updateUserName(user.uid, trimmedName);
       showToast(t('alerts.nameUpdated'), 'success');
       return true;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
       return false;
     }
   };
@@ -94,24 +94,19 @@ export default function ProfileRoute() {
       });
 
       const uri = result.canceled ? undefined : result.assets[0]?.uri;
-      const uid = auth.currentUser?.uid;
+      const uid = user?.uid;
       if (!uri || !uid) return;
 
       setIsUploading(true);
       try {
         const { dataUrl } = await processImage(uri, { maxSide: 512, quality: 0.8, maxBytes: 700000 });
-        await updateDoc(doc(db, 'users', uid), { profileImage: dataUrl });
+        await updateUserProfileImage(uid, dataUrl);
         showToast(t('alerts.profileUpdated'), 'success');
       } finally {
         setIsUploading(false);
       }
     } catch (error) {
-      if (error instanceof Error && error.message === 'image-too-large') {
-        showToast(t('alerts.imageTooLarge'), 'error');
-        return;
-      }
-      const message = error instanceof Error ? error.message : String(error);
-      showToast(t('alerts.generic', { message }), 'error');
+      showError(error);
     }
   };
 
@@ -130,6 +125,10 @@ export default function ProfileRoute() {
       onBack={() => goBackOrHome(router)}
       onUploadProfileImage={handleUploadProfileImage}
       onSaveName={handleSaveName}
+      language={i18n.language === 'en' ? 'en' : 'hu'}
+      onChangeLanguage={(language: AppLanguage) => {
+        void setAppLanguage(language).catch(showError);
+      }}
     />
   );
 }

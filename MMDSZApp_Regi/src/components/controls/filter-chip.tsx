@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native';
+import { colors } from '@/src/theme/colors';
 
 type FilterChipProps = {
   label: string;
@@ -21,8 +22,8 @@ export function FilterChip({ label, selected, onPress, style }: FilterChipProps)
 }
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#1E1E1E', borderWidth: 1, borderColor: '#333', borderRadius: 20, marginRight: 8, height: 36, justifyContent: 'center', alignItems: 'center' },
-  selected: { backgroundColor: '#EC2127', borderColor: '#EC2127' },
-  label: { fontSize: 13, color: '#aaa', fontWeight: 'bold' },
-  selectedLabel: { color: '#FFF' },
+  container: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 20, marginRight: 8, height: 36, justifyContent: 'center', alignItems: 'center' },
+  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  label: { fontSize: 13, color: colors.textMuted, fontWeight: 'bold' },
+  selectedLabel: { color: colors.text },
 });
