@@ -65,6 +65,8 @@ const hu = {
   },
   verification: {
     title: 'FÜGGŐBEN LÉVŐ REGISZTRÁCIÓ',
+    rejectedTitle: 'ELUTASÍTOTT REGISZTRÁCIÓ',
+    rejectedMessage: 'A főszervező elutasította a regisztrációdat, ezért ezzel a fiókkal nem tudod használni az alkalmazást. Ha szerinted tévedés történt, vedd fel a kapcsolatot a szervezőkkel.',
     message: 'A fiókod és a diákigazolványod ellenőrzés alatt áll. Kérjük, várd meg, amíg egy főszervező jóváhagyja a regisztrációdat!',
     pendingStaffMessage: 'A szervezői vagy zsűri regisztrációd a főszervező jóváhagyására vár. Diákigazolvány nem szükséges.',
     emailWarning: 'Erősítsd meg az e-mail címed',

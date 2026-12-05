@@ -75,6 +75,8 @@ const en: TranslationShape<typeof hu> = {
   },
   verification: {
     title: 'REGISTRATION PENDING',
+    rejectedTitle: 'REGISTRATION REJECTED',
+    rejectedMessage: 'The head organizer rejected your registration, so you cannot use the app with this account. If you think this is a mistake, please contact the organizers.',
     message: 'Your account and student ID are being reviewed. Please wait for an organizer to approve your registration.',
     pendingStaffMessage: 'Your organizer or jury registration is awaiting head organizer approval. Student ID upload is not required.',
     emailWarning: 'Confirm your email address',

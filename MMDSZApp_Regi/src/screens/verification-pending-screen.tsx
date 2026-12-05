@@ -36,6 +36,24 @@ export function VerificationPendingScreen({
   const pendingStaff = profile?.pendingRole === UserRole.SZERVEZO
     || profile?.pendingRole === UserRole.ZSURI;
   const requiresStudentId = !pendingStaff;
+  const isRejected = profile?.accountStatus === 'rejected' || profile?.membershipStatus === 'rejected';
+
+  // Elutasított regisztrációnál nincs mire várni: ezt jelezzük, és csak a kijelentkezést kínáljuk.
+  if (isRejected) {
+    return (
+      <SafeAreaView style={screenStyles.container}>
+        <View style={styles.webWrapper}>
+          <View style={styles.card}>
+            <Text style={[styles.title, styles.rejectedTitle]}>❌ {t('verification.rejectedTitle')}</Text>
+            <Text style={styles.cardText}>{t('verification.rejectedMessage')}</Text>
+            <TouchableOpacity style={styles.outlineButton} onPress={onLogout}>
+              <Text style={styles.outlineButtonText}>{t('common.logout')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={screenStyles.container}>
@@ -95,6 +113,7 @@ const styles = StyleSheet.create({
   webWrapper: { width: '100%', maxWidth: 450, flex: 1, padding: 20, justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 16, marginBottom: 15 },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.warning, marginBottom: 6, textAlign: 'center', letterSpacing: 1 },
+  rejectedTitle: { color: colors.dangerText },
   eventName: { color: colors.textMuted, fontSize: 13, fontWeight: 'bold', textAlign: 'center' },
   cardText: { fontSize: 14, color: colors.textMuted, lineHeight: 20, textAlign: 'center', marginVertical: 15 },
   emailStatus: { textAlign: 'center', fontWeight: 'bold', marginBottom: 12 },
