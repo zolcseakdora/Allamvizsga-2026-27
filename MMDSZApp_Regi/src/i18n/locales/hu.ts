@@ -341,7 +341,6 @@ const hu = {
     editProgram: 'Esemény szerkesztése',
     chooseDay: 'Válassz napot:',
     deleteDay: 'Törlés',
-    dayAdded: 'A nap hozzáadva.',
     dayDeleted: 'A nap törölve.',
     confirmDeleteDay: 'Biztosan törlöd ezt a napot: {{day}}? A művelet nem vonható vissza.',
     programDatePlaceholder: 'Program dátuma (ÉÉÉÉ-HH-NN)',

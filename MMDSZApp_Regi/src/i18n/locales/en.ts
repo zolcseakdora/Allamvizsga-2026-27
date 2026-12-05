@@ -350,7 +350,6 @@ const en: TranslationShape<typeof hu> = {
     editProgram: 'Edit event',
     chooseDay: 'Choose a day:',
     deleteDay: 'Delete',
-    dayAdded: 'Day added.',
     dayDeleted: 'Day deleted.',
     confirmDeleteDay: 'Are you sure you want to delete this day: {{day}}? This cannot be undone.',
     programDatePlaceholder: 'Program date (YYYY-MM-DD)',
