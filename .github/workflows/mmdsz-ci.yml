@@ -79,9 +79,9 @@ jobs:
       - name: Firestore biztonsagi tesztek
         working-directory: MMDSZApp_Regi
         run: npm run test:rules
-      - name: Kozos kapitanyi kod integracios tesztje
+      - name: Kozos kapitanyi kod es csapattorles integracios tesztje
         working-directory: functions
-        run: firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs"
+        run: firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs && node tests/delete-team.test.cjs"
 
       - name: Esemenykezelo fuggvenyek es Storage-szabalyok tesztje
         working-directory: MMDSZApp_Regi/functions

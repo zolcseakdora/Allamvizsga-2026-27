@@ -45,7 +45,7 @@ npm run test:rules
 cd functions
 firebase --config ../../firebase.json emulators:exec --only firestore,storage --project demo-event-admin-validation "node --test test/*.test.js"
 cd ../../functions
-firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs"
+firebase --config ../firebase.json emulators:exec --only auth,firestore,functions --project demo-mmdsz-shared-code "node tests/shared-captain-code.test.cjs && node tests/delete-team.test.cjs"
 cd ..
 ```
 

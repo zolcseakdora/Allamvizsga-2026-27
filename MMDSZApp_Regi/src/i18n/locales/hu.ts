@@ -329,7 +329,7 @@ const hu = {
     februtalisCaptainAssigned: 'A Februtális-csapat és kapitánya sikeresen beállítva.',
     captainRequiresApproval: 'A csapatba soroláshoz előbb jóváhagyás szükséges.',
     deleteTeam: 'Törlés',
-    confirmDeleteTeam: 'Biztosan törlöd ezt a csapatot: „{{team}}”?',
+    confirmDeleteTeam: 'Biztosan törlöd ezt a csapatot: „{{team}}”? A tagok csapat nélkül maradnak, a kapitányok csapattaggá válnak, a csapat szponzorai és függő meghívói törlődnek.',
     teamDeleted: 'A csapat törölve: {{team}}',
     normalizeUserTeamNames: 'Felhasználók csapatnevének javítása',
     userTeamNamesNormalized: '{{count}} felhasználói csapatnév javítva',

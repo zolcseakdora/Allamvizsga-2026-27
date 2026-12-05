@@ -338,7 +338,7 @@ const en: TranslationShape<typeof hu> = {
     februtalisCaptainAssigned: 'The Februtális team and captain were set successfully.',
     captainRequiresApproval: 'Approval is required before assigning this participant to a team.',
     deleteTeam: 'Delete',
-    confirmDeleteTeam: 'Are you sure you want to delete this team: “{{team}}”?',
+    confirmDeleteTeam: 'Are you sure you want to delete this team: “{{team}}”? Its members will have no team, captains become team members, and the team’s sponsors and pending invitations are removed.',
     teamDeleted: 'Team deleted: {{team}}',
     normalizeUserTeamNames: 'Fix users’ team names',
     userTeamNamesNormalized: '{{count}} users’ team names fixed',
