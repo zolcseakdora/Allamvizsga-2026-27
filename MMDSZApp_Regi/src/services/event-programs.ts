@@ -126,6 +126,22 @@ export async function getEventDay(editionId: string, dayId: string): Promise<Eve
   return snapshot.exists() ? toEventDay(snapshot.id, snapshot.data()) : null;
 }
 
+/** A kiadás Firestore-dokumentuma a beépített adatokból (a firestore.rules validEdition szerint). */
+function editionDocument(edition: EventEdition, startDate: string, endDate: string) {
+  return {
+    type: edition.type,
+    editionYear: edition.editionYear,
+    title: edition.title,
+    startDate,
+    endDate,
+    published: edition.published,
+    theme: edition.theme,
+    ...(edition.titleEn ? { titleEn: edition.titleEn } : {}),
+    ...(edition.displayTitle ? { displayTitle: edition.displayTitle } : {}),
+    ...(edition.logoUrl ? { logoUrl: edition.logoUrl } : {}),
+  };
+}
+
 export async function saveEventDay(edition: EventEdition, day: EventDayInput) {
   const editionRef = doc(db, 'events', edition.id);
   // A nap azonosítója a dátum (ahogy az import-event-edition szkript is írja),
@@ -134,16 +150,21 @@ export async function saveEventDay(edition: EventEdition, day: EventDayInput) {
   await runTransaction(db, async (transaction) => {
     const currentEdition = await transaction.get(editionRef);
     if (!currentEdition.exists()) {
-      throw new Error(t('errors.editionGone'));
-    }
-
-    const currentData = currentEdition.data();
-    const currentStart = optionalString(currentData.startDate) ?? edition.startDate;
-    const currentEnd = optionalString(currentData.endDate) ?? edition.endDate;
-    const nextStart = day.date < currentStart ? day.date : currentStart;
-    const nextEnd = day.date > currentEnd ? day.date : currentEnd;
-    if (!day.isProgramDayOnly && (nextStart !== currentStart || nextEnd !== currentEnd)) {
-      transaction.update(editionRef, { startDate: nextStart, endDate: nextEnd });
+      // A beépített (JSON) kiadásnak még nincs Firestore-dokumentuma (pl. friss adatbázis,
+      // import nélkül): az első mentéskor létrehozzuk a beépített adatokból. A szabály ezt csak
+      // a főszervezőnek engedi; másnak a tranzakció jogosultsági hibával áll le.
+      const nextStart = day.date < edition.startDate && !day.isProgramDayOnly ? day.date : edition.startDate;
+      const nextEnd = day.date > edition.endDate && !day.isProgramDayOnly ? day.date : edition.endDate;
+      transaction.set(editionRef, editionDocument(edition, nextStart, nextEnd));
+    } else {
+      const currentData = currentEdition.data();
+      const currentStart = optionalString(currentData.startDate) ?? edition.startDate;
+      const currentEnd = optionalString(currentData.endDate) ?? edition.endDate;
+      const nextStart = day.date < currentStart ? day.date : currentStart;
+      const nextEnd = day.date > currentEnd ? day.date : currentEnd;
+      if (!day.isProgramDayOnly && (nextStart !== currentStart || nextEnd !== currentEnd)) {
+        transaction.update(editionRef, { startDate: nextStart, endDate: nextEnd });
+      }
     }
     transaction.set(dayRef, {
       date: day.date,

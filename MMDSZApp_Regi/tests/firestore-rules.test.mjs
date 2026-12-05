@@ -386,4 +386,26 @@ describe('Összefésült funkciók (FebruTális / Storage-galéria)', () => {
     await assertFails(getDoc(doc(firestore, 'event_registrations/captain-alfa_februtalis')));
     await assertSucceeds(getDoc(doc(userContext('captain-alfa'), 'event_registrations/captain-alfa_februtalis')));
   });
+
+  it('a főszervező egy lépésben létrehozhatja a hiányzó esemény-dokumentumot és az első napot', async () => {
+    const edition = {
+      type: 'diaknapok', editionYear: 2027, title: 'Diáknapok 2027',
+      startDate: '2027-05-19', endDate: '2027-05-22', published: true,
+      theme: { primary: '#EC2127', background: '#121212', surface: '#1E1E1E', border: '#333333', activeSurface: '#321719' },
+    };
+    const day = { date: '2027-05-19', weekday: 'Szerda', order: 0, eventType: 'diaknapok', editionYear: 2027 };
+
+    const admin = userContext('admin');
+    await assertFails(setDoc(doc(admin, 'events/new-edition/days/2027-05-19'), day));
+    const batch = writeBatch(admin);
+    batch.set(doc(admin, 'events/new-edition'), edition);
+    batch.set(doc(admin, 'events/new-edition/days/2027-05-19'), day);
+    await assertSucceeds(batch.commit());
+
+    const organizer = userContext('organizer');
+    const organizerBatch = writeBatch(organizer);
+    organizerBatch.set(doc(organizer, 'events/other-edition'), edition);
+    organizerBatch.set(doc(organizer, 'events/other-edition/days/2027-05-19'), day);
+    await assertFails(organizerBatch.commit());
+  });
 });

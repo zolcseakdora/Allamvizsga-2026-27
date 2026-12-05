@@ -82,4 +82,6 @@ npx eas-cli@latest deploy --prod
 ## Megjegyzés: események adatai
 
 Az alkalmazás a 2027-es Diáknapok és FebruTális kiírást a beépített JSON-ból (`MMDSZApp_Regi/data/events`) is betölti,
-a napokat és programokat pedig a főszervező az Admin felületen tudja szerkeszteni. Kitelepítéshez nincs szükség adatimportra.
+a napokat és programokat pedig a főszervező az Admin felületen tudja szerkeszteni. Kitelepítéshez nincs szükség adatimportra:
+ha az esemény Firestore-dokumentuma (`events/<azonosító>`) még nem létezik, a főszervező első nap- vagy programmentése
+a beépített adatokból létrehozza.

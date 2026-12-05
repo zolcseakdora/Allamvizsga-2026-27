@@ -338,8 +338,10 @@ service cloud.firestore {
 
     match /events/{eventId}/days/{dayId} {
       allow read: if isApproved();
+      // existsAfter: az esemény-dokumentum ugyanabban a tranzakcióban is létrejöhet
+      // (beépített kiadás első mentése), a validEventDay is a művelet utáni állapotot nézi.
       allow create, update: if (isAdmin() || isFebrutalisOrganizerForEvent(eventId))
-        && exists(/databases/$(database)/documents/events/$(eventId))
+        && existsAfter(/databases/$(database)/documents/events/$(eventId))
         && validEventDay(eventId, request.resource.data);
       allow delete: if false;
     }
