@@ -16,6 +16,9 @@ import { canAccessEventContent, getEventRole } from '@/src/constants/roles';
 import { AppNavigationHeader } from '@/src/components/navigation/app-header';
 import { AppNavigation } from '@/src/components/navigation/app-navigation';
 import { colors } from '@/src/theme/colors';
+import { installWebStyleOverrides } from '@/src/utils/web-styles';
+
+installWebStyleOverrides();
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();

@@ -51,38 +51,9 @@ export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramForm
     <View style={adminCardStyles.card}>
       <Text style={adminCardStyles.cardTitle}>📅 {t(form.isEditing ? 'admin.editProgram' : 'admin.addProgram')}</Text>
       <Text style={adminCardStyles.profileLabel}>{t('admin.chooseDay')}</Text>
-      {form.isFebrutalis && form.eventDays.length > 0 ? (
-        <>
-          <View style={adminCardStyles.dayList}>
-            {form.eventDays.map((day) => (
-              <View key={day.id} style={styles.dynamicDayRow}>
-                <FilterChip
-                  label={t(weekdayLabelKey(day.weekday))}
-                  selected={form.selectedDayId === day.id}
-                  onPress={() => form.selectDay(day.id)}
-                  style={adminCardStyles.dayChip}
-                />
-                {canDeleteDays && (
-                  <TouchableOpacity style={styles.deleteDayButton} onPress={() => form.removeDay(day.id)}>
-                    <Text style={styles.deleteDayText}>{t('admin.deleteDay')}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            ))}
-          </View>
-          <Text style={adminCardStyles.profileLabel}>{t('admin.chooseWeekday')}</Text>
-          {weekdayChips}
-          {dateInput}
-          <TouchableOpacity style={adminCardStyles.outlineButton} onPress={() => void form.addDay()}>
-            <Text style={adminCardStyles.outlineButtonText}>＋ {t('admin.addDay')}</Text>
-          </TouchableOpacity>
-        </>
-      ) : (
-        <>
-          {weekdayChips}
-          {dateInput}
-        </>
-      )}
+      {/* Mindkét eseményen ugyanaz az űrlap: napválasztó + dátum (új dátumnál a nap mentéskor jön létre). */}
+      {weekdayChips}
+      {dateInput}
       <TextInput style={adminCardStyles.input} placeholder={t('admin.programTitlePlaceholder')} placeholderTextColor={colors.textSubtle} value={form.title} onChangeText={form.setTitle} />
       <TextInput style={adminCardStyles.input} placeholder={t('admin.timePlaceholder')} placeholderTextColor={colors.textSubtle} value={form.time} onChangeText={form.setTime} keyboardType="numbers-and-punctuation" />
       <TextInput style={adminCardStyles.input} placeholder={t('admin.locationPlaceholder')} placeholderTextColor={colors.textSubtle} value={form.location} onChangeText={form.setLocation} />
@@ -117,14 +88,27 @@ export function ProgramFormCard({ programId, dayId, canDeleteDays }: ProgramForm
           {form.isSaving ? t('admin.uploading') : t(saveLabelKey)}
         </Text>
       </TouchableOpacity>
+      {form.isFebrutalis && canDeleteDays && form.eventDays.length > 0 && (
+        <>
+          <Text style={[adminCardStyles.sectionSubtitle, styles.manageDaysTitle]}>{t('admin.manageDays')}</Text>
+          <View style={adminCardStyles.managedList}>
+            {[...form.eventDays].sort((left, right) => left.date.localeCompare(right.date)).map((day) => (
+              <View key={day.id} style={adminCardStyles.managedRow}>
+                <Text style={adminCardStyles.managedName}>{t(weekdayLabelKey(day.weekday))} ({day.date})</Text>
+                <TouchableOpacity style={adminCardStyles.managedDeleteButton} onPress={() => form.removeDay(day.id)}>
+                  <Text style={adminCardStyles.managedDeleteText}>{t('admin.deleteDay')}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  dynamicDayRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  deleteDayButton: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: colors.activeSurfaceSubtle, borderWidth: 1, borderColor: colors.primary },
-  deleteDayText: { color: colors.primary, fontSize: 11, fontWeight: 'bold' },
+  manageDaysTitle: { marginTop: 16 },
   programImagePreview: { width: 120, height: 80, borderRadius: 8, alignSelf: 'center', marginBottom: 12 },
   savingButton: { opacity: 0.7 },
 });

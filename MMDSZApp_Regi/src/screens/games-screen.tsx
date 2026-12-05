@@ -6,6 +6,7 @@ import type { GameEntry } from '@/src/constants/games';
 import { getGameText } from '@/src/constants/games';
 import { colors } from '@/src/theme/colors';
 import { screenStyles } from '@/src/theme/screen-styles';
+import { cardGridItemStyle } from '@/src/utils/card-grid';
 
 type GamesScreenProps = {
   title: string;
@@ -19,7 +20,6 @@ export function GamesScreen({ title, subtitle, items, onBack, onSelect }: GamesS
   const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
   const columns = width < 600 ? 2 : 3;
-  const cardWidth = `${100 / columns - 1.5}%` as `${number}%`;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
@@ -39,10 +39,10 @@ export function GamesScreen({ title, subtitle, items, onBack, onSelect }: GamesS
             contentContainerStyle={styles.folderGrid}
             showsVerticalScrollIndicator={false}
           >
-            {items.map(item => (
+            {items.map((item, index) => (
               <TouchableOpacity
                 key={item.id}
-                style={[styles.folderCard, { width: cardWidth, minWidth: width >= 900 ? 220 : 0 }]}
+                style={[styles.folderCard, cardGridItemStyle(index, columns)]}
                 onPress={() => onSelect(item)}
                 accessibilityRole="button"
                 accessibilityLabel={item.titleKey
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, minHeight: 22 },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   folderList: { flex: 1, width: '100%', marginTop: 10 },
-  folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 16 },
+  folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', paddingBottom: 16 },
   folderCard: { height: 160, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   folderIcon: { fontSize: 36, marginBottom: 8 },
   folderName: { color: colors.text, fontWeight: 'bold', fontSize: 14, textAlign: 'center' },

@@ -54,7 +54,10 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const { user } = useAuth();
   const isFebrutalis = eventType === 'februtalis';
 
-  const [weekday, setWeekday] = useState('Szerda');
+  // Amíg nincs választott (vagy betöltött) nap, az alapértelmezett a kiválasztott esemény első
+  // napja: Diáknapokon szerda, FebruTálison péntek.
+  const [weekdayChoice, setWeekday] = useState<string | null>(null);
+  const weekday = weekdayChoice ?? ((edition && getWeekdayFromDate(edition.startDate)) || 'Szerda');
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('');
   // A régi (pl. „21:30-00:00”) időpontok befejezése; az űrlapon nincs külön mezője.

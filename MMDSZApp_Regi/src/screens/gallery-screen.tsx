@@ -8,6 +8,7 @@ import { GALLERY_FOLDERS } from '@/src/constants/gallery';
 import type { GalleryImage } from '@/src/types/gallery';
 import { colors } from '@/src/theme/colors';
 import { screenStyles } from '@/src/theme/screen-styles';
+import { cardGridItemStyle } from '@/src/utils/card-grid';
 
 type GalleryScreenProps = {
   selectedFolder: string | null;
@@ -58,7 +59,6 @@ export function GalleryScreen({
   const selectedFolderInfo = folders.find(folder => folder.id === selectedFolder);
   const folderLabel = selectedFolderInfo ? t(selectedFolderInfo.nameKey) : selectedFolder ?? '';
   const folderCardColumns = width < 600 ? 2 : 3;
-  const folderCardWidth = `${100 / folderCardColumns - 1.5}%` as `${number}%`;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={screenStyles.container}>
@@ -85,10 +85,10 @@ export function GalleryScreen({
               contentContainerStyle={styles.folderGrid}
               showsVerticalScrollIndicator={false}
             >
-              {folders.map(folder => (
+              {folders.map((folder, index) => (
                 <TouchableOpacity
                   key={folder.id}
-                  style={[styles.folderCard, { width: folderCardWidth, minWidth: width >= 600 ? 220 : 0 }]}
+                  style={[styles.folderCard, cardGridItemStyle(index, folderCardColumns)]}
                   onPress={() => onSelectFolder(folder.id)}
                   accessibilityRole="button"
                 >
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, minHeight: 22 },
   title: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center', letterSpacing: 1, marginTop: 15 },
   folderList: { flex: 1, width: '100%', marginTop: 10 },
-  folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingBottom: 16 },
+  folderGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', paddingBottom: 16 },
   folderCard: { height: 160, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   folderIcon: { fontSize: 36, marginBottom: 8 },
   folderName: { color: colors.text, fontWeight: 'bold', fontSize: 14, textAlign: 'center' },

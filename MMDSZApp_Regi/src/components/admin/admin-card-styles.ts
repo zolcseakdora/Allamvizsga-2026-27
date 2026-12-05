@@ -17,4 +17,10 @@ export const adminCardStyles = StyleSheet.create({
   lastOutlineButton: { marginBottom: 0 },
   outlineButtonText: { color: colors.text, fontWeight: 'bold' },
   emptyState: { color: colors.textSubtle, textAlign: 'center', marginTop: 10 },
+  // Kezelőlisták (csapatok, FebruTális-napok) egységes sora: név + „Törlés”.
+  managedList: { marginBottom: 12 },
+  managedRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 6 },
+  managedName: { color: colors.textMuted, fontSize: 12, marginBottom: 5 },
+  managedDeleteButton: { paddingVertical: 8, paddingHorizontal: 10 },
+  managedDeleteText: { color: colors.primary, fontWeight: 'bold' },
 });

@@ -332,6 +332,7 @@ const en: TranslationShape<typeof hu> = {
     registeredUsers: 'Registered users',
     invites: 'Invitations',
     manageTeams: 'Manage teams',
+    manageDays: 'Manage days',
     noTeams: 'No teams yet',
     noRegisteredFebrutalisTeams: 'No teams have registered yet.',
     assignFebrutalisCaptain: 'Create team / assign captain',

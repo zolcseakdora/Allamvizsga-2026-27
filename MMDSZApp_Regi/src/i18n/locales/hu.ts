@@ -323,6 +323,7 @@ const hu = {
     registeredUsers: 'Regisztrált felhasználók',
     invites: 'Meghívók',
     manageTeams: 'Csapatok kezelése',
+    manageDays: 'Napok kezelése',
     noTeams: 'Nincs még csapat',
     noRegisteredFebrutalisTeams: 'Még nincs regisztrált csapat.',
     assignFebrutalisCaptain: 'Csapat létrehozása / kapitány kijelölése',
