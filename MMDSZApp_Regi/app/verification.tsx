@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { VerificationPendingScreen } from '@/src/screens/verification-pending-screen';
 import { useAuth } from '@/src/context/AuthContext';
-import { useEventSeason } from '@/src/context/EventSeasonContext';
+import type { EventSeason } from '@/src/constants/event-schedule';
 import { useToast } from '@/src/context/ToastContext';
 import { processImage } from '@/src/services/images';
 import { uploadStudentVerification } from '@/src/services/student-verification';
@@ -14,7 +14,7 @@ import { getEventVerificationImage } from '@/src/utils/event-profile';
 export default function VerificationRoute() {
   const { t } = useTranslation();
   const { profile, user, logout, resendVerificationEmail, confirmEmailAndRedeem } = useAuth();
-  const { eventType } = useEventSeason();
+  const eventType: EventSeason = 'diaknapok';
   const { showToast, showError } = useToast();
   const router = useRouter();
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
