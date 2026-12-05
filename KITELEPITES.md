@@ -61,6 +61,11 @@ Ez telepíti a Firestore- és Storage-szabályokat, az indexeket, és mindkét f
 (`default` = regisztráció/meghívók, `events` = FebruTális/események), mindkettőt `europe-west1` régióba.
 Ha a CLI régi (`us-central1`) függvények törlését kérdezi, válaszolj **igen**-nel.
 
+Az értesítések célcsoport szerinti olvasásához új összetett index kell (`notifications`: eventType + audience + createdAt).
+Az index felépülése a Firebase Console-ban néhány percig tarthat; addig a nem főszervezők értesítéslistája hibát jelezhet,
+ezért a backendet a webes alkalmazás előtt telepítsd. A régi, célcsoport nélküli értesítéseket a főszervező első
+belépésekor a `backfillNotificationDefaults` függvény automatikusan „Diáknapok / mindenki” értékkel pótolja.
+
 ## 6. Webes alkalmazás kitelepítése (EAS Hosting)
 
 ```bash

@@ -196,6 +196,28 @@ async function publishNotificationHandler(request) {
   return { notificationId };
 }
 
+// A 2026. november előtti értesítésekből hiányozhat az eventType és az audience mező. A
+// Firestore-szabály csak célcsoportos lekérdezést enged, így ezek a nem főszervezőknek nem
+// látszanának: a kliens eddigi alapértékeivel (Diáknapok, mindenki) pótoljuk őket.
+async function backfillNotificationDefaultsHandler(request) {
+  await requireHeadOrganizer(request);
+  const snapshot = await db.collection('notifications').get();
+  const updates = snapshot.docs.flatMap((notification) => {
+    const data = notification.data();
+    const patch = {
+      ...(['diaknapok', 'februtalis'].includes(data.eventType) ? {} : { eventType: 'diaknapok' }),
+      ...(['everyone', 'captains', 'organizers'].includes(data.audience) ? {} : { audience: 'everyone' }),
+    };
+    return Object.keys(patch).length > 0 ? [{ ref: notification.ref, patch }] : [];
+  });
+  for (let offset = 0; offset < updates.length; offset += 400) {
+    const batch = db.batch();
+    updates.slice(offset, offset + 400).forEach(({ ref, patch }) => batch.update(ref, patch));
+    await batch.commit();
+  }
+  return { updated: updates.length };
+}
+
 async function listFebrutalisRegistrationsHandler(request) {
   await requireHeadOrganizer(request);
 
@@ -330,6 +352,7 @@ module.exports = {
   registerFebrutalisTeam: onCall(CALLABLE_OPTIONS, registerFebrutalisTeamHandler),
   joinFebrutalisTeam: onCall(CALLABLE_OPTIONS, joinFebrutalisTeamHandler),
   publishNotification: onCall(CALLABLE_OPTIONS, publishNotificationHandler),
+  backfillNotificationDefaults: onCall(CALLABLE_OPTIONS, backfillNotificationDefaultsHandler),
   listFebrutalisRegistrations: onCall(CALLABLE_OPTIONS, listFebrutalisRegistrationsHandler),
   submitStudentVerification: onCall(CALLABLE_OPTIONS, submitStudentVerificationHandler),
   deleteEventDayHandler,
@@ -338,6 +361,7 @@ module.exports = {
   joinFebrutalisTeamHandler,
   assignFebrutalisTeamCaptainHandler,
   publishNotificationHandler,
+  backfillNotificationDefaultsHandler,
   listFebrutalisRegistrationsHandler,
   submitStudentVerificationHandler,
 };

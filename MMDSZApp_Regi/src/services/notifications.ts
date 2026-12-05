@@ -9,6 +9,8 @@ import {
   serverTimestamp,
   Timestamp,
   updateDoc,
+  where,
+  type Query,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 
@@ -38,24 +40,73 @@ function toNotification(id: string, data: Record<string, unknown>): Notification
   };
 }
 
+const LATEST_NOTIFICATION_LIMIT = 50;
+let hasRequestedNotificationBackfill = false;
+
+function lacksTargetingFields(data: Record<string, unknown>) {
+  return !['diaknapok', 'februtalis'].includes(data.eventType as string)
+    || !['everyone', 'captains', 'organizers'].includes(data.audience as string);
+}
+
+// A régi (célcsoport nélküli) értesítések a nem főszervezőknek nem látszanának; a főszervező
+// kliense ezért munkamenetenként egyszer kéri a hiányzó mezők pótlását.
+function requestNotificationBackfill() {
+  if (hasRequestedNotificationBackfill) return;
+  hasRequestedNotificationBackfill = true;
+  const backfill = httpsCallable<void, { updated: number }>(functions, 'backfillNotificationDefaults');
+  void backfill().catch((error: unknown) => {
+    hasRequestedNotificationBackfill = false;
+    console.error('A régi értesítések célcsoportjának pótlása sikertelen:', error);
+  });
+}
+
+/** 'all': a főszervező minden értesítést lát; egyébként csak az adott esemény célcsoportjait. */
+export type NotificationScope = 'all' | { eventType: EventSeason; audiences: NotificationAudience[] };
+
 export function subscribeToLatestNotifications(
+  scope: NotificationScope,
   onChange: (notifications: Notification[], isFromServer: boolean) => void,
   onError: (error: Error) => void,
 ) {
-  const notificationQuery = query(
-    collection(db, 'notifications'),
-    orderBy('createdAt', 'desc'),
-    limit(50),
-  );
-  return onSnapshot(
+  const notificationsCollection = collection(db, 'notifications');
+  // A Firestore-szabály csak a célcsoportnak szóló értesítést engedi olvasni, ezért a nem
+  // főszervezői lekérdezéseknek célcsoportonként, eseményre szűrve kell futniuk.
+  const queries: Query[] = scope === 'all'
+    ? [query(notificationsCollection, orderBy('createdAt', 'desc'), limit(LATEST_NOTIFICATION_LIMIT))]
+    : scope.audiences.map((audience) => query(
+      notificationsCollection,
+      where('eventType', '==', scope.eventType),
+      where('audience', '==', audience),
+      orderBy('createdAt', 'desc'),
+      limit(LATEST_NOTIFICATION_LIMIT),
+    ));
+
+  const results = new Map<number, { notifications: Notification[]; isFromServer: boolean }>();
+  const emit = () => {
+    if (results.size < queries.length) return;
+    const merged = [...results.values()]
+      .flatMap((result) => result.notifications)
+      .sort((left, right) => (right.createdAt?.getTime() ?? Infinity) - (left.createdAt?.getTime() ?? Infinity))
+      .slice(0, LATEST_NOTIFICATION_LIMIT);
+    onChange(merged, [...results.values()].every((result) => result.isFromServer));
+  };
+
+  const unsubscribers = queries.map((notificationQuery, index) => onSnapshot(
     notificationQuery,
     { includeMetadataChanges: true },
     (snapshot) => {
-      const notifications = snapshot.docs.map((item) => toNotification(item.id, item.data()));
-      onChange(notifications, !snapshot.metadata.fromCache);
+      if (scope === 'all' && snapshot.docs.some((item) => lacksTargetingFields(item.data()))) {
+        requestNotificationBackfill();
+      }
+      results.set(index, {
+        notifications: snapshot.docs.map((item) => toNotification(item.id, item.data())),
+        isFromServer: !snapshot.metadata.fromCache,
+      });
+      emit();
     },
     onError,
-  );
+  ));
+  return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
 }
 
 export function subscribeToNotificationsSeenAt(
