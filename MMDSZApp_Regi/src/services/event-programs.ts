@@ -39,6 +39,8 @@ export type EventProgramInput = {
   status: EventProgramStatus;
   isHeadline: boolean;
   image?: { image: string; thumb: string };
+  /** Szerkesztésnél a nap, amelyben a program jelenleg van (napváltáskor innen költözik át). */
+  previousDayId?: string;
 };
 
 const VALID_PROGRAM_TYPES: EventProgramType[] = [
@@ -208,7 +210,30 @@ export async function getProgramItemImage(
 export async function saveProgramItem(edition: EventEdition, program: EventProgramInput) {
   const programCollection = programItemsCollection(edition.id, program.dayId);
   const programRef = program.id ? doc(programCollection, program.id) : doc(programCollection);
-  await setDoc(programRef, {
+  const fields = programItemFields(edition, program);
+
+  // Szerkesztéskor más napra tett program: egy tranzakcióban átköltözik (a régi nap alól
+  // törlődik), és megtartja a régi dokumentum minden mezőjét (pl. a képet), különben a
+  // program mindkét napon megjelenne.
+  if (program.id && program.previousDayId && program.previousDayId !== program.dayId) {
+    const previousRef = doc(programItemsCollection(edition.id, program.previousDayId), program.id);
+    await runTransaction(db, async (transaction) => {
+      const previous = await transaction.get(previousRef);
+      const previousData: Record<string, unknown> = previous.exists() ? { ...previous.data() } : {};
+      // Ha a régi dokumentum tárolta a nap azonosítóját, az új helyen az új napé legyen.
+      if ('dayId' in previousData) previousData.dayId = program.dayId;
+      transaction.set(programRef, { ...previousData, ...fields });
+      if (previous.exists()) transaction.delete(previousRef);
+    });
+    return programRef.id;
+  }
+
+  await setDoc(programRef, fields, { merge: true });
+  return programRef.id;
+}
+
+function programItemFields(edition: EventEdition, program: EventProgramInput) {
+  return {
     title: program.title.trim(),
     startsAt: program.startsAt.trim(),
     ...(program.endsAt ? { endsAt: program.endsAt.trim() } : {}),
@@ -223,8 +248,7 @@ export async function saveProgramItem(edition: EventEdition, program: EventProgr
     } : {}),
     eventType: edition.type,
     editionYear: edition.editionYear,
-  }, { merge: true });
-  return programRef.id;
+  };
 }
 
 export async function deleteProgramItem(editionId: string, dayId: string, programId: string) {

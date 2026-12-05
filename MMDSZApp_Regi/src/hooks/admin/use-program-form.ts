@@ -8,7 +8,6 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { useToast } from '@/src/context/ToastContext';
 import { useEventPrograms } from '@/src/hooks/use-event-programs';
-import { usePrograms } from '@/src/hooks/use-programs';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
 import { makeThumbnail, processImage } from '@/src/services/images';
 import { saveLegacyProgram } from '@/src/services/programs';
@@ -51,7 +50,6 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     deleteDay,
     saveProgram,
   } = useEventPrograms(edition);
-  const { getProgram: getLegacyProgram } = usePrograms();
   const { getProgram: getScheduleProgram } = useSchedulePrograms();
   const { user } = useAuth();
   const isFebrutalis = eventType === 'februtalis';
@@ -71,6 +69,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const [newDayName, setNewDayName] = useState('');
   const [newDayDate, setNewDayDate] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  // A szerkesztett program jelenlegi napja: napváltáskor innen költözik át.
+  const [loadedDayId, setLoadedDayId] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
 
   const selectedDayId = !isFebrutalis || eventDays.length === 0
@@ -90,9 +90,11 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
 
     let isActive = true;
     const loadProgram = async () => {
-      const program: EditableProgram | null = isFebrutalis && dayId
-        ? await getScheduleProgram(programId, dayId)
-        : await getLegacyProgram(programId);
+      // Mindkét eseménynél a kiadás (events/…/programItems) programját töltjük be, ahová a
+      // mentés is ír; Diáknapokon ez szükség esetén a régi programlistára is visszanyúl.
+      // (Korábban Diáknapokon csak a régi listából olvasott, így az űrlap üresen nyílt,
+      // és a mentés törölte a helyszínt, a leírást és a kiemelést.)
+      const program: EditableProgram | null = await getScheduleProgram(programId, dayId);
 
       if (!isActive) return;
       if (!program) {
@@ -102,6 +104,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       const programDay = eventDays.find((day) => day.id === program.dayId);
       const programWeekday = program.day && WEEKDAYS.includes(program.day) ? program.day : 'Szerda';
       setIsEditing(true);
+      setLoadedDayId(program.dayId);
       setTitle(program.title ?? '');
       const { start, end } = splitProgramTime(program.time);
       setTime(start ?? program.time ?? '');
@@ -129,7 +132,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     return () => {
       isActive = false;
     };
-  }, [dayId, eventDays, getLegacyProgram, getScheduleProgram, isFebrutalis, programId, showError, showToast, t]);
+  }, [dayId, eventDays, getScheduleProgram, programId, showError, showToast, t]);
 
   const selectWeekday = (nextWeekday: string) => {
     setWeekday(nextWeekday);
@@ -304,6 +307,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
           status: 'scheduled',
           isHeadline,
           image: imagePayload,
+          previousDayId: isEditing ? loadedDayId : undefined,
         });
       } else {
         await saveLegacyProgram({
