@@ -1,5 +1,4 @@
 import { t } from 'i18next';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   useContext,
@@ -151,8 +150,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return redeemPendingInvite(user);
   };
 
+  // A nyelvválasztás eszközszintű beállítás, ezért kijelentkezéskor megmarad;
+  // az eseményválasztást az EventSeasonProvider állítja vissza a kijelentkezéskor.
   const logout = async () => {
-    await AsyncStorage.clear();
     await authService.signOutUser();
   };
 

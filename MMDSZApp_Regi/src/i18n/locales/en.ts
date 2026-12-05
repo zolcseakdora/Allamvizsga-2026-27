@@ -96,6 +96,7 @@ const en: TranslationShape<typeof hu> = {
     back: 'Back to home',
     editPhoto: 'Tap the image to change it',
     saveName: 'Save name',
+    language: 'Language',
     name: 'Name',
     noName: 'Not provided',
     individualTeam: 'Individual',
@@ -473,6 +474,8 @@ const en: TranslationShape<typeof hu> = {
   alerts: {
     requiredFields: 'All fields are required!',
     emailPasswordRequired: 'Email and password are required!',
+    resetEmailRequired: 'Enter your email address, then tap “Forgot your password?” again.',
+    resetEmailSent: 'If an account exists for this email address, we have sent a password reset email.',
     permissionRequired: 'Permission required!',
     imageTooLarge: 'The image is too large. Please choose a smaller one.',
     idUploaded: 'Upload successful! Waiting for approval.',

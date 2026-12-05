@@ -87,6 +87,7 @@ const hu = {
     back: 'Vissza a főoldalra',
     editPhoto: 'Kattints a képre a módosításhoz',
     saveName: 'Név mentése',
+    language: 'Nyelv',
     name: 'Név',
     noName: 'Nincs megadva',
     individualTeam: 'Egyéni',
@@ -464,6 +465,8 @@ const hu = {
   alerts: {
     requiredFields: 'Minden mező kötelező!',
     emailPasswordRequired: 'E-mail és jelszó kötelező!',
+    resetEmailRequired: 'Add meg az e-mail-címed, és utána kattints újra az „Elfelejtetted a jelszavad?” linkre.',
+    resetEmailSent: 'Ha ehhez az e-mail-címhez tartozik fiók, elküldtük a jelszó-visszaállító levelet.',
     permissionRequired: 'Engedély szükséges!',
     imageTooLarge: 'A kép túl nagy, válassz kisebbet.',
     idUploaded: 'Sikeres feltöltés! Várakozás a jóváhagyásra.',

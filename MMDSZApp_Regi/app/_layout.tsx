@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
-import i18n from '@/src/i18n';
+import i18n, { APP_LANGUAGE_STORAGE_KEY } from '@/src/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -42,7 +42,7 @@ function RootLayoutNav() {
   useEffect(() => {
     const initLang = async () => {
       try {
-        const savedLang = await AsyncStorage.getItem('appLanguage');
+        const savedLang = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
         if (savedLang) {
           await i18n.changeLanguage(savedLang);
         }
@@ -59,7 +59,7 @@ function RootLayoutNav() {
     if (!isReady || isLoading) return; 
 
     const checkRouteAndRedirect = async () => {
-      const savedLang = await AsyncStorage.getItem('appLanguage');
+      const savedLang = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
       const hasLang = !!savedLang;
       
       const currentGroup = segments[0]; 
