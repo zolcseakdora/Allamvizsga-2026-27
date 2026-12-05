@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { ScheduleScreen } from '@/src/screens/schedule-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
-import { canRole } from '@/src/constants/roles';
+import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { canManagePrograms } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 
 export default function ScheduleRoute() {
@@ -13,15 +14,18 @@ export default function ScheduleRoute() {
   const { days, programs, refresh } = useSchedulePrograms();
   const [requestedCategory, setRequestedCategory] = useState('');
 
-  useEffect(() => {
+  // Fókuszba kerüléskor frissítünk: a részletoldalon törölt vagy az admin felületen
+  // mentett program így visszalépés után azonnal (Frissítés gomb nélkül) látszik.
+  useFocusEffect(useCallback(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh]));
 
   const selectedCategory = days.some((day) => day.id === requestedCategory)
     ? requestedCategory
     : days[0]?.id ?? '';
 
-  const isAdmin = canRole(profile?.role, 'manageAdmin');
+  const { eventType } = useEventSeason();
+  const isAdmin = canManagePrograms(profile, eventType);
 
   return (
     <ScheduleScreen
