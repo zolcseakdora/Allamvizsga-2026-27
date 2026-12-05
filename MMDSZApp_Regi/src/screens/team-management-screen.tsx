@@ -17,6 +17,7 @@ type TeamManagementScreenProps = {
   teamLogo: string | null;
   teamFlag: string | null;
   uploadingImage: 'logo' | 'flag' | null;
+  canInviteMembers: boolean;
   inviteEmail: string;
   inviteRole: UserRole.CSAPATTAG | UserRole.ALCSAPATKAPITANY;
   sponsorName: string;
@@ -48,6 +49,7 @@ export function TeamManagementScreen({
   teamLogo,
   teamFlag,
   uploadingImage,
+  canInviteMembers,
   inviteEmail,
   inviteRole,
   sponsorName,
@@ -184,37 +186,40 @@ export function TeamManagementScreen({
               )}
             </View>
 
-            <View style={styles.card}>
-              <Text style={screenStyles.cardTitle}>✉️ {t('teamManagement.inviteTitle')}</Text>
-              <Text style={screenStyles.cardText}>{t('teamManagement.inviteDescription')}</Text>
-              <TextInput
-                style={styles.inviteInput}
-                placeholder="tag@email.com"
-                placeholderTextColor={colors.textSubtle}
-                keyboardType="email-address"
-                value={inviteEmail}
-                onChangeText={onInviteEmailChange}
-                autoCapitalize="none"
-              />
-              <Text style={styles.profileLabel}>{t('teamManagement.chooseRole')}</Text>
-              <View style={styles.roleRow}>
-                <FilterChip
-                  label={t('roles.member')}
-                  selected={inviteRole === UserRole.CSAPATTAG}
-                  onPress={() => onInviteRoleChange(UserRole.CSAPATTAG)}
-                  style={styles.roleChip}
+            {/* FebruTálison a csapatba sorolást a főszervező végzi, ott nincs tagmeghívás. */}
+            {canInviteMembers && (
+              <View style={styles.card}>
+                <Text style={screenStyles.cardTitle}>✉️ {t('teamManagement.inviteTitle')}</Text>
+                <Text style={screenStyles.cardText}>{t('teamManagement.inviteDescription')}</Text>
+                <TextInput
+                  style={styles.inviteInput}
+                  placeholder="tag@email.com"
+                  placeholderTextColor={colors.textSubtle}
+                  keyboardType="email-address"
+                  value={inviteEmail}
+                  onChangeText={onInviteEmailChange}
+                  autoCapitalize="none"
                 />
-                <FilterChip
-                  label={t('roles.deputy')}
-                  selected={inviteRole === UserRole.ALCSAPATKAPITANY}
-                  onPress={() => onInviteRoleChange(UserRole.ALCSAPATKAPITANY)}
-                  style={styles.roleChip}
-                />
+                <Text style={styles.profileLabel}>{t('teamManagement.chooseRole')}</Text>
+                <View style={styles.roleRow}>
+                  <FilterChip
+                    label={t('roles.member')}
+                    selected={inviteRole === UserRole.CSAPATTAG}
+                    onPress={() => onInviteRoleChange(UserRole.CSAPATTAG)}
+                    style={styles.roleChip}
+                  />
+                  <FilterChip
+                    label={t('roles.deputy')}
+                    selected={inviteRole === UserRole.ALCSAPATKAPITANY}
+                    onPress={() => onInviteRoleChange(UserRole.ALCSAPATKAPITANY)}
+                    style={styles.roleChip}
+                  />
+                </View>
+                <TouchableOpacity style={styles.inviteButton} onPress={onSendTeamInvite}>
+                  <Text style={styles.solidButtonText}>{t('teamManagement.invite')}</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity style={styles.inviteButton} onPress={onSendTeamInvite}>
-                <Text style={styles.solidButtonText}>{t('teamManagement.invite')}</Text>
-              </TouchableOpacity>
-            </View>
+            )}
           </View>
         </ScrollView>
       </View>
