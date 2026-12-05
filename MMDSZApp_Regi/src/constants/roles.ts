@@ -49,7 +49,7 @@ export const navigationItems: readonly NavigationItem[] = [
   { key: 'profile', labelKey: 'home.profile', route: '/profile', icon: '👤', roles: allRoles, mobile: 'more', desktop: 'hidden' },
   { key: 'teamManagement', labelKey: 'home.menuTeamManagement', route: '/team-management', icon: '⚙️', roles: captains, mobile: 'more', desktop: 'organizing' },
   { key: 'admin', labelKey: 'more.admin', route: '/admin', icon: '🛠️', roles: headOrganizer, mobile: 'more', desktop: 'organizing', modal: true },
-  { key: 'users', labelKey: 'more.users', route: '/users', icon: '👥', roles: organizers, mobile: 'more', desktop: 'organizing' },
+  { key: 'users', labelKey: 'more.users', route: '/users', icon: '👥', roles: headOrganizer, mobile: 'more', desktop: 'organizing' },
   { key: 'invites', labelKey: 'more.invites', route: '/invites', icon: '✉️', roles: headOrganizer, mobile: 'more', desktop: 'organizing' },
   { key: 'logout', labelKey: 'common.logout', route: null, icon: '🚪', roles: allRoles, mobile: 'more', desktop: 'hidden', action: 'logout' },
 ];
@@ -64,7 +64,8 @@ export const can: Record<Permission, readonly UserRole[]> = {
   // A Firestore-szabály szerint programot a főszervező kezel; FebruTálison ezen felül a
   // csak arra az eseményre kijelölt szervező is (lásd canManagePrograms).
   managePrograms: [UserRole.FOSZERVEZO],
-  manageUsers: [...organizers],
+  // A regisztráltak listáját a Firestore-szabály és a listázó függvény is csak a főszervezőnek engedi.
+  manageUsers: [UserRole.FOSZERVEZO],
   manageSponsors: [...captains],
   previewEvents: [UserRole.FOSZERVEZO],
   reviewRegistrations: [UserRole.FOSZERVEZO],
