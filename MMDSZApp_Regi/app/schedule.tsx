@@ -39,7 +39,7 @@ export default function ScheduleRoute() {
       onSelectProgram={(program) => {
         router.push({
           pathname: '/schedule/[programId]',
-          params: { programId: program.id, dayId: program.dayId ?? '' },
+          params: { programId: program.id, dayId: program.dayId ?? '', eventType },
         });
       }}
       onCreateProgram={() => router.push('/admin')}

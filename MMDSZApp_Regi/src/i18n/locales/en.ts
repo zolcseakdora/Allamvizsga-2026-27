@@ -272,6 +272,7 @@ const en: TranslationShape<typeof hu> = {
     deleteConfirmTitle: 'Are you sure you want to delete it?',
     deleteConfirmText: 'This action cannot be undone. The event will be permanently deleted.',
     notFound: 'Program not found.',
+    editUnavailable: 'This program is not in the selected event (or did not load), so it cannot be saved here. Open it again from the schedule.',
   },
   photoHunt: {
     title: 'PHOTO HUNT',

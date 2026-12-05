@@ -65,7 +65,8 @@ export function AdminDashboardScreen({
         <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
           {eventConfig.features.captainCode && !isFebrutalisOrganizer && <CaptainCodeCard isHeadOrganizer={isHeadOrganizer} />}
           <ManagementCard isFebrutalisOrganizer={isFebrutalisOrganizer} />
-          <ProgramFormCard programId={programId} dayId={dayId} canDeleteDays={isHeadOrganizer} />
+          {/* Másik programra vagy eseményre váltáskor tiszta űrlappal indulunk (key). */}
+          <ProgramFormCard key={`${programId ?? 'uj'}:${dayId ?? ''}`} programId={programId} dayId={dayId} canDeleteDays={isHeadOrganizer} />
           {!isFebrutalisOrganizer && <NotificationCard />}
           {!isFebrutalisOrganizer && (
             <View onLayout={(event) => setVerificationCardY(event.nativeEvent.layout.y)}>

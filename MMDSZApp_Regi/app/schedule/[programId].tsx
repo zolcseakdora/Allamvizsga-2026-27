@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ProgramDetailsScreen } from '@/src/screens/program-details-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
+import { useRouteEventType } from '@/src/hooks/use-route-event-type';
 import { useEventSeason } from '@/src/context/EventSeasonContext';
 import { canManagePrograms } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
@@ -25,7 +26,9 @@ export default function ProgramDetailsRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const { showError } = useToast();
-  const { programId, dayId } = useLocalSearchParams<{ programId: string; dayId?: string }>();
+  const { programId, dayId, eventType: eventTypeParam } = useLocalSearchParams<{ programId: string; dayId?: string; eventType?: string }>();
+  // A program a linkben megadott eseményhez tartozik; eltérés esetén előbb átváltunk rá.
+  const isSwitchingEvent = useRouteEventType(eventTypeParam, dayId);
   const { profile } = useAuth();
   const { getProgram, getProgramImage, deleteProgram } = useSchedulePrograms();
   const requestKey = `${programId ?? ''}/${dayId ?? ''}`;
@@ -34,10 +37,10 @@ export default function ProgramDetailsRoute() {
   const program = currentLoad?.program ?? null;
   const programImage = currentLoad?.image;
   const isImageLoading = currentLoad?.isImageLoading ?? false;
-  const isLoadingProgram = Boolean(programId) && !currentLoad;
+  const isLoadingProgram = Boolean(programId) && (isSwitchingEvent || !currentLoad);
 
   useEffect(() => {
-    if (!programId) return undefined;
+    if (!programId || isSwitchingEvent) return undefined;
 
     let isActive = true;
     void getProgram(programId, dayId || undefined)
@@ -69,7 +72,7 @@ export default function ProgramDetailsRoute() {
     return () => {
       isActive = false;
     };
-  }, [dayId, getProgram, getProgramImage, programId, requestKey, showError]);
+  }, [dayId, getProgram, getProgramImage, isSwitchingEvent, programId, requestKey, showError]);
 
   const { eventType } = useEventSeason();
   const isAdmin = canManagePrograms(profile, eventType);
@@ -94,7 +97,7 @@ export default function ProgramDetailsRoute() {
       isImageLoading={isImageLoading}
       isAdmin={isAdmin}
       onBack={() => goBackOrHome(router)}
-      onEdit={(id) => router.push({ pathname: '/admin', params: { programId: id, dayId: dayId ?? '' } })}
+      onEdit={(id) => router.push({ pathname: '/admin', params: { programId: id, dayId: dayId ?? '', eventType } })}
       onDelete={(id) => {
         void deleteProgram(id, dayId || undefined)
           .then(() => goBackOrHome(router))

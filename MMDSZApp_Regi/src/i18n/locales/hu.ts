@@ -263,6 +263,7 @@ const hu = {
     deleteConfirmTitle: 'Biztosan törlöd?',
     deleteConfirmText: 'Ez a művelet nem vonható vissza, az esemény végleg törlődik.',
     notFound: 'A program nem található.',
+    editUnavailable: 'Ez a program nem ebben az eseményben van (vagy nem töltődött be), ezért itt nem menthető. Nyisd meg újra a programfüzetből.',
   },
   photoHunt: {
     title: 'PHOTO HUNT',

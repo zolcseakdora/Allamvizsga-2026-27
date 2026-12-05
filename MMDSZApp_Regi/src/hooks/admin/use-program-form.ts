@@ -74,6 +74,8 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   const [isEditing, setIsEditing] = useState(false);
   // A szerkesztett program jelenlegi napja: napváltáskor innen költözik át.
   const [loadedDayId, setLoadedDayId] = useState<string>();
+  // Melyik kiadásból töltöttük be: másik eseményre váltás után ide nem menthető.
+  const [loadedEditionId, setLoadedEditionId] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
 
   const selectedDayId = !isFebrutalis || eventDays.length === 0
@@ -108,6 +110,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
       const programWeekday = program.day && WEEKDAYS.includes(program.day) ? program.day : 'Szerda';
       setIsEditing(true);
       setLoadedDayId(program.dayId);
+      setLoadedEditionId(edition?.id);
       setTitle(program.title ?? '');
       const { start, end } = splitProgramTime(program.time);
       setTime(start ?? program.time ?? '');
@@ -135,7 +138,7 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
     return () => {
       isActive = false;
     };
-  }, [dayId, eventDays, getScheduleProgram, programId, showError, showToast, t]);
+  }, [dayId, edition?.id, eventDays, getScheduleProgram, programId, showError, showToast, t]);
 
   const selectWeekday = (nextWeekday: string) => {
     setWeekday(nextWeekday);
@@ -254,6 +257,12 @@ export function useProgramForm({ programId, dayId }: { programId?: string; dayId
   };
 
   const save = async () => {
+    // Szerkesztésnél csak a betöltött program menthető, és csak abba a kiadásba, ahonnan jött:
+    // különben (nem talált program vagy közben eseményváltás) új másolat jönne létre.
+    if (programId && (!isEditing || loadedEditionId !== edition?.id)) {
+      showToast(t('programs.editUnavailable'), 'error');
+      return;
+    }
     // A helyszín nem kötelező (a Firestore-szabály és a régi programok sem követelik
     // meg); hiányában a felület a „Helyszín hamarosan” feliratot mutatja.
     if (!title.trim()) {

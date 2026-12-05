@@ -54,9 +54,10 @@ function requestNotificationBackfill() {
   if (hasRequestedNotificationBackfill) return;
   hasRequestedNotificationBackfill = true;
   const backfill = httpsCallable<void, { updated: number }>(functions, 'backfillNotificationDefaults');
+  // Munkamenetenként egyszer próbáljuk. Hiba (pl. a függvény még nincs kitelepítve) esetén csak
+  // naplózunk, felugró hibajelzés nélkül: a régi értesítéseket ilyenkor csak a főszervező látja.
   void backfill().catch((error: unknown) => {
-    hasRequestedNotificationBackfill = false;
-    console.error('A régi értesítések célcsoportjának pótlása sikertelen:', error);
+    console.log('A régi értesítések célcsoportjának pótlása most nem sikerült:', error);
   });
 }
 
