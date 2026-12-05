@@ -21,6 +21,7 @@ type AuthScreenProps = {
   onPasswordChange: (value: string) => void;
   onTogglePassword: () => void;
   onSubmit: () => void;
+  onForgotPassword?: () => void;
   onSetMode: (mode: AuthMode) => void;
 };
 

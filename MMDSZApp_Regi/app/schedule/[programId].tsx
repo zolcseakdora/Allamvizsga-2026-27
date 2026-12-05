@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ProgramDetailsScreen } from '@/src/screens/program-details-screen';
 import { useAuth } from '@/src/context/AuthContext';
 import { useSchedulePrograms } from '@/src/hooks/use-schedule-programs';
-import { canRole } from '@/src/constants/roles';
+import { useEventSeason } from '@/src/context/EventSeasonContext';
+import { canManagePrograms } from '@/src/utils/event-profile';
 import { goBackOrHome } from '@/src/utils/navigation';
 import { useToast } from '@/src/context/ToastContext';
 import { colors } from '@/src/theme/colors';
@@ -70,7 +71,8 @@ export default function ProgramDetailsRoute() {
     };
   }, [dayId, getProgram, getProgramImage, programId, requestKey, showError]);
 
-  const isAdmin = canRole(profile?.role, 'manageAdmin');
+  const { eventType } = useEventSeason();
+  const isAdmin = canManagePrograms(profile, eventType);
 
   if (!program) {
     if (isLoadingProgram || isImageLoading) return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>;

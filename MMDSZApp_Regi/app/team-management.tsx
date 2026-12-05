@@ -23,7 +23,8 @@ export default function TeamManagementRoute() {
     && (organizerAssignsTeams ? Boolean(teamId) : profile?.isVerified === true);
 
   const teamProfile = useTeamProfileForm(teamId, eventType, organizerAssignsTeams);
-  const invite = useTeamInvite(teamId, canManageTeam && !organizerAssignsTeams);
+  const canInviteMembers = canManageTeam && !organizerAssignsTeams;
+  const invite = useTeamInvite(teamId, canInviteMembers);
   const sponsorForm = useSponsorForm(teamId);
   const { load: loadTeam } = teamProfile;
   const { refresh: refreshSponsors } = sponsorForm;
@@ -53,6 +54,7 @@ export default function TeamManagementRoute() {
       teamLogo={teamProfile.logo}
       teamFlag={teamProfile.flag}
       uploadingImage={teamProfile.uploadingImage}
+      canInviteMembers={canInviteMembers}
       inviteEmail={invite.email}
       inviteRole={invite.role}
       sponsorName={sponsorForm.name}

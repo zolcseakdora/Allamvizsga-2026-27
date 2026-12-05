@@ -2,6 +2,7 @@ import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AppLanguage } from '@/src/i18n';
 import type { UserRole } from '@/src/types/auth';
 import { roleLabel } from '@/src/utils/role-label';
 import { colors } from '@/src/theme/colors';
@@ -19,6 +20,8 @@ type ProfileScreenProps = {
   onBack: () => void;
   onUploadProfileImage: () => void;
   onSaveName: (name: string) => Promise<boolean>;
+  language: AppLanguage;
+  onChangeLanguage: (language: AppLanguage) => void;
 };
 
 export function ProfileScreen({
@@ -33,6 +36,8 @@ export function ProfileScreen({
   onBack,
   onUploadProfileImage,
   onSaveName,
+  language,
+  onChangeLanguage,
 }: ProfileScreenProps) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
@@ -96,6 +101,23 @@ export function ProfileScreen({
             <Text style={[styles.verificationStatus, { color: hasIgazolas ? (isVerified ? colors.success : colors.warning) : colors.primary }]}>
               {hasIgazolas ? (isVerified ? `✅ ${t('verification.accepted')}` : `⏳ ${t('verification.pending')}`) : `❌ ${t('verification.missing')}`}
             </Text>
+
+            <Text style={styles.profileLabel}>{t('profile.language')}:</Text>
+            <View style={styles.languageRow}>
+              {(['hu', 'en'] as const).map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  style={[styles.languageButton, language === option && styles.languageButtonActive]}
+                  onPress={() => onChangeLanguage(option)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: language === option }}
+                >
+                  <Text style={styles.languageButtonText}>
+                    {t(option === 'hu' ? 'language.hungarian' : 'language.english')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         </ScrollView>
       </View>
@@ -121,4 +143,8 @@ const styles = StyleSheet.create({
   saveNameText: { color: colors.text, fontWeight: 'bold' },
   roleValue: { color: colors.primary },
   verificationStatus: { fontWeight: 'bold' },
+  languageRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  languageButton: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 7, paddingHorizontal: 12, paddingVertical: 8 },
+  languageButtonActive: { borderColor: colors.primary, backgroundColor: colors.activeSurfaceSubtle },
+  languageButtonText: { color: colors.text, fontWeight: 'bold' },
 });

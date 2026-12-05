@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -14,5 +15,14 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   react: { useSuspense: false },
 });
+
+export type AppLanguage = 'hu' | 'en';
+export const APP_LANGUAGE_STORAGE_KEY = 'appLanguage';
+
+/** Nyelv váltása és megjegyzése; a kijelentkezés nem törli, így nem kell újra választani. */
+export async function setAppLanguage(language: AppLanguage) {
+  await i18n.changeLanguage(language);
+  await AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, language);
+}
 
 export default i18n;

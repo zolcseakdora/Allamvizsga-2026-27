@@ -61,7 +61,9 @@ export const can: Record<Permission, readonly UserRole[]> = {
   sendNotifications: [UserRole.FOSZERVEZO],
   manageAdmin: [UserRole.FOSZERVEZO],
   manageGallery: [UserRole.FOSZERVEZO],
-  managePrograms: [...organizers],
+  // A Firestore-szabály szerint programot a főszervező kezel; FebruTálison ezen felül a
+  // csak arra az eseményre kijelölt szervező is (lásd canManagePrograms).
+  managePrograms: [UserRole.FOSZERVEZO],
   manageUsers: [...organizers],
   manageSponsors: [...captains],
   previewEvents: [UserRole.FOSZERVEZO],
