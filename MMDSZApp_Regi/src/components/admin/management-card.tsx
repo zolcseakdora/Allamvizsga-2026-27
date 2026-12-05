@@ -24,7 +24,7 @@ export function ManagementCard({ isFebrutalisOrganizer }: { isFebrutalisOrganize
         <>
           <TouchableOpacity
             style={adminCardStyles.outlineButton}
-            onPress={() => router.replace({ pathname: '/admin', params: { section: 'verifications' } })}
+            onPress={() => router.replace({ pathname: '/admin', params: { section: 'verifications', at: String(Date.now()) } })}
           >
             <Text style={adminCardStyles.outlineButtonText}>🎓 {t('more.verification')}</Text>
           </TouchableOpacity>

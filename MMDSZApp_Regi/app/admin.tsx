@@ -10,7 +10,7 @@ import { goBackOrHome } from '@/src/utils/navigation';
 
 export default function AdminRoute() {
   const router = useRouter();
-  const { section, programId, dayId } = useLocalSearchParams<{ section?: string; programId?: string; dayId?: string }>();
+  const { section, programId, dayId, at } = useLocalSearchParams<{ section?: string; programId?: string; dayId?: string; at?: string }>();
   const { profile, isLoading } = useAuth();
   const { eventType } = useEventSeason();
   const isFebrutalisOrganizer = isEventOnlyOrganizer(profile, eventType);
@@ -21,13 +21,17 @@ export default function AdminRoute() {
     if (!isLoading && (!profile || !canManageAdmin)) router.replace('/');
   }, [canManageAdmin, isLoading, profile, router]);
 
+  const showVerifications = isHeadOrganizer && (section === 'verifications' || section === 'verification');
+
   if (isLoading || !canManageAdmin) return null;
 
   return (
     <AdminDashboardScreen
       isFebrutalisOrganizer={isFebrutalisOrganizer}
       isHeadOrganizer={isHeadOrganizer}
-      autoLoadVerifications={isHeadOrganizer && (section === 'verifications' || section === 'verification')}
+      autoLoadVerifications={showVerifications}
+      // Minden gombnyomás új kulcs, így ismételt kattintásra is a listához görget.
+      verificationScrollKey={showVerifications ? at ?? section : undefined}
       programId={programId}
       dayId={dayId}
       onBack={() => goBackOrHome(router)}
