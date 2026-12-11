@@ -420,6 +420,7 @@ const hu = {
     permissionDenied: 'Ehhez a művelethez nincs jogosultságod.',
     notFound: 'A keresett adat nem található.',
     serverError: 'Szerverhiba történt. Próbáld újra később.',
+    serverUnavailable: 'A szerver jelenleg nem érhető el, vagy nem tudta feldolgozni a kérést. Próbáld újra néhány perc múlva; ha a hiba megmarad, szólj a főszervezőnek.',
     unknown: 'Váratlan hiba történt. Próbáld újra.',
     requiredFields: 'Minden kötelező mezőt ki kell tölteni.',
     codeOrInviteRequired: 'Regisztrációs kód vagy meghívó szükséges.',

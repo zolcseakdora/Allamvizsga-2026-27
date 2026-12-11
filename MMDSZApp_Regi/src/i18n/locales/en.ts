@@ -429,6 +429,7 @@ const en: TranslationShape<typeof hu> = {
     permissionDenied: 'You do not have permission for this action.',
     notFound: 'The requested data was not found.',
     serverError: 'A server error occurred. Please try again later.',
+    serverUnavailable: 'The server is currently unavailable or could not process the request. Please try again in a few minutes; if the problem persists, contact the head organizer.',
     unknown: 'An unexpected error occurred. Please try again.',
     requiredFields: 'All required fields must be filled in.',
     codeOrInviteRequired: 'A registration code or an invitation is required.',
