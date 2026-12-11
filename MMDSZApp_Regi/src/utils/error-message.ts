@@ -15,7 +15,6 @@ const ERROR_CODE_KEYS: Record<string, string> = {
   'storage/unauthorized': 'errors.permissionDenied',
   'storage/retry-limit-exceeded': 'errors.network',
   'functions/unavailable': 'errors.network',
-  'functions/internal': 'errors.serverError',
 };
 
 const INTERNAL_ERROR_KEYS: Record<string, string> = {
@@ -32,8 +31,22 @@ function errorCode(error: unknown) {
   return typeof code === 'string' ? code : undefined;
 }
 
+// A Firebase SDK „functions/internal” kódot ad két nagyon különböző esetben:
+// 1) a szerver nem érhető el (pl. kikapcsolt számlázás, nem telepített function,
+//    CORS-/hálózati hiba) – ilyenkor az üzenet szó szerint „internal”;
+// 2) a function maga dobott HttpsError('internal', '…') hibát beszédes üzenettel.
+// Az eredeti hibát mindkét esetben kiírjuk a konzolra, hogy a fejlesztői
+// eszközökben (F12) látszódjon a valódi ok.
+function internalFunctionsErrorMessage(error: unknown) {
+  console.error('[functions/internal]', error);
+  const rawMessage = error instanceof Error ? stripHttpStatusSuffix(error.message).trim() : '';
+  if (rawMessage && rawMessage.toLowerCase() !== 'internal') return rawMessage;
+  return t('errors.serverUnavailable');
+}
+
 export function errorMessage(error: unknown) {
   const code = errorCode(error);
+  if (code === 'functions/internal') return internalFunctionsErrorMessage(error);
   const translationKey = code ? ERROR_CODE_KEYS[code] : undefined;
   if (translationKey) return t(translationKey);
   const internalKey = error instanceof Error ? INTERNAL_ERROR_KEYS[error.message] : undefined;
