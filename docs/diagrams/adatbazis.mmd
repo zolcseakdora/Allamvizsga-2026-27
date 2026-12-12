@@ -1,0 +1,207 @@
+---
+config:
+  theme: default
+  layout: elk
+  er:
+    layoutDirection: TB
+---
+erDiagram
+    USERS {
+        string uid PK
+        string name
+        string email
+        string team FK
+        string role
+        boolean isVerified
+        string accountStatus
+        string membershipStatus
+        string pendingRole
+        string requestedTeamName
+        string igazolas
+        string profileImage
+        map eventMemberships
+        map eventVerifications
+        timestamp notificationsSeenAt
+    }
+
+    TEAMS {
+        string teamId PK
+        string name
+        string nameKey
+        string eventType
+        string captainUid FK
+        string logo
+        string flag
+        string description
+        string videoLink
+    }
+
+    SPONSORS {
+        string sponsorId PK
+        string name
+        string logo
+        string team FK
+    }
+
+    INVITES {
+        string email PK
+        string team FK
+        string role
+        string eventType
+        string status
+        string createdBy FK
+        timestamp createdAt
+        timestamp expiresAt
+    }
+
+    MAIL {
+        string mailId PK
+        string to
+        map message
+    }
+
+    CAPTAIN_REGISTRATIONS {
+        string uid PK
+        string name
+        string email
+        string teamName
+        string status
+        string codeHash FK
+        timestamp createdAt
+        timestamp reviewedAt
+        string reviewedBy FK
+    }
+
+    CAPTAIN_REGISTRATION_CODES {
+        string codeId PK
+        string codeHash
+        string status
+        timestamp expiresAt
+    }
+
+    EVENT_REGISTRATIONS {
+        string registrationId PK
+        string uid FK
+        string eventType
+        string teamName
+        string teamKey
+        timestamp createdAt
+    }
+
+    EVENTS {
+        string eventId PK
+        string type
+        number editionYear
+        string title
+        string titleEn
+        string displayTitle
+        string startDate
+        string endDate
+        boolean published
+        map theme
+        string logoUrl
+    }
+
+    EVENT_DAYS {
+        string dayId PK
+        string date
+        string weekday
+        number order
+        boolean programDayOnly
+        string eventType
+        number editionYear
+    }
+
+    PROGRAM_ITEMS {
+        string programItemId PK
+        string dayId FK
+        string title
+        string startsAt
+        string endsAt
+        string status
+        string type
+        string location
+        string performer
+        string description
+        boolean isHeadline
+        string imageUrl
+        string thumbnailUrl
+        string legacyImageId FK
+    }
+
+    PROGRAMS {
+        string programId PK
+        string title
+        string time
+        string helyszin
+        string day
+        string thumb
+        string description
+    }
+
+    PROGRAM_IMAGES {
+        string programId PK
+        string image
+    }
+
+    NOTIFICATIONS {
+        string notifId PK
+        string title
+        string body
+        string eventType
+        string audience
+        string createdBy FK
+        string createdByName
+        timestamp createdAt
+    }
+
+    GALLERY {
+        string docId PK
+        string thumb
+        string category
+        string eventType
+        string uploadedBy
+        string uploadedByUid FK
+        timestamp createdAt
+    }
+
+    GALLERY_IMAGES {
+        string docId PK
+        string image
+        string eventType
+        string uploadedByUid FK
+    }
+
+    PHOTOHUNT_UPLOADS {
+        string uploadId PK
+        string userId FK
+        number taskId
+        string file
+        timestamp uploadedAt
+    }
+
+    MAP_POINTS {
+        string pointId PK
+        number lat
+        number lng
+        string title
+        string description
+    }
+
+    TEAMS ||--o{ USERS : "tagja (team)"
+    USERS |o--o| TEAMS : "kapitánya (captainUid)"
+    TEAMS ||--o{ SPONSORS : "szponzorai (team)"
+    USERS ||--o{ INVITES : "létrehozza (createdBy)"
+    TEAMS |o--o{ INVITES : "csapatba hív (team)"
+    INVITES ||--|| MAIL : "e-mailt generál"
+    USERS ||--o| CAPTAIN_REGISTRATIONS : "kapitánynak jelentkezik"
+    CAPTAIN_REGISTRATION_CODES ||--o{ CAPTAIN_REGISTRATIONS : "kóddal (codeHash)"
+    USERS ||--o| EVENT_REGISTRATIONS : "FebruTálisra jelentkezik"
+    EVENTS ||--|{ EVENT_DAYS : "alkollekció: days"
+    EVENT_DAYS ||--o{ PROGRAM_ITEMS : "alkollekció: programItems"
+    PROGRAM_IMAGES |o--o{ PROGRAM_ITEMS : "régi kép (legacyImageId)"
+    PROGRAMS ||--o| PROGRAM_IMAGES : "nagy kép (azonos ID)"
+    USERS ||--o{ NOTIFICATIONS : "küldi (createdBy)"
+    USERS ||--o{ GALLERY : "feltölti (uploadedByUid)"
+    GALLERY ||--|| GALLERY_IMAGES : "nagy kép (azonos ID)"
+    USERS ||--o{ PHOTOHUNT_UPLOADS : "megoldja (userId)"
