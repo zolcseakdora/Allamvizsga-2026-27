@@ -1,0 +1,206 @@
+---
+config:
+  theme: default
+  er:
+    layoutDirection: TB
+---
+erDiagram
+    USERS {
+        string uid PK "Dokumentum ID = Firebase Auth UID"
+        string name "Teljes név"
+        string email "E-mail cím"
+        string team FK "Csapat dokumentum ID (üres, ha nincs csapat)"
+        string role "Főszervező / Szervező / Zsűri / Csapatkapitány / Alcsapatkapitány / Csapattag"
+        boolean isVerified "Jóváhagyva (régi mező)"
+        string accountStatus "active / pending_* / rejected / disabled"
+        string membershipStatus "Csapattagság állapota"
+        string pendingRole "Igényelt szerepkör"
+        string requestedTeamName "Igényelt csapatnév"
+        string igazolas "Régi igazolás (az újak: eventVerifications)"
+        string profileImage "Profilkép"
+        map eventMemberships "februtalis: teamId, role"
+        map eventVerifications "februtalis: imageUrl, status, uploadedAt"
+        timestamp notificationsSeenAt "Utoljára látott értesítés"
+    }
+
+    TEAMS {
+        string teamId PK "Dokumentum ID = csapatnév"
+        string name "Csapat neve"
+        string nameKey "Kisbetűs név (egyediség)"
+        string eventType "diaknapok / februtalis"
+        string captainUid FK "Csapatkapitány UID"
+        string logo "Logó"
+        string flag "Zászló"
+        string description "Leírás"
+        string videoLink "Bemutatkozó videó"
+    }
+
+    SPONSORS {
+        string sponsorId PK "Dokumentum ID"
+        string name "Szponzor neve"
+        string logo "Logó"
+        string team FK "Csapat dokumentum ID"
+    }
+
+    INVITES {
+        string email PK "Dokumentum ID = kisbetűs e-mail cím"
+        string team FK "Csapat (főszervezői meghívónál üres)"
+        string role "Meghívott szerepkör"
+        string eventType "februtalis (opcionális)"
+        string status "Függőben / Elfogadva"
+        string createdBy FK "Meghívó UID-je"
+        timestamp createdAt "Létrehozás ideje"
+        timestamp expiresAt "Lejárat (30 nap)"
+    }
+
+    MAIL {
+        string mailId PK "Dokumentum ID (Trigger Email)"
+        string to "Címzett"
+        map message "subject, text, html"
+    }
+
+    CAPTAIN_REGISTRATIONS {
+        string uid PK "Dokumentum ID = jelentkező UID"
+        string name "Név"
+        string email "E-mail cím"
+        string teamName "Igényelt csapatnév"
+        string status "pending / approved / rejected"
+        string codeHash FK "Kapitányi kód lenyomata"
+        timestamp createdAt "Jelentkezés ideje"
+        timestamp reviewedAt "Elbírálás ideje"
+        string reviewedBy FK "Elbíráló UID"
+    }
+
+    CAPTAIN_REGISTRATION_CODES {
+        string codeId PK "Dokumentum ID = shared"
+        string codeHash "Kód SHA-256 lenyomata"
+        string status "available / ..."
+        timestamp expiresAt "Lejárat"
+    }
+
+    EVENT_REGISTRATIONS {
+        string registrationId PK "Dokumentum ID = uid_februtalis"
+        string uid FK "Jelentkező UID"
+        string eventType "februtalis"
+        string teamName "Csapatnév"
+        string teamKey "Kisbetűs csapatnév"
+        timestamp createdAt "Jelentkezés ideje"
+    }
+
+    EVENTS {
+        string eventId PK "Dokumentum ID (kiadás)"
+        string type "diaknapok / februtalis"
+        number editionYear "Év"
+        string title "Cím"
+        string titleEn "Angol cím"
+        string displayTitle "Megjelenített cím"
+        string startDate "YYYY-MM-DD"
+        string endDate "YYYY-MM-DD"
+        boolean published "Közzétéve"
+        map theme "primary, background, surface, border, activeSurface"
+        string logoUrl "Logó"
+    }
+
+    EVENT_DAYS {
+        string dayId PK "events/{eventId}/days/{dayId}"
+        string date "YYYY-MM-DD"
+        string weekday "Hétfő ... Vasárnap"
+        number order "Sorrend"
+        boolean programDayOnly "Csak programnap"
+        string eventType "Esemény típusa"
+        number editionYear "Év"
+    }
+
+    PROGRAM_ITEMS {
+        string programItemId PK "days/{dayId}/programItems/{id}"
+        string dayId FK "Szülő nap"
+        string title "Program neve"
+        string startsAt "HH:MM"
+        string endsAt "HH:MM"
+        string status "scheduled / postponed / cancelled"
+        string type "pub_crawl / party / kart / ..."
+        string location "Helyszín"
+        string performer "Fellépő"
+        string description "Leírás"
+        boolean isHeadline "Kiemelt"
+        string imageUrl "Kép"
+        string thumbnailUrl "Miniatűr"
+        string legacyImageId FK "Régi program_images ID"
+    }
+
+    PROGRAMS {
+        string programId PK "Dokumentum ID (régi struktúra)"
+        string title "Program neve"
+        string time "Időpont"
+        string helyszin "Helyszín (kulcs: helyszín)"
+        string day "Nap"
+        string thumb "Miniatűr"
+        string description "Leírás"
+    }
+
+    PROGRAM_IMAGES {
+        string programId PK "Ugyanaz az ID, mint a programé"
+        string image "Nagy kép (régi, Base64)"
+    }
+
+    NOTIFICATIONS {
+        string notifId PK "Dokumentum ID"
+        string title "Értesítés címe"
+        string body "Értesítés szövege"
+        string eventType "diaknapok / februtalis"
+        string audience "everyone / captains / organizers"
+        string createdBy FK "Küldő UID"
+        string createdByName "Küldő neve"
+        timestamp createdAt "Létrehozás ideje"
+    }
+
+    GALLERY {
+        string docId PK "Dokumentum ID"
+        string thumb "Miniatűr (Cloud Storage URL)"
+        string category "Kategória"
+        string eventType "diaknapok / februtalis"
+        string uploadedBy "Feltöltő neve"
+        string uploadedByUid FK "Feltöltő UID"
+        timestamp createdAt "Feltöltés ideje"
+    }
+
+    GALLERY_IMAGES {
+        string docId PK "Ugyanaz az ID, mint a gallery dokumentumé"
+        string image "Nagy kép (Cloud Storage URL)"
+        string eventType "diaknapok / februtalis"
+        string uploadedByUid FK "Feltöltő UID"
+    }
+
+    PHOTOHUNT_UPLOADS {
+        string uploadId PK "Dokumentum ID = uid_taskId"
+        string userId FK "Feltöltő UID"
+        number taskId "Feladat sorszáma"
+        string file "Kép (Base64 data URL)"
+        timestamp uploadedAt "Feltöltés ideje"
+    }
+
+    MAP_POINTS {
+        string pointId PK "Dokumentum ID"
+        number lat "Szélességi fok"
+        number lng "Hosszúsági fok"
+        string title "Helyszín neve"
+        string description "Leírás"
+    }
+
+    TEAMS ||--o{ USERS : "tagja (team)"
+    USERS |o--o| TEAMS : "kapitánya (captainUid)"
+    TEAMS ||--o{ SPONSORS : "szponzorai (team)"
+    USERS ||--o{ INVITES : "létrehozza (createdBy)"
+    TEAMS |o--o{ INVITES : "csapatba hív (team)"
+    INVITES ||--|| MAIL : "e-mailt generál"
+    USERS ||--o| CAPTAIN_REGISTRATIONS : "kapitánynak jelentkezik"
+    CAPTAIN_REGISTRATION_CODES ||--o{ CAPTAIN_REGISTRATIONS : "kóddal (codeHash)"
+    USERS ||--o| EVENT_REGISTRATIONS : "FebruTálisra jelentkezik"
+    EVENTS ||--|{ EVENT_DAYS : "alkollekció: days"
+    EVENT_DAYS ||--o{ PROGRAM_ITEMS : "alkollekció: programItems"
+    PROGRAM_IMAGES |o--o{ PROGRAM_ITEMS : "régi kép (legacyImageId)"
+    PROGRAMS ||--o| PROGRAM_IMAGES : "nagy kép (azonos ID)"
+    USERS ||--o{ NOTIFICATIONS : "küldi (createdBy)"
+    USERS ||--o{ GALLERY : "feltölti (uploadedByUid)"
+    GALLERY ||--|| GALLERY_IMAGES : "nagy kép (azonos ID)"
+    USERS ||--o{ PHOTOHUNT_UPLOADS : "megoldja (userId)"
